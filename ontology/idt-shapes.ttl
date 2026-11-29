@@ -1,0 +1,436 @@
+#  IDT ontology — SHACL validation rules (v0.2)
+#  Counterpart of the 17 rules in schema specification §12. Rule numbers are given in sh:name / rdfs:comment.
+#  For validation, data graph = example or real data + idt-vocab.ttl (the SKOS schemes are read from that file).
+#  SPARQL-based constraints use the sh:sparql extension of SHACL Core; rule 10 requires SHACL-AF (sh:rule).
+
+@prefix sh:     <http://www.w3.org/ns/shacl#> .
+@prefix idt:    <https://w3id.org/idt4gdc/ontology#> .
+@prefix idts:   <https://w3id.org/idt4gdc/shapes#> .
+@prefix idtv:   <https://w3id.org/idt4gdc/vocab/> .
+@prefix ev:     <https://w3id.org/idt4gdc/vocab/evidence/> .
+@prefix doc:    <https://w3id.org/idt4gdc/doc/> .
+@prefix op:     <https://w3id.org/idt4gdc/ontology/property/> .
+@prefix real:   <https://w3id.org/idt4gdc/vocab/realization/> .
+@prefix red:    <https://w3id.org/idt4gdc/vocab/redundancyScheme/> .
+@prefix side:   <https://w3id.org/idt4gdc/vocab/feedSide/> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix sosa:   <http://www.w3.org/ns/sosa/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix qudt:   <http://qudt.org/schema/qudt/> .
+
+<https://w3id.org/idt4gdc/shapes>
+    a owl:Ontology ;
+    rdfs:label "IDT SHACL kuralları"@tr , "IDT SHACL shapes"@en ;
+    owl:versionInfo "0.2 (draft)"@en , "0.2 (taslak)"@tr ;
+    sh:declare
+        [ sh:prefix "idt" ;  sh:namespace "https://w3id.org/idt4gdc/ontology#"^^xsd:anyURI ] ,
+        [ sh:prefix "idtv" ; sh:namespace "https://w3id.org/idt4gdc/vocab/"^^xsd:anyURI ] ,
+        [ sh:prefix "ev" ;   sh:namespace "https://w3id.org/idt4gdc/vocab/evidence/"^^xsd:anyURI ] ,
+        [ sh:prefix "op" ;   sh:namespace "https://w3id.org/idt4gdc/ontology/property/"^^xsd:anyURI ] ,
+        [ sh:prefix "real" ; sh:namespace "https://w3id.org/idt4gdc/vocab/realization/"^^xsd:anyURI ] ,
+        [ sh:prefix "red" ;  sh:namespace "https://w3id.org/idt4gdc/vocab/redundancyScheme/"^^xsd:anyURI ] ,
+        [ sh:prefix "side" ; sh:namespace "https://w3id.org/idt4gdc/vocab/feedSide/"^^xsd:anyURI ] ,
+        [ sh:prefix "doc" ;  sh:namespace "https://w3id.org/idt4gdc/doc/"^^xsd:anyURI ] ,
+        [ sh:prefix "sosa" ; sh:namespace "http://www.w3.org/ns/sosa/"^^xsd:anyURI ] ,
+        [ sh:prefix "prov" ; sh:namespace "http://www.w3.org/ns/prov#"^^xsd:anyURI ] ,
+        [ sh:prefix "qudt" ; sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ] ,
+        [ sh:prefix "skos" ; sh:namespace "http://www.w3.org/2004/02/skos/core#"^^xsd:anyURI ] ,
+        [ sh:prefix "rdf" ;  sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] .
+
+# -----------------------------------------------------------------------------------------------------
+# Rule 1 — Mounting: the U range fits in the rack, no overlap within the same rack (blades excepted)
+# -----------------------------------------------------------------------------------------------------
+idts:MountingShape a sh:NodeShape ;
+    sh:targetClass idt:Mounting ;
+    sh:name "Rule 1 — Mounting"@en , "Kural 1 — Montaj"@tr ;
+    sh:property [ sh:path idt:inRack ; sh:maxCount 1 ; sh:class idt:Rack ] ,
+                [ sh:path idt:inEnclosure ; sh:maxCount 1 ; sh:class idt:BladeEnclosure ] ,
+                [ sh:path idt:uPosition ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ] ,
+                [ sh:path idt:bay ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ] ;
+    rdfs:comment "sh:datatype sözcüksel veri türünü birebir karşılaştırır; Turtle'daki düz tamsayılar xsd:integer olduğu için xsd:positiveInteger yerine xsd:integer + minInclusive kullanıldı."@tr ,
+        "sh:datatype compares the literal's datatype exactly; because plain integers in Turtle are xsd:integer, xsd:integer + minInclusive was used instead of xsd:positiveInteger."@en ;
+    sh:or ( [ sh:path idt:inRack ; sh:minCount 1 ] [ sh:path idt:inEnclosure ; sh:minCount 1 ] ) ;
+    sh:sparql [
+        sh:message "The device's U range exceeds the rack height (uPosition + uHeight − 1 > rackUnits)."@en , "Cihazın U aralığı kabin yüksekliğini aşıyor (uPosition + uHeight − 1 > rackUnits)."@tr ;
+        sh:prefixes <https://w3id.org/idt4gdc/shapes> ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this idt:inRack ?rack ; idt:uPosition ?p .
+                ?rack idt:rackUnits ?units .
+                ?dev idt:hasMounting $this ; idt:hasType/idt:uHeight ?h .
+                BIND (?p + ?h - 1 AS ?value)
+                FILTER (?value > ?units)
+            }""" ] ,
+      [
+        sh:message "Two devices in the same rack have overlapping U ranges: {?other}."@en , "Aynı kabinde U aralığı çakışan iki cihaz var: {?other}."@tr ;
+        sh:prefixes <https://w3id.org/idt4gdc/shapes> ;
+        sh:select """
+            SELECT $this ?other WHERE {
+                $this idt:inRack ?rack ; idt:uPosition ?p1 .
+                ?d1 idt:hasMounting $this ; idt:hasType/idt:uHeight ?h1 .
+                ?m2 idt:inRack ?rack ; idt:uPosition ?p2 .
+                ?other idt:hasMounting ?m2 ; idt:hasType/idt:uHeight ?h2 .
+                FILTER (?m2 != $this)
+                FILTER NOT EXISTS { $this idt:bay ?b1 }
+                FILTER NOT EXISTS { ?m2 idt:bay ?b2 }
+                FILTER (?p1 <= ?p2 + ?h2 - 1 && ?p2 <= ?p1 + ?h1 - 1)
+            }""" ] .
+
+# -----------------------------------------------------------------------------------------------------
+# Rule 2 — Device uniqueness; uniqueness of locatedIn (checked here because it cannot be made functional in OWL)
+# -----------------------------------------------------------------------------------------------------
+idts:DeviceShape a sh:NodeShape ;
+    sh:targetClass idt:Device ;
+    sh:name "Rule 2 — Device"@en , "Kural 2 — Cihaz"@tr ;
+    sh:property [ sh:path idt:hasType ; sh:minCount 1 ; sh:maxCount 1 ; sh:class idt:DeviceType ] ,
+                [ sh:path idt:hasMounting ; sh:maxCount 1 ; sh:class idt:Mounting ] ,
+                [ sh:path idt:identifier ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] .
+
+idts:EquipmentShape a sh:NodeShape ;
+    sh:targetClass idt:Equipment ;
+    sh:name "Rule 2 — Equipment location"@en , "Kural 2 — Ekipman konumu"@tr ;
+    sh:property [ sh:path idt:locatedIn ; sh:maxCount 1 ; sh:class idt:Space ;
+                  sh:message "Equipment has at most one direct location."@en , "Ekipmanın en çok bir doğrudan konumu olur."@tr ] .
+
+# -----------------------------------------------------------------------------------------------------
+# Rule 3 — At the Bitnet site every rack has an A and a B power feed (site-specific)
+# -----------------------------------------------------------------------------------------------------
+idts:BitnetRackFeedShape a sh:NodeShape ;
+    sh:targetClass idt:Rack ;
+    sh:name "Rule 3 — A/B power feeds (idt-bitnet)"@en , "Kural 3 — A/B beslemesi (idt-bitnet)"@tr ;
+    sh:sparql [
+        sh:message "A rack on the idt-bitnet site is missing its A-side or B-side power feed."@en , "idt-bitnet sitesindeki kabinin A ya da B tarafı beslemesi eksik."@tr ;
+        sh:prefixes <https://w3id.org/idt4gdc/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this idt:locatedIn ?room .
+                ?site idt:hasRoom ?room ; idt:identifier "idt-bitnet" .
+                FILTER ( NOT EXISTS { $this idt:hasPowerFeed/idt:feedSide side:A }
+                      || NOT EXISTS { $this idt:hasPowerFeed/idt:feedSide side:B } )
+            }""" ] .
+
+# -----------------------------------------------------------------------------------------------------
+# Rule 4 — Quantity value: one number, one unit, evidence kind (if it is not an observation result)
+# -----------------------------------------------------------------------------------------------------
+idts:QuantityValueShape a sh:NodeShape ;
+    sh:targetClass qudt:QuantityValue ;
+    sh:name "Rule 4 — Quantity value"@en , "Kural 4 — Nicelik değeri"@tr ;
+    rdfs:comment "Nicelik düğümleri açıkça qudt:QuantityValue olarak tiplenmelidir; aksi hâlde bu kural onları göremez."@tr ,
+        "Quantity nodes must be explicitly typed as qudt:QuantityValue; otherwise this rule cannot see them."@en ;
+    sh:property [ sh:path qudt:numericValue ; sh:minCount 1 ; sh:maxCount 1 ] ,
+                [ sh:path qudt:unit ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ,
+                [ sh:path idt:evidenceKind ; sh:maxCount 1 ] ;
+    sh:sparql [
+        sh:message "The quantity value has no evidence kind (required for values that are not observation results)."@en , "Nicelik değerinin kanıt türü yok (gözlem sonucu olmayan değerlerde zorunlu)."@tr ;
+        sh:prefixes <https://w3id.org/idt4gdc/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                FILTER NOT EXISTS { $this idt:evidenceKind ?e }
+                FILTER NOT EXISTS { ?obs sosa:hasResult $this }
+            }""" ] .
+
+# -----------------------------------------------------------------------------------------------------
+# Rule 5 — Provenance: assumed → assumption register; reference → document + locator
+# -----------------------------------------------------------------------------------------------------
+idts:EvidenceProvenanceShape a sh:NodeShape ;
+    sh:targetSubjectsOf idt:evidenceKind ;
+    sh:name "Rule 5 — Provenance"@en , "Kural 5 — Köken"@tr ;
+    sh:property [ sh:path idt:evidenceKind ;
+                  sh:node idts:EvidenceConceptShape ] ;
+    sh:sparql [
+        sh:message "A value with evidence kind 'assumed' must be derived from doc:assumptions."@en , "Kanıt türü 'varsayım' olan değer doc:assumptions kaynağına bağlanmalı."@tr ;
+        sh:prefixes <https://w3id.org/idt4gdc/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this idt:evidenceKind ?e .
+                ?e skos:broader* ev:Assumed .
+                FILTER NOT EXISTS { $this prov:wasDerivedFrom doc:assumptions }
+            }""" ] ,
+      [
+        sh:message "A value with evidence kind 'reference' must be derived from a source document."@en , "Kanıt türü 'referans' olan değer bir kaynak belgeye bağlanmalı."@tr ;
+        sh:prefixes <https://w3id.org/idt4gdc/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this idt:evidenceKind ?e .
+                ?e skos:broader* ev:Reference .
+                FILTER NOT EXISTS { $this prov:wasDerivedFrom ?d . ?d a idt:SourceDocument }
+            }""" ] .
+
+idts:ReferenceLocatorShape a sh:NodeShape ;
+    sh:targetSubjectsOf idt:evidenceKind ;
+    sh:name "Rule 5 — Source locator (warning)"@en , "Kural 5 — Kaynaktaki yer (uyarı)"@tr ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "The location of the reference value in its document (idt:sourceLocator) is missing."@en , "Referans değerin belgedeki yeri (idt:sourceLocator) yazılmamış."@tr ;
+        sh:prefixes <https://w3id.org/idt4gdc/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this idt:evidenceKind ?e .
+                ?e skos:broader* ev:Reference .
+                FILTER NOT EXISTS { $this idt:sourceLocator ?loc }
+            }""" ] .
+
+idts:EvidenceConceptShape a sh:NodeShape ;
+    sh:name "Evidence kind concept"@en , "Kanıt türü kavramı"@tr ;
+    sh:property [ sh:path skos:inScheme ; sh:hasValue idtv:evidence ;
+                  sh:message "The evidence kind must come from the idtv:evidence scheme (add idt-vocab.ttl to the data graph)."@en , "Kanıt türü idtv:evidence şemasından olmalı (idt-vocab.ttl veri grafına eklenmeli)."@tr ] .
+
+# -----------------------------------------------------------------------------------------------------
+# Rule 6 — Observation
+# -----------------------------------------------------------------------------------------------------
+idts:ObservationShape a sh:NodeShape ;
+    sh:targetClass idt:Observation ;
+    sh:name "Rule 6 — Observation"@en , "Kural 6 — Gözlem"@tr ;
+    sh:property [ sh:path sosa:hasResult ; sh:minCount 1 ; sh:maxCount 1 ] ,
+                [ sh:path sosa:resultTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ] ,
+                [ sh:path sosa:observedProperty ; sh:maxCount 1 ; sh:class idt:ObservableProperty ] ,
+                [ sh:path sosa:hasFeatureOfInterest ; sh:maxCount 1 ] ,
+                [ sh:path idt:fromPoint ; sh:maxCount 1 ; sh:class idt:TimeseriesPoint ] ;
+    sh:or ( [ sh:path idt:fromPoint ; sh:minCount 1 ]
+            [ sh:and ( [ sh:path sosa:observedProperty ; sh:minCount 1 ]
+                       [ sh:path sosa:hasFeatureOfInterest ; sh:minCount 1 ]
+                       [ sh:path idt:evidenceKind ; sh:minCount 1 ] ) ] ) ;
+    sh:sparql [
+        sh:message "An observation must have exactly one of madeBySensor and usedProcedure (unless it comes from a point)."@en , "Gözlemde madeBySensor ile usedProcedure değerlerinden tam olarak biri olmalı (noktadan gelmiyorsa)."@tr ;
+        sh:prefixes <https://w3id.org/idt4gdc/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                FILTER NOT EXISTS { $this idt:fromPoint ?pt }
+                FILTER NOT EXISTS { $this a idt:PerformanceMeasurement }
+                { SELECT $this (COUNT(?src) AS ?n) WHERE {
+                      OPTIONAL { $this sosa:madeBySensor|sosa:usedProcedure ?src } } GROUP BY $this }
+                FILTER (?n != 1)
+            }""" ] .
+
+# -----------------------------------------------------------------------------------------------------
+# Rule 7 — Threshold orderings
+# -----------------------------------------------------------------------------------------------------
+idts:BmcThresholdShape a sh:NodeShape ;
+    sh:targetClass idt:BmcSensor ;
+    sh:name "Rule 7 — BMC thresholds"@en , "Kural 7 — BMC eşikleri"@tr ;
+    sh:sparql [
+        sh:message "The BMC thresholds break the order LCR < LNC < UNC < UCR ({?a} ≥ {?b})."@en , "BMC eşikleri LCR < LNC < UNC < UCR sırasını bozuyor ({?a} ≥ {?b})."@tr ;
+        sh:prefixes <https://w3id.org/idt4gdc/shapes> ;
+        sh:select """
+            SELECT $this ?a ?b WHERE {
+                $this ?a/qudt:numericValue ?va ; ?b/qudt:numericValue ?vb .
+                FILTER (
+                    (?a = idt:lowerCritical      && ?b = idt:lowerNonCritical) ||
+                    (?a = idt:lowerNonCritical   && ?b = idt:upperNonCritical) ||
+                    (?a = idt:upperNonCritical   && ?b = idt:upperCritical)    ||
+                    (?a = idt:lowerCritical      && ?b = idt:upperCritical) )
+                FILTER (?va >= ?vb)
+            }""" ] .
+# Note: the pairs are written with FILTER because the SHACL pre-binding rules do not allow VALUES.
+
+idts:AlertRuleShape a sh:NodeShape ;
+    sh:targetClass idt:AlertRule ;
+    sh:name "Rule 7 — Alert rule thresholds"@en , "Kural 7 — Uyarı kuralı eşikleri"@tr ;
+    sh:property [ sh:path idt:ruleProperty ; sh:minCount 1 ; sh:maxCount 1 ] ,
+                [ sh:path idt:evaluationWindow ; sh:maxCount 1 ; sh:datatype xsd:duration ] ;
+    sh:sparql [
+        sh:message "The warning threshold must be lower than the critical threshold (rules with upper thresholds)."@en , "Uyarı eşiği kritik eşikten küçük olmalı (üst eşikli kurallar)."@tr ;
+        sh:prefixes <https://w3id.org/idt4gdc/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this idt:warningThreshold/qudt:numericValue ?w ;
+                      idt:criticalThreshold/qudt:numericValue ?c .
+                FILTER (?w >= ?c)
+            }""" ] .
+
+# -----------------------------------------------------------------------------------------------------
+# Rule 8 — Ratio and percentage ranges (only for properties that are bounded by definition)
+#   Note: unit:UNITLESS does not always mean [0,1] (COP, PUE, load concentration index may be > 1);
+#   so the rule is applied per property, not per unit.
+# -----------------------------------------------------------------------------------------------------
+idts:UnitIntervalShape a sh:NodeShape ;
+    sh:name "Rule 8 — Ratios in [0, 1]"@en , "Kural 8 — [0, 1] aralığındaki oranlar"@tr ;
+    sh:targetObjectsOf idt:socMin , idt:socMax , idt:roundTripEfficiency , idt:renewableShare ,
+        idt:certifiedRenewableShare , idt:fraction , idt:flexibleShare , idt:maxHourReduction ,
+        idt:distributionLossRatio , idt:boilerEfficiency , idt:freeCoolingFraction ,
+        idt:decisionThreshold , idt:fanDuty ;
+    sh:property [ sh:path qudt:numericValue ; sh:minInclusive 0 ; sh:maxInclusive 1 ] .
+
+idts:PercentObservationShape a sh:NodeShape ;
+    sh:targetClass idt:Observation ;
+    sh:name "Rule 8 — Percentage observations in [0, 100]"@en , "Kural 8 — [0, 100] aralığındaki yüzde gözlemleri"@tr ;
+    sh:sparql [
+        sh:message "The percentage observation is outside [0, 100]."@en , "Yüzde gözlemi [0, 100] aralığının dışında."@tr ;
+        sh:prefixes <https://w3id.org/idt4gdc/shapes> ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this sosa:observedProperty ?p ; sosa:hasResult/qudt:numericValue ?value .
+                FILTER (?p IN (op:RelativeHumidity, op:CpuLoad, op:GpuLoad, op:Utilization, op:BatteryStateOfCharge,
+                               op:RenewableMatchRatio, op:RenewableEnergyFactor, op:FanSpeedRatio))
+                FILTER (?value < 0 || ?value > 100)
+            }""" ] .
+
+# -----------------------------------------------------------------------------------------------------
+# Rule 9 — Battery state-of-charge window
+# -----------------------------------------------------------------------------------------------------
+idts:StorageBatteryShape a sh:NodeShape ;
+    sh:targetClass idt:StorageBattery ;
+    sh:name "Rule 9 — Battery"@en , "Kural 9 — Batarya"@tr ;
+    sh:sparql [
+        sh:message "socMin must be lower than socMax."@en , "socMin, socMax'tan küçük olmalı."@tr ;
+        sh:prefixes <https://w3id.org/idt4gdc/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this idt:socMin/qudt:numericValue ?lo ; idt:socMax/qudt:numericValue ?hi .
+                FILTER (?lo >= ?hi)
+            }""" ] .
+
+# -----------------------------------------------------------------------------------------------------
+# Rule 10 — PSU redundancy (derivation rule, SHACL-AF)
+# -----------------------------------------------------------------------------------------------------
+idts:PsuRedundancyRule a sh:NodeShape ;
+    sh:targetClass idt:Device ;
+    sh:name "Rule 10 — PSU redundancy (inference)"@en , "Kural 10 — PSU yedekliliği (türetme)"@tr ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:prefixes <https://w3id.org/idt4gdc/shapes> ;
+        sh:construct """
+            CONSTRUCT { $this a idt:PsuRedundant . }
+            WHERE {
+                $this idt:hasType ?t .
+                ?t idt:psuCount ?n ; idt:psuRating/qudt:numericValue ?r ; idt:maxPower/qudt:numericValue ?pmax .
+                FILTER ((?n - 1) * ?r >= ?pmax)
+            }""" ] .
+
+# -----------------------------------------------------------------------------------------------------
+# Rule 11 — Routing candidate
+# -----------------------------------------------------------------------------------------------------
+idts:RoutingCandidateShape a sh:NodeShape ;
+    sh:targetClass idt:RoutingCandidate ;
+    sh:name "Rule 11 — Routing candidate"@en , "Kural 11 — Yönlendirme adayı"@tr ;
+    sh:property [ sh:path idt:candidateConfiguration ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:sparql [
+        sh:message "An infeasible candidate must have an exclusion reason or a predicted finish beyond the deadline."@en , "Uygun olmayan adayın dışlanma nedeni ya da süreyi aşan tahmini bitişi olmalı."@tr ;
+        sh:prefixes <https://w3id.org/idt4gdc/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this idt:feasible false .
+                FILTER NOT EXISTS { $this idt:candidateExclusion ?x }
+                FILTER NOT EXISTS {
+                    ?req idt:hasCandidate $this ; idt:deadline/qudt:numericValue ?dl .
+                    $this idt:predictedFinishOffset/qudt:numericValue ?pf .
+                    ?req idt:arrivalOffset/qudt:numericValue ?arr .
+                    FILTER (?pf - ?arr > ?dl)
+                }
+            }""" ] .
+
+# -----------------------------------------------------------------------------------------------------
+# Rule 12 — Partner site observations
+# -----------------------------------------------------------------------------------------------------
+idts:PartnerEvidenceShape a sh:NodeShape ;
+    sh:targetClass idt:Observation ;
+    sh:name "Rule 12 — Partner data"@en , "Kural 12 — Ortak verisi"@tr ;
+    sh:sparql [
+        sh:message "An observation on a partner site must have evidence kind PartnerReported."@en , "Ortak sitesine ait gözlemin kanıt türü PartnerReported olmalı."@tr ;
+        sh:prefixes <https://w3id.org/idt4gdc/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this sosa:hasFeatureOfInterest ?foi .
+                ?foi (idt:hasMounting/idt:inRack)?/idt:locatedIn? ?place .
+                ?site (idt:hasBuilding|idt:hasRoom|idt:hasPart)* ?place ;
+                      idt:realizationKind real:partner .
+                FILTER NOT EXISTS { $this idt:evidenceKind ev:PartnerReported }
+            }""" ] .
+
+# -----------------------------------------------------------------------------------------------------
+# Rule 13 — A simulated copy must point to a real asset
+# -----------------------------------------------------------------------------------------------------
+idts:RepresentsRealShape a sh:NodeShape ;
+    sh:targetObjectsOf idt:representsReal ;
+    sh:name "Rule 13 — Simulated copy"@en , "Kural 13 — Simüle kopya"@tr ;
+    sh:property [ sh:path idt:realizationKind ; sh:in ( real:physical ) ;
+                  sh:message "The target of representsReal must be a physical entity."@en , "representsReal hedefi fiziksel bir varlık olmalı."@tr ] .
+
+# -----------------------------------------------------------------------------------------------------
+# Rule 14 — Timeseries point and consistency (v0.2)
+# -----------------------------------------------------------------------------------------------------
+idts:TimeseriesPointShape a sh:NodeShape ;
+    sh:targetClass idt:TimeseriesPoint ;
+    sh:name "Rule 14 — Timeseries point"@en , "Kural 14 — Zaman serisi noktası"@tr ;
+    sh:property [ sh:path sosa:observedProperty ; sh:minCount 1 ; sh:maxCount 1 ; sh:class idt:ObservableProperty ] ,
+                [ sh:path qudt:unit ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ,
+                [ sh:path idt:isPointOf ; sh:minCount 1 ; sh:maxCount 1 ] ,
+                [ sh:path idt:evidenceKind ; sh:minCount 1 ; sh:maxCount 1 ] ,
+                [ sh:path idt:samplingInterval ; sh:maxCount 1 ; sh:datatype xsd:duration ] .
+
+idts:PointConsistencyShape a sh:NodeShape ;
+    sh:targetSubjectsOf idt:fromPoint ;
+    sh:name "Rule 14 — Observation and point consistency"@en , "Kural 14 — Gözlem ile nokta tutarlılığı"@tr ;
+    sh:sparql [
+        sh:message "The observation's feature of interest or property differs from that of its point."@en , "Gözlemin FOI'si ya da özelliği bağlı olduğu noktadakinden farklı."@tr ;
+        sh:prefixes <https://w3id.org/idt4gdc/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this idt:fromPoint ?pt .
+                { $this sosa:hasFeatureOfInterest ?f . ?pt idt:isPointOf ?g . FILTER (?f != ?g) }
+                UNION
+                { $this sosa:observedProperty ?p . ?pt sosa:observedProperty ?q . FILTER (?p != ?q) }
+            }""" ] .
+
+# -----------------------------------------------------------------------------------------------------
+# Rule 15 — Redundancy (v0.2)
+# -----------------------------------------------------------------------------------------------------
+idts:RedundancyGroupShape a sh:NodeShape ;
+    sh:targetClass idt:RedundancyGroup ;
+    sh:name "Rule 15 — Redundancy"@en , "Kural 15 — Yedeklilik"@tr ;
+    sh:property [ sh:path idt:redundancyScheme ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:sparql [
+        sh:message "A group with scheme N+1 or higher must have at least 2 members."@en , "N+1 ya da daha yüksek düzende en az 2 üye olmalı."@tr ;
+        sh:prefixes <https://w3id.org/idt4gdc/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this idt:redundancyScheme ?s .
+                FILTER (?s IN (red:N-plus-1, red:twoN, red:twoN-plus-1))
+                { SELECT $this (COUNT(?m) AS ?n) WHERE { OPTIONAL { $this idt:hasMember ?m } } GROUP BY $this }
+                FILTER (?n < 2)
+            }""" ] ,
+      [
+        sh:message "A 2N group must have exactly 2 power path members."@en , "2N düzeninde tam olarak 2 güç yolu üyesi olmalı."@tr ;
+        sh:prefixes <https://w3id.org/idt4gdc/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this idt:redundancyScheme red:twoN .
+                { SELECT $this (COUNT(?m) AS ?n) WHERE {
+                      OPTIONAL { $this idt:hasMember ?m . ?m a idt:PowerPath } } GROUP BY $this }
+                FILTER (?n != 2)
+            }""" ] .
+
+# -----------------------------------------------------------------------------------------------------
+# Rule 16 — Workload times (v0.2)
+# -----------------------------------------------------------------------------------------------------
+idts:WorkloadTimeShape a sh:NodeShape ;
+    sh:targetClass idt:Workload ;
+    sh:name "Rule 16 — Workload times"@en , "Kural 16 — İş zamanları"@tr ;
+    sh:property [ sh:path idt:submitTime ; sh:maxCount 1 ; sh:datatype xsd:dateTime ] ,
+                [ sh:path idt:startTime ; sh:maxCount 1 ; sh:datatype xsd:dateTime ] ,
+                [ sh:path idt:endTime ; sh:maxCount 1 ; sh:datatype xsd:dateTime ] ;
+    sh:property [ sh:path idt:startTime ; sh:lessThanOrEquals idt:endTime ] ;
+    sh:property [ sh:path idt:submitTime ; sh:lessThanOrEquals idt:startTime ] .
+
+# -----------------------------------------------------------------------------------------------------
+# Rule 17 — A cumulative counter does not decrease except at a reset (v0.2, warning)
+# -----------------------------------------------------------------------------------------------------
+idts:CumulativeEnergyShape a sh:NodeShape ;
+    sh:targetClass idt:TimeseriesPoint ;
+    sh:name "Rule 17 — Cumulative counter"@en , "Kural 17 — Birikimli sayaç"@tr ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "Cumulative energy decreased without a counter reset ({?t1} → {?t2})."@en , "Birikimli enerji, sayaç sıfırlaması olmadan azalmış ({?t1} → {?t2})."@tr ;
+        sh:prefixes <https://w3id.org/idt4gdc/shapes> ;
+        sh:select """
+            SELECT $this ?t1 ?t2 WHERE {
+                $this sosa:observedProperty op:CumulativeEnergy .
+                ?o1 idt:fromPoint $this ; sosa:resultTime ?t1 ; sosa:hasResult/qudt:numericValue ?v1 .
+                ?o2 idt:fromPoint $this ; sosa:resultTime ?t2 ; sosa:hasResult/qudt:numericValue ?v2 .
+                FILTER (?t1 < ?t2 && ?v2 < ?v1)
+                FILTER NOT EXISTS { $this idt:counterResetTime ?r . FILTER (?r > ?t1 && ?r <= ?t2) }
+            }""" ] .

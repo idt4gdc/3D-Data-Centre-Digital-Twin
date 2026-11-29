@@ -1,0 +1,1494 @@
+#  IDT ontology — OWL 2 schema (v0.2, draft)
+#  Source: Ontology/ontoloji-sema-taslagi.md (§ numbers refer to that document and to the inventory)
+#  This file contains only the schema. The SKOS vocabularies, the observable property catalogue and the
+#  reference individuals are in idt-vocab.ttl, the validation rules in idt-shapes.ttl, example data in idt-examples.ttl.
+#
+#  Alignment note: rdfs:subClassOf to standard vocabularies (SOSA, PROV-O, ML-Schema, QUDT, OWL-Time) was
+#  written only for core classes whose IRI is certain. Because the Brick and OPC UA DI mappings are **candidates**,
+#  they are idt:alignmentCandidate annotations, not logical axioms; they must be verified once a version is chosen.
+
+@prefix idt:    <https://w3id.org/idt4gdc/ontology#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix vann:   <http://purl.org/vocab/vann/> .
+@prefix sosa:   <http://www.w3.org/ns/sosa/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix qudt:   <http://qudt.org/schema/qudt/> .
+@prefix unit:   <http://qudt.org/vocab/unit/> .
+@prefix mls:    <http://www.w3.org/ns/mls#> .
+@prefix time:   <http://www.w3.org/2006/time#> .
+@prefix brick:  <https://brickschema.org/schema/Brick#> .
+@prefix wgs84:  <http://www.w3.org/2003/01/geo/wgs84_pos#> .
+@prefix idtv:   <https://w3id.org/idt4gdc/vocab/> .
+
+# =====================================================================================================
+# Ontology header
+# =====================================================================================================
+
+<https://w3id.org/idt4gdc/ontology>
+    a owl:Ontology ;
+    owl:versionIRI <https://w3id.org/idt4gdc/ontology/0.2> ;
+    owl:versionInfo "0.2 (draft)"@en , "0.2 (taslak)"@tr ;
+    dcterms:title "IDT veri merkezi ontolojisi"@tr , "IDT data centre ontology"@en ;
+    dcterms:description "IDT demo tarafında gösterilen ve kullanılan verinin şeması: mekân, ekipman, güç ve soğutma, gözlem ve köken, senaryo ve simülasyon, yapay zekâ çalışmaları."@tr ,
+        "Schema of the data shown and used on the IDT demo side: space, equipment, power and cooling, observation and provenance, scenario and simulation, artificial intelligence studies."@en ;
+    dcterms:created "2026-11-27"^^xsd:date ;
+    dcterms:source "Ontology/ontoloji-veri-envanteri.md ; Ontology/ontoloji-sema-taslagi.md" ;
+    vann:preferredNamespacePrefix "idt" ;
+    vann:preferredNamespaceUri "https://w3id.org/idt4gdc/ontology#" ;
+    rdfs:comment "Ad alanı (w3id.org) öneridir, kayıtlı değildir. Lisans henüz belirlenmedi (şema taslağı §14)."@tr ,
+        "The namespace (w3id.org) is a proposal and is not registered. The licence has not yet been decided (schema specification §14)."@en .
+
+# =====================================================================================================
+# Annotation properties
+# =====================================================================================================
+
+idt:alignmentCandidate a owl:AnnotationProperty ;
+    rdfs:label "hizalama adayı"@tr , "alignment candidate"@en ;
+    skos:definition "Standart bir sözlükteki olası karşılık. Mantıksal aksiyom değildir; sürüm seçildikten sonra subClassOf / equivalentClass'a çevrilebilir."@tr ,
+        "Possible counterpart in a standard vocabulary. It is not a logical axiom; once a version is chosen it can be converted to subClassOf / equivalentClass."@en .
+
+idt:inventorySection a owl:AnnotationProperty ;
+    rdfs:label "envanter bölümü"@tr , "inventory section"@en ;
+    skos:definition "Öğenin dayandığı veri envanteri bölümü (ör. \"6.2\")."@tr , "Data inventory section on which the item is based (e.g. \"6.2\")."@en .
+
+idt:dataBasis a owl:AnnotationProperty ;
+    rdfs:label "veri dayanağı"@tr , "data basis"@en ;
+    skos:definition "v0.2 eklemeleri için: Var / Kısmen / Yok (şema taslağı §16)."@tr ,
+        "For v0.2 additions: Var (available) / Kısmen (partial) / Yok (none) (schema specification §16)."@en .
+
+idt:expectedUnit a owl:AnnotationProperty ;
+    rdfs:label "beklenen birim"@tr , "expected unit"@en ;
+    skos:definition "Nicelik özelliğinin değerinde beklenen QUDT birimi."@tr , "QUDT unit expected in the value of the quantity property."@en .
+
+idt:sinceVersion a owl:AnnotationProperty ;
+    rdfs:label "eklendiği sürüm"@tr , "since version"@en .
+
+skos:definition a owl:AnnotationProperty .
+skos:notation a owl:AnnotationProperty .
+skos:prefLabel a owl:AnnotationProperty .
+skos:altLabel a owl:AnnotationProperty .
+dcterms:title a owl:AnnotationProperty .
+dcterms:description a owl:AnnotationProperty .
+dcterms:created a owl:AnnotationProperty .
+dcterms:source a owl:AnnotationProperty .
+vann:preferredNamespacePrefix a owl:AnnotationProperty .
+vann:preferredNamespaceUri a owl:AnnotationProperty .
+
+# =====================================================================================================
+# Declaration of the external terms used (not redefined)
+# =====================================================================================================
+
+sosa:Observation a owl:Class .
+sosa:ObservableProperty a owl:Class .
+sosa:Sensor a owl:Class .
+sosa:Procedure a owl:Class .
+sosa:Platform a owl:Class .
+prov:Entity a owl:Class .
+prov:Activity a owl:Class .
+prov:Agent a owl:Class .
+prov:Organization a owl:Class .
+prov:SoftwareAgent a owl:Class .
+qudt:QuantityValue a owl:Class .
+qudt:Unit a owl:Class .
+skos:Concept a owl:Class .
+skos:ConceptScheme a owl:Class .
+skos:inScheme a owl:ObjectProperty .
+idtv:evidence a owl:NamedIndividual , skos:ConceptScheme .
+mls:Algorithm a owl:Class .
+mls:Task a owl:Class .
+mls:Model a owl:Class .
+mls:Dataset a owl:Class .
+mls:Feature a owl:Class .
+mls:HyperParameter a owl:Class .
+mls:HyperParameterSetting a owl:Class .
+mls:ModelEvaluation a owl:Class .
+mls:EvaluationMeasure a owl:Class .
+mls:Software a owl:Class .
+time:TemporalEntity a owl:Class .
+time:Instant a owl:Class .
+time:Interval a owl:Class .
+
+sosa:hasFeatureOfInterest a owl:ObjectProperty .
+sosa:observedProperty a owl:ObjectProperty .
+sosa:hasResult a owl:ObjectProperty .
+sosa:madeBySensor a owl:ObjectProperty .
+sosa:usedProcedure a owl:ObjectProperty .
+sosa:hosts a owl:ObjectProperty .
+sosa:observes a owl:ObjectProperty .
+sosa:phenomenonTime a owl:ObjectProperty .
+sosa:resultTime a owl:DatatypeProperty .
+qudt:unit a owl:ObjectProperty .
+qudt:numericValue a owl:DatatypeProperty .
+prov:wasDerivedFrom a owl:ObjectProperty .
+prov:wasGeneratedBy a owl:ObjectProperty .
+prov:wasAttributedTo a owl:ObjectProperty .
+prov:wasAssociatedWith a owl:ObjectProperty .
+prov:used a owl:ObjectProperty .
+prov:startedAtTime a owl:DatatypeProperty .
+prov:endedAtTime a owl:DatatypeProperty .
+prov:generatedAtTime a owl:DatatypeProperty .
+prov:atTime a owl:DatatypeProperty .
+mls:specifiedBy a owl:ObjectProperty .
+
+# =====================================================================================================
+# 1. SPACE (§4.1)
+# =====================================================================================================
+
+idt:Space a owl:Class ;
+    rdfs:label "Mekân"@tr , "Space"@en ;
+    skos:definition "Fiziksel ya da tanımlı alan: site, bina, oda, koridor, çalışma alanı."@tr , "Physical or defined area: site, building, room, aisle, work area."@en ;
+    idt:alignmentCandidate brick:Space .
+
+idt:Site a owl:Class ;
+    rdfs:subClassOf idt:Space ;
+    rdfs:label "Site"@tr , "Site"@en ;
+    skos:definition "Veri merkezi sitesi. Gerçek, simüle, varsayımsal ya da ortak olabilir (realizationKind)."@tr ,
+        "Data centre site. It may be real, simulated, hypothetical or partner (realizationKind)."@en ;
+    idt:inventorySection "0, 4" ;
+    idt:alignmentCandidate brick:Site .
+
+idt:ReferenceFacility a owl:Class ;
+    rdfs:subClassOf idt:Site ;
+    rdfs:label "Referans tesis"@tr , "Reference facility"@en ;
+    skos:definition "CO₂ azalmasının karşılaştırıldığı varsayımsal eski tesis (D3.2)."@tr ,
+        "Hypothetical legacy facility against which the CO₂ reduction is compared (D3.2)."@en ;
+    idt:inventorySection "11" .
+
+idt:Building a owl:Class ;
+    rdfs:subClassOf idt:Space ;
+    rdfs:label "Bina"@tr , "Building"@en ;
+    idt:inventorySection "5.1" ;
+    idt:alignmentCandidate brick:Building .
+
+idt:Room a owl:Class ;
+    rdfs:subClassOf idt:Space ;
+    rdfs:label "Oda"@tr , "Room"@en ;
+    idt:inventorySection "5.2" ;
+    idt:alignmentCandidate brick:Room .
+
+idt:Aisle a owl:Class ;
+    rdfs:subClassOf idt:Space ;
+    rdfs:label "Koridor"@tr , "Aisle"@en ;
+    skos:definition "Sıcak ya da soğuk koridor; kapatma (containment) türünü taşır."@tr , "Hot or cold aisle; carries the containment type."@en ;
+    idt:inventorySection "5.1, 5.2" ;
+    idt:alignmentCandidate brick:Space .
+
+idt:WorkArea a owl:Class ;
+    rdfs:subClassOf idt:Space ;
+    rdfs:label "Çalışma alanı"@tr , "Work area"@en ;
+    skos:definition "İstasyon masasının bulunduğu alan; odanın parçasıdır (envanterde Office)."@tr ,
+        "Area where the station desk is located; part of the room (Office in the inventory)."@en ;
+    idt:inventorySection "2" .
+
+# =====================================================================================================
+# 2. EQUIPMENT (§4.2) and GROUPS (§16.3–16.4)
+# =====================================================================================================
+
+idt:Equipment a owl:Class ;
+    rdfs:label "Ekipman"@tr , "Equipment"@en ;
+    idt:inventorySection "2" ;
+    idt:alignmentCandidate brick:Equipment .
+
+idt:Space owl:disjointWith idt:Equipment .
+
+idt:Rack a owl:Class ;
+    rdfs:subClassOf idt:Equipment ;
+    rdfs:label "Kabin"@tr , "Rack"@en ;
+    idt:inventorySection "6" .
+
+idt:Device a owl:Class ;
+    rdfs:subClassOf idt:Equipment ;
+    rdfs:label "BT cihazı"@tr , "IT device"@en ;
+    skos:definition "Kabine monte edilen BT cihazı. Rolü DeviceType üzerinden SKOS kavramıyla verilir; role göre alt sınıf açılmaz."@tr ,
+        "IT device mounted in a rack. Its role is given by a SKOS concept via DeviceType; no subclasses are created per role."@en ;
+    idt:inventorySection "7" .
+
+idt:PsuRedundant a owl:Class ;
+    rdfs:subClassOf idt:Device ;
+    rdfs:label "PSU yedekli cihaz"@tr , "PSU-redundant device"@en ;
+    skos:definition "(PSU sayısı − 1) × PSU gücü ≥ en yüksek güç olan cihaz. Üyelik SHACL kuralıyla türetilir (idt-shapes.ttl)."@tr ,
+        "Device for which (PSU count − 1) × PSU rating ≥ maximum power. Membership is derived by a SHACL rule (idt-shapes.ttl)."@en ;
+    idt:inventorySection "9.1" .
+
+idt:BladeEnclosure a owl:Class ;
+    rdfs:subClassOf idt:Device ;
+    rdfs:label "Bıçak kasası"@tr , "Blade enclosure"@en ;
+    idt:inventorySection "7.1" .
+
+idt:Blade a owl:Class ;
+    rdfs:subClassOf idt:Device ;
+    rdfs:label "Bıçak sunucu"@tr , "Blade server"@en ;
+    idt:inventorySection "7.1" .
+
+idt:Component a owl:Class ;
+    rdfs:subClassOf idt:Equipment ;
+    rdfs:label "Bileşen"@tr , "Component"@en ;
+    skos:definition "Cihazın iç parçası."@tr , "Internal part of a device."@en ;
+    idt:inventorySection "2, 9.5" .
+
+idt:Cpu a owl:Class ; rdfs:subClassOf idt:Component ;
+    rdfs:label "İşlemci (CPU)"@tr , "CPU"@en ; idt:inventorySection "9.5" .
+idt:Gpu a owl:Class ; rdfs:subClassOf idt:Component ;
+    rdfs:label "GPU"@tr , "GPU"@en ;
+    skos:definition "GPU başına gözlemlerin (güç, kullanım, sıcaklık) konusu."@tr , "Subject of per-GPU observations (power, utilisation, temperature)."@en ; idt:inventorySection "7.3" .
+idt:MemoryModule a owl:Class ; rdfs:subClassOf idt:Component ;
+    rdfs:label "Bellek modülü"@tr , "Memory module"@en ; idt:inventorySection "9.5" .
+idt:Fan a owl:Class ; rdfs:subClassOf idt:Component ;
+    rdfs:label "Fan"@tr , "Fan"@en ; idt:inventorySection "9.5" ; idt:alignmentCandidate brick:Fan .
+idt:PowerSupplyUnit a owl:Class ; rdfs:subClassOf idt:Component ;
+    rdfs:label "Güç kaynağı (PSU)"@tr , "Power supply unit"@en ; idt:inventorySection "9.3, 9.5" .
+idt:Drive a owl:Class ; rdfs:subClassOf idt:Component ;
+    rdfs:label "Sürücü"@tr , "Drive"@en ; idt:inventorySection "9.5" .
+idt:AcceleratorCard a owl:Class ; rdfs:subClassOf idt:Component ;
+    rdfs:label "Hızlandırıcı kart"@tr , "Accelerator card"@en ; idt:inventorySection "7.2, 9.5" .
+idt:NetworkInterface a owl:Class ; rdfs:subClassOf idt:Component ;
+    rdfs:label "Ağ arayüzü"@tr , "Network interface"@en ;
+    idt:inventorySection "7.2, 9.5" ; idt:dataBasis "Partial"@en , "Kısmen"@tr ; idt:sinceVersion "0.2" .
+idt:Processor a owl:Class ; rdfs:subClassOf idt:Component ;
+    rdfs:label "Hesap işlemcisi"@tr , "Processor (compute target)"@en ;
+    skos:definition "Çıkarımın koştuğu CPU, GPU ya da FPGA yongası (envanterde ComputeTarget)."@tr ,
+        "CPU, GPU or FPGA chip on which inference runs (ComputeTarget in the inventory)."@en ;
+    idt:inventorySection "15.2" .
+
+idt:Bmc a owl:Class ;
+    rdfs:subClassOf idt:Component , sosa:Platform ;
+    rdfs:label "BMC"@tr , "Baseboard management controller"@en ;
+    skos:definition "Sunucunun sensörlerini barındıran yönetim denetleyicisi."@tr , "Management controller that hosts the server's sensors."@en ;
+    idt:inventorySection "9.1" .
+
+idt:PowerFeed a owl:Class ; rdfs:subClassOf idt:Equipment ;
+    rdfs:label "Güç beslemesi"@tr , "Power feed"@en ; idt:inventorySection "6.3" ;
+    idt:alignmentCandidate brick:Electrical_Equipment .
+idt:Pdu a owl:Class ; rdfs:subClassOf idt:Equipment ;
+    rdfs:label "PDU"@tr , "Power distribution unit"@en ; idt:inventorySection "6.3" ;
+    idt:alignmentCandidate brick:Electrical_Equipment .
+idt:Ups a owl:Class ; rdfs:subClassOf idt:Equipment ;
+    rdfs:label "UPS"@tr , "Uninterruptible power supply"@en ; idt:inventorySection "5.1" ;
+    idt:alignmentCandidate brick:Uninterruptible_Power_Supply .
+idt:UpsBattery a owl:Class ; rdfs:subClassOf idt:Equipment ;
+    rdfs:label "UPS bataryası"@tr , "UPS battery"@en ;
+    skos:definition "UPS'in bataryası; yenilenebilir senaryosundaki StorageBattery ile karıştırılmamalı."@tr ,
+        "Battery of the UPS; not to be confused with StorageBattery in the renewable scenario."@en ;
+    idt:inventorySection "5.1" ; idt:alignmentCandidate brick:Battery .
+idt:PowerPanel a owl:Class ; rdfs:subClassOf idt:Equipment ;
+    rdfs:label "Elektrik panosu"@tr , "Power panel"@en ; idt:inventorySection "5.1" ;
+    idt:alignmentCandidate brick:Panelboard .
+idt:Luminaire a owl:Class ; rdfs:subClassOf idt:Equipment ;
+    rdfs:label "Aydınlatma"@tr , "Luminaire"@en ; idt:inventorySection "5.1, 11" ;
+    idt:alignmentCandidate brick:Luminaire .
+idt:FireSuppressionSystem a owl:Class ; rdfs:subClassOf idt:Equipment ;
+    rdfs:label "Yangın söndürme sistemi"@tr , "Fire suppression system"@en ; idt:inventorySection "5.1" ;
+    idt:alignmentCandidate brick:Fire_Safety_Equipment .
+idt:CoolingUnit a owl:Class ; rdfs:subClassOf idt:Equipment ;
+    rdfs:label "Soğutma ünitesi"@tr , "Cooling unit"@en ; idt:inventorySection "8" ;
+    idt:alignmentCandidate brick:CRAC , brick:HVAC_Equipment .
+idt:Cdu a owl:Class ; rdfs:subClassOf idt:Equipment ;
+    rdfs:label "Soğutucu dağıtım ünitesi (CDU)"@tr , "Coolant distribution unit"@en ; idt:inventorySection "13.3" ;
+    idt:alignmentCandidate brick:HVAC_Equipment .
+idt:DevelopmentEquipment a owl:Class ; rdfs:subClassOf idt:Equipment ;
+    rdfs:label "Geliştirme ekipmanı"@tr , "Development equipment"@en ; idt:inventorySection "2, 14" .
+idt:Notebook a owl:Class ; rdfs:subClassOf idt:DevelopmentEquipment ;
+    rdfs:label "Dizüstü bilgisayar"@tr , "Notebook"@en ; idt:inventorySection "14" .
+idt:FpgaBoard a owl:Class ; rdfs:subClassOf idt:DevelopmentEquipment ;
+    rdfs:label "FPGA kartı"@tr , "FPGA board"@en ; idt:inventorySection "14" .
+idt:ComputePlatform a owl:Class ; rdfs:subClassOf idt:Equipment ;
+    rdfs:label "Hesap platformu"@tr , "Compute platform"@en ;
+    skos:definition "Çıkarım deneylerinin koştuğu makine ya da kart (dizüstü, KV260 kiti, Alveo sunucusu, A100 sunucusu)."@tr ,
+        "Machine or board on which inference experiments run (notebook, KV260 kit, Alveo server, A100 server)."@en ;
+    idt:inventorySection "14, 15.2-15.5" .
+idt:EnergyMeter a owl:Class ; rdfs:subClassOf idt:Equipment ;
+    rdfs:label "Enerji sayacı"@tr , "Energy meter"@en ;
+    skos:definition "Birikimli enerji sayacı; Bitnet'te simülatörün sanal sayaçları."@tr ,
+        "Cumulative energy meter; at Bitnet, the simulator's virtual meters."@en ;
+    idt:inventorySection "11, 13.3, 17" ; idt:dataBasis "Present"@en , "Var"@tr ; idt:sinceVersion "0.2" ;
+    idt:alignmentCandidate brick:Electrical_Meter .
+
+idt:EnergySystem a owl:Class ; rdfs:subClassOf idt:Equipment ;
+    rdfs:label "Enerji sistemi"@tr , "Energy system"@en ; idt:inventorySection "2" .
+idt:PvSystem a owl:Class ; rdfs:subClassOf idt:EnergySystem ;
+    rdfs:label "GES"@tr , "PV system"@en ; idt:inventorySection "11, 12.1" ;
+    idt:alignmentCandidate brick:PV_Panel .
+idt:StorageBattery a owl:Class ; rdfs:subClassOf idt:EnergySystem ;
+    rdfs:label "Depolama bataryası"@tr , "Storage battery"@en ;
+    skos:definition "Yenilenebilir senaryosu S3'teki batarya."@tr , "Battery in renewable scenario S3."@en ;
+    idt:inventorySection "12.1" ; idt:alignmentCandidate brick:Battery .
+idt:GridConnection a owl:Class ; rdfs:subClassOf idt:EnergySystem ;
+    rdfs:label "Şebeke bağlantısı"@tr , "Grid connection"@en ; idt:inventorySection "11" .
+
+idt:BuildingElement a owl:Class ;
+    rdfs:label "Yapı öğesi"@tr , "Building element"@en ;
+    skos:definition "Pasif yapı öğesi (duvar, döşeme, pencere, kapı, kablo tavası …); türü elementKind."@tr ,
+        "Passive building element (wall, slab, window, door, cable tray …); its kind is given by elementKind."@en ;
+    idt:inventorySection "5.1" .
+
+idt:DeviceType a owl:Class ;
+    rdfs:label "Ürün modeli"@tr , "Device type"@en ;
+    skos:definition "Cihaz, bileşen, kart ya da soğutucu modeli (model kartı)."@tr ,
+        "Model of a device, component, board or cooling unit (model card)."@en ;
+    idt:inventorySection "7.2" .
+
+idt:Placement a owl:Class ;
+    rdfs:label "Zemin konumu"@tr , "Placement"@en ;
+    skos:definition "Ekipmanın oda çerçevesinde x, y, z (m) ve yön (°) konumu."@tr ,
+        "Position of the equipment in the room frame: x, y, z (m) and orientation (°)."@en ;
+    idt:inventorySection "3, 6.1, 8" .
+
+idt:Mounting a owl:Class ;
+    rdfs:label "Montaj"@tr , "Mounting"@en ;
+    skos:definition "Cihazın kabindeki (U konumu) ya da kasadaki (yuva) yerleşimi; n-li ilişki ara sınıfı."@tr ,
+        "Placement of a device in a rack (U position) or in an enclosure (bay); intermediate class for an n-ary relation."@en ;
+    idt:inventorySection "3, 7.1" .
+
+idt:Cabling a owl:Class ;
+    rdfs:label "Kablo bağlantısı"@tr , "Cabling"@en ;
+    skos:definition "İki ekipman arasındaki kablo bağlantısı ve türü."@tr , "Cable connection between two pieces of equipment, and its kind."@en ;
+    idt:inventorySection "3, 14" ; idt:dataBasis "Partial"@en , "Kısmen"@tr ; idt:sinceVersion "0.2" .
+
+idt:EquipmentGroup a owl:Class ;
+    rdfs:label "Ekipman grubu"@tr , "Equipment group"@en ;
+    idt:sinceVersion "0.2" ; idt:alignmentCandidate brick:Collection .
+idt:RackRow a owl:Class ; rdfs:subClassOf idt:EquipmentGroup ;
+    rdfs:label "Kabin sırası"@tr , "Rack row"@en ; idt:inventorySection "6" .
+idt:PowerPath a owl:Class ; rdfs:subClassOf idt:EquipmentGroup ;
+    rdfs:label "Güç yolu"@tr , "Power path"@en ;
+    idt:inventorySection "3, 6.3" ; idt:dataBasis "Present"@en , "Var"@tr ; idt:sinceVersion "0.2" .
+idt:RedundancyGroup a owl:Class ; rdfs:subClassOf idt:EquipmentGroup ;
+    rdfs:label "Yedeklilik grubu"@tr , "Redundancy group"@en ;
+    idt:inventorySection "6.3, 8, 9.1" ; idt:dataBasis "Present"@en , "Var"@tr ; idt:sinceVersion "0.2" .
+idt:FailureDomain a owl:Class ; rdfs:subClassOf idt:EquipmentGroup ;
+    rdfs:label "Hata alanı"@tr , "Failure domain"@en ;
+    skos:definition "Tek bir arızada birlikte devre dışı kalan ekipman."@tr , "Equipment that goes out of service together in a single failure."@en ;
+    idt:dataBasis "Partial"@en , "Kısmen"@tr ; idt:sinceVersion "0.2" .
+idt:ComputePool a owl:Class ; rdfs:subClassOf idt:EquipmentGroup ;
+    rdfs:label "Hesap havuzu"@tr , "Compute pool"@en ;
+    idt:inventorySection "13.3, 15.5, 15.6" ; idt:dataBasis "Present"@en , "Var"@tr ; idt:sinceVersion "0.2" .
+
+# =====================================================================================================
+# 3. ENERGY AND EMISSIONS (§4.3, §9)
+# =====================================================================================================
+
+idt:EmissionFactor a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Emisyon faktörü"@tr , "Emission factor"@en ;
+    skos:definition "Kaynağı ve yılı belli bir emisyon faktörü değeri (ör. ETKB 2022 0,474; D3.4 0,431 kg CO₂/kWh)."@tr ,
+        "Emission factor value with a known source and year (e.g. ETKB 2022 0.474; D3.4 0.431 kg CO₂/kWh)."@en ;
+    idt:inventorySection "11, 12.1" .
+
+# =====================================================================================================
+# 4. OBSERVATION, POINT, EVENT AND ALERT (§4.4, §16.1)
+# =====================================================================================================
+
+idt:Observation a owl:Class ;
+    rdfs:subClassOf sosa:Observation ;
+    rdfs:label "Gözlem"@tr , "Observation"@en ;
+    idt:inventorySection "1, 6-13" .
+
+idt:PerformanceMeasurement a owl:Class ;
+    rdfs:subClassOf idt:Observation ;
+    rdfs:label "Performans ölçümü"@tr , "Performance measurement"@en ;
+    skos:definition "Bir yürütme yapılandırmasında gecikme, verim, güç, enerji ya da kaynak kullanımı gözlemi."@tr ,
+        "Observation of latency, throughput, power, energy or resource usage in an execution configuration."@en ;
+    idt:inventorySection "14, 15" .
+
+idt:ObservableProperty a owl:Class ;
+    rdfs:subClassOf sosa:ObservableProperty ;
+    rdfs:label "Gözlenebilir özellik"@tr , "Observable property"@en ;
+    skos:definition "Katalog idt-vocab.ttl içindedir (op: önekli örnekler)."@tr , "The catalogue is in idt-vocab.ttl (individuals with the op: prefix)."@en .
+
+idt:BmcSensor a owl:Class ;
+    rdfs:subClassOf sosa:Sensor ;
+    rdfs:label "BMC sensörü"@tr , "BMC sensor"@en ;
+    idt:inventorySection "9.2" .
+
+idt:ModellingProcedure a owl:Class ;
+    rdfs:subClassOf sosa:Procedure ;
+    rdfs:label "Modelleme yordamı"@tr , "Modelling procedure"@en ;
+    skos:definition "Değeri hesaplayan fizik modeli ya da kural (oda ısıl modeli, güç modeli, Magnus …)."@tr ,
+        "Physical model or rule that computes the value (room thermal model, power model, Magnus …)."@en ;
+    idt:inventorySection "6.2, 7.3, 8" .
+
+idt:TimeseriesPoint a owl:Class ;
+    rdfs:label "Zaman serisi noktası"@tr , "Timeseries point"@en ;
+    skos:definition "Bir varlığın bir özelliğinin kalıcı ölçüm kanalı."@tr , "Persistent measurement channel for one property of one asset."@en ;
+    idt:inventorySection "6-9" ; idt:dataBasis "Present"@en , "Var"@tr ; idt:sinceVersion "0.2" ;
+    idt:alignmentCandidate brick:Point .
+
+idt:TimeseriesReference a owl:Class ;
+    rdfs:label "Zaman serisi referansı"@tr , "Timeseries reference"@en ;
+    skos:definition "Serinin tutulduğu depo ve seri kimliği; metrik adı eşleme tablosundadır."@tr ,
+        "Store and series identifier under which the series is held; the metric name is in the mapping table."@en ;
+    idt:sinceVersion "0.2" .
+
+idt:StateChangeEvent a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Durum değişikliği olayı"@tr , "State change event"@en .
+
+idt:BmcEvent a owl:Class ;
+    rdfs:subClassOf idt:StateChangeEvent ;
+    rdfs:label "BMC olayı"@tr , "BMC event"@en ;
+    idt:inventorySection "9.4" .
+
+idt:RouterEvent a owl:Class ;
+    rdfs:subClassOf idt:StateChangeEvent ;
+    rdfs:label "Yönlendirici olayı"@tr , "Router event"@en ;
+    idt:inventorySection "15.3" .
+
+idt:AlertRule a owl:Class ;
+    rdfs:label "Uyarı kuralı"@tr , "Alert rule"@en ;
+    idt:inventorySection "10" .
+
+idt:Alert a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Uyarı"@tr , "Alert"@en ;
+    idt:inventorySection "10" .
+
+# =====================================================================================================
+# 5. SCENARIO, STUDY AND OUTCOME (§4.5)
+# =====================================================================================================
+
+idt:Scenario a owl:Class ;
+    rdfs:label "Senaryo"@tr , "Scenario"@en ;
+    idt:inventorySection "12, 15" .
+idt:LoadScenario a owl:Class ; rdfs:subClassOf idt:Scenario ;
+    rdfs:label "Yük senaryosu"@tr , "Load scenario"@en ; idt:inventorySection "12.1, 15.1, 15.5" .
+idt:OperatingStrategy a owl:Class ; rdfs:subClassOf idt:Scenario ;
+    rdfs:label "İşletim stratejisi"@tr , "Operating strategy"@en ;
+    skos:definition "S0–S3, soğutma koşu türleri (baseline, xgboost, joint, optimum), GPU paylaşım modları A–E."@tr ,
+        "S0–S3, cooling run types (baseline, xgboost, joint, optimum), GPU sharing modes A–E."@en ;
+    idt:inventorySection "12.2, 15.1, 15.5" .
+idt:ClimateScenario a owl:Class ; rdfs:subClassOf idt:Scenario ;
+    rdfs:label "İklim senaryosu"@tr , "Climate scenario"@en ; idt:inventorySection "15.1" .
+idt:SimulationAssumptionSet a owl:Class ; rdfs:subClassOf idt:Scenario ;
+    rdfs:label "Simülasyon varsayım kümesi"@tr , "Simulation assumption set"@en ; idt:inventorySection "15.5" .
+
+idt:Study a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Çalışma"@tr , "Study"@en ;
+    idt:inventorySection "15" ; idt:alignmentCandidate mls:Study .
+idt:CoolingStudy a owl:Class ; rdfs:subClassOf idt:Study ;
+    rdfs:label "Soğutma çalışması"@tr , "Cooling study"@en ; idt:inventorySection "15.1" .
+idt:GpuShareStudy a owl:Class ; rdfs:subClassOf idt:Study ;
+    rdfs:label "GPU paylaşım çalışması"@tr , "GPU sharing study"@en ; idt:inventorySection "15.5" .
+idt:DeviceSelectionStudy a owl:Class ; rdfs:subClassOf idt:Study ;
+    rdfs:label "Cihaz seçimi çalışması"@tr , "Device selection study"@en ; idt:inventorySection "15.2" .
+idt:RenewableStudy a owl:Class ; rdfs:subClassOf idt:Study ;
+    rdfs:label "Yenilenebilir enerji çalışması"@tr , "Renewable energy study"@en ; idt:inventorySection "12" .
+
+idt:SimulationRun a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Simülasyon koşusu"@tr , "Simulation run"@en ;
+    idt:inventorySection "12, 13.3, 15.1, 15.5" ; idt:alignmentCandidate mls:Run .
+idt:RecordedRun a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Kayıtlı koşu"@tr , "Recorded run"@en ; idt:inventorySection "14, 15.3" .
+idt:RouterRun a owl:Class ; rdfs:subClassOf idt:RecordedRun ;
+    rdfs:label "Yönlendirici koşusu"@tr , "Router run"@en ; idt:inventorySection "15.3" .
+
+idt:ScenarioOutcome a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Senaryo sonucu"@tr , "Scenario outcome"@en ;
+    idt:inventorySection "12.2, 15.1, 15.5" .
+
+idt:CoolingSetting a owl:Class ;
+    rdfs:label "Soğutma ayarı"@tr , "Cooling setting"@en ; idt:inventorySection "3, 15.1" .
+idt:ServerSetting a owl:Class ;
+    rdfs:label "Sunucu ayarı"@tr , "Server setting"@en ;
+    skos:definition "Bir soğutma ayarında tek sunucunun fan oranı."@tr , "Fan duty of a single server in a cooling setting."@en ; idt:inventorySection "15.1" .
+
+idt:ModelYear a owl:Class ;
+    rdfs:subClassOf time:TemporalEntity ;
+    rdfs:label "Model yılı"@tr , "Model year"@en ;
+    skos:definition "Yenilenebilir motorunun 8760 saatlik yılı; saat dilimi sitenin saat dilimidir."@tr ,
+        "The 8760-hour year of the renewable engine; the time zone is that of the site."@en ;
+    idt:inventorySection "12" ; idt:sinceVersion "0.2" .
+
+# =====================================================================================================
+# 6. ARTIFICIAL INTELLIGENCE AND COMPUTING (§4.6, §8, §16.5)
+# =====================================================================================================
+
+idt:Algorithm a owl:Class ; rdfs:subClassOf mls:Algorithm ;
+    rdfs:label "Algoritma"@tr , "Algorithm"@en ; idt:inventorySection "15.6" .
+idt:Task a owl:Class ; rdfs:subClassOf mls:Task ;
+    rdfs:label "Görev"@tr , "Task"@en ; idt:inventorySection "14" .
+idt:Model a owl:Class ; rdfs:subClassOf mls:Model ;
+    rdfs:label "Model"@tr , "Model"@en ; idt:inventorySection "14, 15" .
+idt:ModelArtifact a owl:Class ; rdfs:subClassOf prov:Entity ;
+    rdfs:label "Model dosyası"@tr , "Model artifact"@en ;
+    skos:definition "Modelin konuşlanabilir dosyası (bitstream, ONNX, PyTorch, sabit nokta)."@tr ,
+        "Deployable file of the model (bitstream, ONNX, PyTorch, fixed point)."@en ;
+    idt:inventorySection "14, 15.3, 15.4" .
+idt:HyperParameter a owl:Class ; rdfs:subClassOf mls:HyperParameter ;
+    rdfs:label "Hiperparametre"@tr , "Hyperparameter"@en .
+idt:HyperParameterSetting a owl:Class ; rdfs:subClassOf mls:HyperParameterSetting ;
+    rdfs:label "Hiperparametre ayarı"@tr , "Hyperparameter setting"@en ; idt:inventorySection "14, 15" .
+idt:Dataset a owl:Class ; rdfs:subClassOf mls:Dataset ;
+    rdfs:label "Veri seti"@tr , "Dataset"@en ; idt:inventorySection "15.2, 15.6" .
+idt:Feature a owl:Class ; rdfs:subClassOf mls:Feature ;
+    rdfs:label "Öznitelik"@tr , "Feature"@en ; idt:inventorySection "15.1" .
+idt:FeatureGroup a owl:Class ;
+    rdfs:label "Öznitelik grubu"@tr , "Feature group"@en ;
+    skos:definition "Transformer token'ı gibi öznitelik kümesi."@tr , "Set of features, such as a Transformer token."@en ; idt:inventorySection "15.4" .
+idt:ModelEvaluation a owl:Class ; rdfs:subClassOf mls:ModelEvaluation ;
+    rdfs:label "Model değerlendirmesi"@tr , "Model evaluation"@en ; idt:inventorySection "14, 15" .
+idt:EvaluationMeasure a owl:Class ; rdfs:subClassOf mls:EvaluationMeasure ;
+    rdfs:label "Değerlendirme ölçüsü"@tr , "Evaluation measure"@en .
+idt:Software a owl:Class ; rdfs:subClassOf mls:Software ;
+    rdfs:label "Yazılım"@tr , "Software"@en ; idt:inventorySection "15.4" .
+idt:CallScenario a owl:Class ;
+    rdfs:label "Çağrı senaryosu"@tr , "Call scenario"@en ;
+    skos:definition "FPGA'ya çağrı yolu (C, PYNQ, PYNQ+DMA) ve eklediği gecikme."@tr ,
+        "Call path to the FPGA (C, PYNQ, PYNQ+DMA) and the latency it adds."@en ; idt:inventorySection "15.2" .
+idt:ExecutionConfiguration a owl:Class ;
+    rdfs:label "Yürütme yapılandırması"@tr , "Execution configuration"@en ;
+    skos:definition "İşlemci + çalışma ortamı + çağrı yolu (envanterde Target, Runtime, Worker)."@tr ,
+        "Processor + runtime + call path (Target, Runtime, Worker in the inventory)."@en ;
+    idt:inventorySection "15.2-15.4" .
+idt:RoutingPolicy a owl:Class ;
+    rdfs:label "Yönlendirme politikası"@tr , "Routing policy"@en ; idt:inventorySection "15.2, 15.3" .
+idt:PlacementRule a owl:Class ;
+    rdfs:label "Yerleşim kuralı"@tr , "Placement rule"@en ; idt:inventorySection "15.2" .
+
+idt:Workload a owl:Class ;
+    rdfs:label "İş yükü"@tr , "Workload"@en ; idt:inventorySection "15" .
+idt:InferenceRequest a owl:Class ; rdfs:subClassOf idt:Workload ;
+    rdfs:label "Çıkarım isteği"@tr , "Inference request"@en ; idt:inventorySection "15.3" .
+idt:BatchJob a owl:Class ; rdfs:subClassOf idt:Workload ;
+    rdfs:label "Toplu iş"@tr , "Batch job"@en ; idt:inventorySection "13.3, 15.5" .
+idt:WorkloadAllocation a owl:Class ;
+    rdfs:label "İş tahsisi"@tr , "Workload allocation"@en ;
+    skos:definition "İşin bir cihaza ya da GPU'ya, bir kesir ve zaman aralığıyla tahsisi."@tr ,
+        "Allocation of a workload to a device or GPU, with a fraction and a time interval."@en ;
+    idt:inventorySection "15.5" ; idt:dataBasis "Present"@en , "Var"@tr ; idt:sinceVersion "0.2" .
+idt:GpuAssignment a owl:Class ; rdfs:subClassOf idt:WorkloadAllocation ;
+    rdfs:label "GPU ataması"@tr , "GPU assignment"@en ; idt:inventorySection "15.5" .
+idt:RoutingCandidate a owl:Class ;
+    rdfs:label "Yönlendirme adayı"@tr , "Routing candidate"@en ; idt:inventorySection "15.3" .
+idt:ExecutionAttempt a owl:Class ; rdfs:subClassOf prov:Activity ;
+    rdfs:label "Yürütme denemesi"@tr , "Execution attempt"@en ; idt:inventorySection "15.3" .
+idt:Account a owl:Class ; rdfs:subClassOf prov:Agent ;
+    rdfs:label "Hesap (kullanıcı / proje)"@tr , "Account"@en ;
+    idt:dataBasis "None"@en , "Yok"@tr ; idt:sinceVersion "0.2" ;
+    rdfs:comment "Envanterde verisi yok; örneklenmez (şema taslağı §14 açık nokta 16)."@tr ,
+        "No data in the inventory; not instantiated (schema specification §14 open point 16)."@en .
+
+# =====================================================================================================
+# 7. AGENT AND PROVENANCE (§4.7)
+# =====================================================================================================
+
+idt:Organization a owl:Class ; rdfs:subClassOf prov:Organization ;
+    rdfs:label "Kuruluş"@tr , "Organization"@en ; idt:inventorySection "0, 14, 18" .
+idt:Manufacturer a owl:Class ; rdfs:subClassOf idt:Organization ;
+    rdfs:label "Üretici"@tr , "Manufacturer"@en ; idt:inventorySection "7.2" .
+idt:SoftwareAgent a owl:Class ; rdfs:subClassOf prov:SoftwareAgent ;
+    rdfs:label "Yazılım ajanı"@tr , "Software agent"@en ;
+    skos:definition "Değer üreten ya da aktaran yazılım (IDT simülatörü, NetBox, AutoRouter, yenilenebilir motoru)."@tr ,
+        "Software that produces or relays values (IDT simulator, NetBox, AutoRouter, renewable engine)."@en .
+idt:SourceDocument a owl:Class ; rdfs:subClassOf prov:Entity ;
+    rdfs:label "Kaynak belge"@tr , "Source document"@en ;
+    skos:definition "Değerlerin köken hedefi olan belge. Alan sınıfı değildir."@tr ,
+        "Document that is the provenance target of values. It is not a domain class."@en ; idt:inventorySection "18" .
+idt:PartnerConnection a owl:Class ;
+    rdfs:label "Ortak bağlantısı"@tr , "Partner connection"@en ;
+    skos:definition "Bir ortak siteye REST ya da MQTT bağlantısı (envanterde PartnerLocation)."@tr ,
+        "REST or MQTT connection to a partner site (PartnerLocation in the inventory)."@en ;
+    idt:inventorySection "13.1" .
+
+# =====================================================================================================
+# 8. OBJECT RELATIONS (§5, §16)
+# =====================================================================================================
+
+# --- 8.1 Space and placement ------------------------------------------------------------------------
+
+idt:hasPart a owl:ObjectProperty , owl:TransitiveProperty ;
+    owl:inverseOf idt:isPartOf ;
+    rdfs:label "parçası var"@tr , "has part"@en ;
+    idt:alignmentCandidate brick:hasPart .
+idt:isPartOf a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:label "parçasıdır"@tr , "is part of"@en .
+
+idt:hasBuilding a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasPart ;
+    rdfs:domain idt:Site ; rdfs:range idt:Building ;
+    rdfs:label "binası var"@tr , "has building"@en .
+idt:hasRoom a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasPart ;
+    rdfs:range idt:Room ;
+    rdfs:label "odası var"@tr , "has room"@en ;
+    rdfs:comment "Alan: Site ya da Building."@tr , "Domain: Site or Building."@en .
+idt:hasAisle a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasPart ;
+    rdfs:domain idt:Room ; rdfs:range idt:Aisle ;
+    rdfs:label "koridoru var"@tr , "has aisle"@en .
+idt:hasWorkArea a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasPart ;
+    rdfs:domain idt:Room ; rdfs:range idt:WorkArea ;
+    rdfs:label "çalışma alanı var"@tr , "has work area"@en .
+
+idt:locatedIn a owl:ObjectProperty ;
+    owl:inverseOf idt:isLocationOf ;
+    rdfs:domain idt:Equipment ; rdfs:range idt:Space ;
+    rdfs:label "bulunduğu yer"@tr , "located in"@en ;
+    rdfs:comment "Özellik zinciri nedeniyle basit (simple) değildir; OWL 2 DL'de fonksiyonel yapılamaz. Tekliği SHACL ile denetlenir."@tr ,
+        "Because of the property chain it is not simple; in OWL 2 DL it cannot be made functional. Its uniqueness is checked with SHACL."@en ;
+    owl:propertyChainAxiom ( idt:mountedIn idt:locatedIn ) ;
+    idt:alignmentCandidate brick:hasLocation .
+idt:isLocationOf a owl:ObjectProperty ;
+    rdfs:label "konumudur"@tr , "is location of"@en .
+
+idt:hasMounting a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:Device ; rdfs:range idt:Mounting ;
+    rdfs:label "montajı"@tr , "has mounting"@en .
+idt:inRack a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:Mounting ; rdfs:range idt:Rack ;
+    rdfs:label "kabinde"@tr , "in rack"@en .
+idt:mountedIn a owl:ObjectProperty ;
+    rdfs:domain idt:Device ; rdfs:range idt:Rack ;
+    rdfs:label "monte edildiği kabin"@tr , "mounted in"@en ;
+    skos:definition "Cihazın monte edildiği kabin; hasMounting ∘ inRack zincirinin kısayolu. U konumu Mounting ara sınıfında kalır."@tr ,
+        "Rack in which the device is mounted; shortcut for the hasMounting ∘ inRack chain. The U position stays in the Mounting intermediate class."@en ;
+    owl:propertyChainAxiom ( idt:hasMounting idt:inRack ) ;
+    rdfs:comment "Zincirle tanımlandığı için OWL 2 DL'de fonksiyonel yapılamaz; tekliği hasMounting ve inRack'in fonksiyonelliğinden gelir."@tr ,
+        "Because it is defined by a chain it cannot be made functional in OWL 2 DL; its uniqueness follows from the functionality of hasMounting and inRack."@en ;
+    idt:inventorySection "3, 7.1" ; idt:sinceVersion "0.2" .
+
+idt:inEnclosure a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:Mounting ; rdfs:range idt:BladeEnclosure ;
+    rdfs:label "kasada"@tr , "in enclosure"@en .
+idt:hasPlacement a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:range idt:Placement ;
+    rdfs:label "zemin konumu"@tr , "has placement"@en .
+idt:inRow a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:Equipment ; rdfs:range idt:RackRow ;
+    rdfs:label "sırada"@tr , "in row"@en .
+idt:representsReal a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "gerçeğinin kopyası"@tr , "represents real"@en ;
+    skos:definition "Simüle varlığın temsil ettiği gerçek varlık. owl:sameAs değildir."@tr ,
+        "Real asset that the simulated asset represents. It is not owl:sameAs."@en .
+
+# --- 8.2 Structure and type -------------------------------------------------------------------------
+
+idt:hasType a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:Equipment ; rdfs:range idt:DeviceType ;
+    rdfs:label "modeli"@tr , "has type"@en .
+idt:madeBy a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:DeviceType ; rdfs:range idt:Manufacturer ;
+    rdfs:label "üreticisi"@tr , "made by"@en .
+idt:hasRole a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:DeviceType ; rdfs:range skos:Concept ;
+    rdfs:label "rolü"@tr , "has role"@en ;
+    rdfs:comment "Değer: idtv:deviceRole şemasından."@tr , "Value: from the idtv:deviceRole scheme."@en .
+idt:hasComponent a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasPart ;
+    rdfs:domain idt:Equipment ; rdfs:range idt:Component ;
+    rdfs:label "bileşeni"@tr , "has component"@en .
+idt:hasComponentType a owl:ObjectProperty ;
+    rdfs:domain idt:DeviceType ; rdfs:range idt:DeviceType ;
+    rdfs:label "bileşen modeli"@tr , "has component type"@en ;
+    rdfs:comment "cpuModel, gpuModel, accelerator, bladeModel serbest metinlerinin yerine."@tr ,
+        "Replaces the free-text cpuModel, gpuModel, accelerator and bladeModel values."@en .
+idt:hasBmc a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:Device ; rdfs:range idt:Bmc ;
+    rdfs:label "BMC'si"@tr , "has BMC"@en .
+idt:hasProcessor a owl:ObjectProperty ;
+    rdfs:domain idt:ComputePlatform ; rdfs:range idt:Processor ;
+    rdfs:label "işlemcisi"@tr , "has processor"@en .
+idt:cabledTo a owl:ObjectProperty , owl:SymmetricProperty ;
+    rdfs:domain idt:Equipment ; rdfs:range idt:Equipment ;
+    rdfs:label "kabloyla bağlı"@tr , "cabled to"@en .
+idt:hasCabling a owl:ObjectProperty ;
+    rdfs:domain idt:Equipment ; rdfs:range idt:Cabling ;
+    rdfs:label "kablo bağlantısı"@tr , "has cabling"@en ; idt:sinceVersion "0.2" .
+idt:cablingEndpoint a owl:ObjectProperty ;
+    rdfs:domain idt:Cabling ; rdfs:range idt:Equipment ;
+    rdfs:label "bağlantı ucu"@tr , "cabling endpoint"@en ; idt:sinceVersion "0.2" .
+
+# --- 8.3 Power and cooling --------------------------------------------------------------------------
+
+idt:feeds a owl:ObjectProperty ;
+    owl:inverseOf idt:isFedBy ;
+    rdfs:domain idt:Equipment ; rdfs:range idt:Equipment ;
+    rdfs:label "besler"@tr , "feeds"@en ;
+    rdfs:comment "Zincir: Ups → PowerPanel → PowerFeed → Pdu → PowerSupplyUnit."@tr ,
+        "Chain: Ups → PowerPanel → PowerFeed → Pdu → PowerSupplyUnit."@en ;
+    idt:alignmentCandidate brick:feeds .
+idt:isFedBy a owl:ObjectProperty ;
+    rdfs:label "beslenir"@tr , "is fed by"@en .
+idt:hasPowerFeed a owl:ObjectProperty ;
+    rdfs:domain idt:Rack ; rdfs:range idt:PowerFeed ;
+    rdfs:label "beslemesi"@tr , "has power feed"@en .
+idt:installedIn a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:Pdu ; rdfs:range idt:Rack ;
+    rdfs:label "takılı olduğu kabin"@tr , "installed in"@en .
+idt:serves a owl:ObjectProperty ;
+    rdfs:domain idt:CoolingUnit ;
+    rdfs:label "hizmet verir"@tr , "serves"@en ;
+    rdfs:comment "Hedef: Room ya da Rack."@tr , "Target: Room or Rack."@en .
+idt:servesRack a owl:ObjectProperty ;
+    rdfs:domain idt:Cdu ; rdfs:range idt:Rack ;
+    rdfs:label "kabine hizmet verir"@tr , "serves rack"@en .
+idt:hasCdu a owl:ObjectProperty ;
+    rdfs:domain idt:Site ; rdfs:range idt:Cdu ;
+    rdfs:label "CDU'su"@tr , "has CDU"@en .
+
+# --- 8.4 Groups (v0.2) ------------------------------------------------------------------------------
+
+idt:hasMember a owl:ObjectProperty ;
+    rdfs:domain idt:EquipmentGroup ;
+    rdfs:label "üyesi"@tr , "has member"@en ; idt:sinceVersion "0.2" .
+idt:onPath a owl:ObjectProperty ;
+    rdfs:range idt:PowerPath ;
+    rdfs:label "güç yolunda"@tr , "on path"@en ; idt:sinceVersion "0.2" .
+idt:hasPool a owl:ObjectProperty ;
+    rdfs:domain idt:Site ; rdfs:range idt:ComputePool ;
+    rdfs:label "hesap havuzu"@tr , "has pool"@en ; idt:sinceVersion "0.2" .
+idt:scheduledBy a owl:ObjectProperty ;
+    rdfs:domain idt:ComputePool ; rdfs:range idt:Software ;
+    rdfs:label "zamanlayıcısı"@tr , "scheduled by"@en ; idt:sinceVersion "0.2" .
+idt:meters a owl:ObjectProperty ;
+    rdfs:domain idt:EnergyMeter ;
+    rdfs:label "ölçer"@tr , "meters"@en ; idt:sinceVersion "0.2" .
+
+# --- 8.5 Monitoring, point and alert ----------------------------------------------------------------
+
+idt:monitorsComponent a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:BmcSensor ; rdfs:range idt:Equipment ;
+    rdfs:label "izlediği bileşen"@tr , "monitors component"@en .
+idt:onSensor a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:BmcEvent ; rdfs:range idt:BmcSensor ;
+    rdfs:label "sensörü"@tr , "on sensor"@en .
+idt:onBmc a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:BmcEvent ; rdfs:range idt:Bmc ;
+    rdfs:label "BMC'si"@tr , "on BMC"@en .
+idt:triggeredByRule a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:Alert ; rdfs:range idt:AlertRule ;
+    rdfs:label "tetikleyen kural"@tr , "triggered by rule"@en .
+idt:raisedFor a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:Alert ; rdfs:range idt:Equipment ;
+    rdfs:label "ilgili ekipman"@tr , "raised for"@en .
+idt:basedOnObservation a owl:ObjectProperty ;
+    rdfs:subPropertyOf prov:wasDerivedFrom ;
+    rdfs:domain idt:Alert ; rdfs:range sosa:Observation ;
+    rdfs:label "dayandığı gözlem"@tr , "based on observation"@en .
+idt:ruleProperty a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:AlertRule ; rdfs:range idt:ObservableProperty ;
+    rdfs:label "kuralın özelliği"@tr , "rule property"@en .
+
+idt:hasPoint a owl:ObjectProperty ;
+    owl:inverseOf idt:isPointOf ;
+    rdfs:range idt:TimeseriesPoint ;
+    rdfs:label "ölçüm noktası"@tr , "has point"@en ;
+    idt:sinceVersion "0.2" ; idt:alignmentCandidate brick:hasPoint .
+idt:isPointOf a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:TimeseriesPoint ;
+    rdfs:label "noktanın konusu"@tr , "is point of"@en ; idt:sinceVersion "0.2" .
+idt:pointProducedBy a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:TimeseriesPoint ;
+    rdfs:label "üreten sensör ya da yordam"@tr , "point produced by"@en ;
+    rdfs:comment "Hedef: BmcSensor ya da ModellingProcedure."@tr , "Target: BmcSensor or ModellingProcedure."@en ; idt:sinceVersion "0.2" .
+idt:fromPoint a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain sosa:Observation ; rdfs:range idt:TimeseriesPoint ;
+    rdfs:label "noktadan"@tr , "from point"@en ; idt:sinceVersion "0.2" .
+idt:timeseriesReference a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:TimeseriesPoint ; rdfs:range idt:TimeseriesReference ;
+    rdfs:label "zaman serisi referansı"@tr , "timeseries reference"@en ; idt:sinceVersion "0.2" .
+
+# --- 8.6 Energy, scenario, study --------------------------------------------------------------------
+
+idt:hasEnergySystem a owl:ObjectProperty ;
+    rdfs:domain idt:Site ; rdfs:range idt:EnergySystem ;
+    rdfs:label "enerji sistemi"@tr , "has energy system"@en .
+idt:usesEmissionFactor a owl:ObjectProperty ;
+    rdfs:range idt:EmissionFactor ;
+    rdfs:label "kullandığı emisyon faktörü"@tr , "uses emission factor"@en .
+idt:hasScenario a owl:ObjectProperty ;
+    rdfs:domain idt:Site ; rdfs:range idt:Scenario ;
+    rdfs:label "senaryosu"@tr , "has scenario"@en .
+idt:comparedAgainst a owl:ObjectProperty ;
+    rdfs:domain idt:Site ; rdfs:range idt:ReferenceFacility ;
+    rdfs:label "karşılaştırıldığı tesis"@tr , "compared against"@en .
+idt:forScenario a owl:ObjectProperty ;
+    rdfs:range idt:Scenario ;
+    rdfs:label "senaryosu için"@tr , "for scenario"@en ;
+    rdfs:comment "ScenarioOutcome ya da gözlem niteleyicisi; bir sonuç birden çok senaryonun bileşimine ait olabilir."@tr ,
+        "Qualifier of a ScenarioOutcome or an observation; an outcome may belong to a combination of several scenarios."@en .
+idt:baselineScenario a owl:ObjectProperty ;
+    rdfs:domain idt:ScenarioOutcome ; rdfs:range idt:Scenario ;
+    rdfs:label "temel senaryo"@tr , "baseline scenario"@en .
+idt:partOfStudy a owl:ObjectProperty ;
+    rdfs:domain idt:SimulationRun ; rdfs:range idt:Study ;
+    rdfs:label "çalışmanın parçası"@tr , "part of study"@en .
+idt:proposedBy a owl:ObjectProperty ;
+    rdfs:domain idt:CoolingSetting ; rdfs:range idt:Model ;
+    rdfs:label "öneren model"@tr , "proposed by"@en .
+idt:verifiedBy a owl:ObjectProperty ;
+    rdfs:domain idt:CoolingSetting ; rdfs:range idt:ModellingProcedure ;
+    rdfs:label "doğrulayan yordam"@tr , "verified by"@en .
+idt:hasServerSetting a owl:ObjectProperty ;
+    rdfs:domain idt:CoolingSetting ; rdfs:range idt:ServerSetting ;
+    rdfs:label "sunucu ayarı"@tr , "has server setting"@en .
+idt:settingForServer a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:ServerSetting ; rdfs:range idt:Device ;
+    rdfs:label "ayarın sunucusu"@tr , "setting for server"@en .
+idt:usesTimeReference a owl:ObjectProperty ;
+    rdfs:range idt:ModelYear ;
+    rdfs:label "zaman referansı"@tr , "uses time reference"@en ; idt:sinceVersion "0.2" .
+
+# --- 8.7 Artificial intelligence and computing ------------------------------------------------------
+
+idt:basedOnAlgorithm a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:Model ; rdfs:range idt:Algorithm ;
+    rdfs:label "dayandığı algoritma"@tr , "based on algorithm"@en .
+idt:addressesTask a owl:ObjectProperty ;
+    rdfs:domain idt:Model ; rdfs:range idt:Task ;
+    rdfs:label "çözdüğü görev"@tr , "addresses task"@en .
+idt:trainedOn a owl:ObjectProperty ;
+    rdfs:domain idt:Model ; rdfs:range idt:Dataset ;
+    rdfs:label "eğitim verisi"@tr , "trained on"@en .
+idt:hasHyperParameterSetting a owl:ObjectProperty ;
+    rdfs:domain idt:Model ; rdfs:range idt:HyperParameterSetting ;
+    rdfs:label "hiperparametre ayarı"@tr , "has hyperparameter setting"@en .
+idt:usesFeature a owl:ObjectProperty ;
+    rdfs:domain idt:Model ;
+    rdfs:label "kullandığı öznitelik"@tr , "uses feature"@en ;
+    rdfs:comment "Hedef: Feature ya da FeatureGroup."@tr , "Target: Feature or FeatureGroup."@en .
+idt:hasFeature a owl:ObjectProperty ;
+    rdfs:domain idt:Dataset ; rdfs:range idt:Feature ;
+    rdfs:label "özniteliği"@tr , "has feature"@en .
+idt:hasArtifact a owl:ObjectProperty ;
+    rdfs:domain idt:Model ; rdfs:range idt:ModelArtifact ;
+    rdfs:label "model dosyası"@tr , "has artifact"@en .
+idt:deployedOn a owl:ObjectProperty ;
+    rdfs:domain idt:ModelArtifact ; rdfs:range idt:Equipment ;
+    rdfs:label "konuşlandığı yer"@tr , "deployed on"@en .
+idt:evaluatesModel a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:ModelEvaluation ; rdfs:range idt:Model ;
+    rdfs:label "değerlendirdiği model"@tr , "evaluates model"@en .
+idt:onDataset a owl:ObjectProperty ;
+    rdfs:domain idt:ModelEvaluation ; rdfs:range idt:Dataset ;
+    rdfs:label "veri setinde"@tr , "on dataset"@en .
+idt:onConfiguration a owl:ObjectProperty ;
+    rdfs:range idt:ExecutionConfiguration ;
+    rdfs:label "yapılandırmada"@tr , "on configuration"@en .
+idt:relativeTo a owl:ObjectProperty ;
+    rdfs:range idt:ExecutionConfiguration ;
+    rdfs:label "karşılaştırılan yapılandırma"@tr , "relative to"@en ;
+    rdfs:comment "Yalnızca belgeden alınan oranlar saklanmak istenirse (Derived)."@tr ,
+        "Only if ratios taken from a document are to be stored (Derived)."@en .
+idt:onProcessor a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:ExecutionConfiguration ; rdfs:range idt:Processor ;
+    rdfs:label "işlemcide"@tr , "on processor"@en .
+idt:usesRuntime a owl:ObjectProperty ;
+    rdfs:domain idt:ExecutionConfiguration ; rdfs:range idt:Software ;
+    rdfs:label "çalışma ortamı"@tr , "uses runtime"@en .
+idt:viaCallPath a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:ExecutionConfiguration ; rdfs:range idt:CallScenario ;
+    rdfs:label "çağrı yolu"@tr , "via call path"@en .
+idt:forModel a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:range idt:Model ;
+    rdfs:label "modeli için"@tr , "for model"@en .
+idt:usesModel a owl:ObjectProperty ;
+    rdfs:range idt:Model ;
+    rdfs:label "kullandığı model"@tr , "uses model"@en .
+idt:hasCandidate a owl:ObjectProperty ;
+    rdfs:domain idt:InferenceRequest ; rdfs:range idt:RoutingCandidate ;
+    rdfs:label "adayı"@tr , "has candidate"@en .
+idt:candidateConfiguration a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:RoutingCandidate ; rdfs:range idt:ExecutionConfiguration ;
+    rdfs:label "adayın yapılandırması"@tr , "candidate configuration"@en .
+idt:assignedTo a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:InferenceRequest ; rdfs:range idt:ExecutionConfiguration ;
+    rdfs:label "atandığı yapılandırma"@tr , "assigned to"@en .
+idt:hasAttempt a owl:ObjectProperty ;
+    rdfs:domain idt:InferenceRequest ; rdfs:range idt:ExecutionAttempt ;
+    rdfs:label "denemesi"@tr , "has attempt"@en .
+idt:executedOn a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:ExecutionAttempt ; rdfs:range idt:ExecutionConfiguration ;
+    rdfs:label "yürütüldüğü yapılandırma"@tr , "executed on"@en .
+idt:partOfRun a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:range idt:RouterRun ;
+    rdfs:label "koşunun parçası"@tr , "part of run"@en .
+idt:refersToRequest a owl:ObjectProperty ;
+    rdfs:domain idt:RouterEvent ; rdfs:range idt:InferenceRequest ;
+    rdfs:label "ilgili istek"@tr , "refers to request"@en .
+idt:refersToConfiguration a owl:ObjectProperty ;
+    rdfs:domain idt:RouterEvent ; rdfs:range idt:ExecutionConfiguration ;
+    rdfs:label "ilgili yapılandırma"@tr , "refers to configuration"@en .
+idt:governedBy a owl:ObjectProperty ;
+    rdfs:range idt:RoutingPolicy ;
+    rdfs:label "bağlı olduğu politika"@tr , "governed by"@en .
+idt:onPlatform a owl:ObjectProperty ;
+    rdfs:range idt:ComputePlatform ;
+    rdfs:label "platformda"@tr , "on platform"@en .
+idt:hasAllocation a owl:ObjectProperty ;
+    rdfs:domain idt:Workload ; rdfs:range idt:WorkloadAllocation ;
+    rdfs:label "tahsisi"@tr , "has allocation"@en ; idt:sinceVersion "0.2" .
+idt:allocatedTo a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:WorkloadAllocation ; rdfs:range idt:Equipment ;
+    rdfs:label "tahsis edildiği ekipman"@tr , "allocated to"@en ; idt:sinceVersion "0.2" .
+idt:toGpu a owl:ObjectProperty ;
+    rdfs:subPropertyOf idt:allocatedTo ;
+    rdfs:domain idt:GpuAssignment ; rdfs:range idt:Gpu ;
+    rdfs:label "GPU'ya"@tr , "to GPU"@en .
+idt:allocationInterval a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:WorkloadAllocation ; rdfs:range time:Interval ;
+    rdfs:label "tahsis aralığı"@tr , "allocation interval"@en ; idt:sinceVersion "0.2" .
+idt:runsInPool a owl:ObjectProperty ;
+    rdfs:domain idt:Workload ; rdfs:range idt:ComputePool ;
+    rdfs:label "havuzda koşar"@tr , "runs in pool"@en ; idt:sinceVersion "0.2" .
+idt:submittedBy a owl:ObjectProperty ;
+    rdfs:domain idt:Workload ; rdfs:range idt:Account ;
+    rdfs:label "gönderen"@tr , "submitted by"@en ; idt:dataBasis "None"@en , "Yok"@tr ; idt:sinceVersion "0.2" .
+idt:eligibleProcessorKind a owl:ObjectProperty ;
+    rdfs:domain idt:PlacementRule ; rdfs:range skos:Concept ;
+    rdfs:label "uygun işlemci türü"@tr , "eligible processor kind"@en .
+idt:preferredProcessorKind a owl:ObjectProperty ;
+    rdfs:domain idt:PlacementRule ; rdfs:range skos:Concept ;
+    rdfs:label "tercih edilen işlemci türü"@tr , "preferred processor kind"@en .
+
+# --- 8.8 Provenance and organisation ----------------------------------------------------------------
+
+idt:operatedBy a owl:ObjectProperty ;
+    rdfs:domain idt:Site ; rdfs:range idt:Organization ;
+    rdfs:label "işleten"@tr , "operated by"@en .
+idt:connectsToSite a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain idt:PartnerConnection ; rdfs:range idt:Site ;
+    rdfs:label "bağlandığı site"@tr , "connects to site"@en .
+
+# =====================================================================================================
+# 9. SKOS-VALUED QUALIFIERS (§3.2) — the range of all of them is skos:Concept
+# =====================================================================================================
+
+idt:conceptQualifier a owl:ObjectProperty ;
+    rdfs:range skos:Concept ;
+    rdfs:label "kavram niteleyici"@tr , "concept qualifier"@en ;
+    skos:definition "SKOS kavramı alan bütün niteleyicilerin üst özelliği."@tr , "Super-property of all qualifiers that take a SKOS concept."@en .
+
+idt:EvidenceKind a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    owl:equivalentClass [ a owl:Restriction ; owl:onProperty skos:inScheme ; owl:hasValue idtv:evidence ] ;
+    rdfs:label "Kanıt türü"@tr , "Evidence kind"@en ;
+    skos:definition "idtv:evidence kavram şemasındaki kavramlar (ölçülen, modellenen, varsayım …). Değerin niteliğidir; ayrı bir sınıf ağacı açılmaz."@tr ,
+        "Concepts in the idtv:evidence concept scheme (measured, modelled, assumed …). It qualifies the value; no separate class tree is created."@en ;
+    idt:inventorySection "1" ; idt:sinceVersion "0.2" .
+
+idt:evidenceKind a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:range idt:EvidenceKind ;
+    rdfs:label "kanıt türü"@tr , "evidence kind"@en ; rdfs:comment "Şema: idtv:evidence"@tr , "Scheme: idtv:evidence"@en .
+idt:realizationKind a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:label "gerçeklik türü"@tr , "realization kind"@en ; rdfs:comment "Şema: idtv:realization"@tr , "Scheme: idtv:realization"@en .
+idt:dataSourceMode a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:Site ; rdfs:label "veri besleme biçimi"@tr , "data source mode"@en .
+idt:deviceStatus a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:Device ; rdfs:label "cihaz durumu"@tr , "device status"@en .
+idt:integrationRole a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:Device ; rdfs:label "entegrasyon rolü"@tr , "integration role"@en .
+idt:sensorKind a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:BmcSensor ; rdfs:label "sensör türü"@tr , "sensor kind"@en .
+idt:previousState a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:BmcEvent ; rdfs:label "önceki durum"@tr , "previous state"@en .
+idt:newState a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:BmcEvent ; rdfs:label "yeni durum"@tr , "new state"@en .
+idt:eventSource a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:BmcEvent ; rdfs:label "olay kaynağı"@tr , "event source"@en .
+idt:severity a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:label "önem düzeyi"@tr , "severity"@en .
+idt:containmentType a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:Aisle ; rdfs:label "kapatma türü"@tr , "containment type"@en .
+idt:feedSide a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:label "besleme tarafı"@tr , "feed side"@en .
+idt:formFactor a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:label "form faktörü"@tr , "form factor"@en .
+idt:elementKind a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:BuildingElement ; rdfs:label "yapı öğesi türü"@tr , "element kind"@en .
+idt:heightLevel a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:label "yükseklik düzeyi"@tr , "height level"@en .
+idt:phase a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:label "faz"@tr , "phase"@en .
+idt:voltageKind a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:label "gerilim türü"@tr , "voltage kind"@en ; idt:sinceVersion "0.2" .
+idt:statistic a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:label "istatistik"@tr , "statistic"@en .
+idt:aggregation a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:label "toplama"@tr , "aggregation"@en .
+idt:measurementBoundary a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:label "ölçüm sınırı"@tr , "measurement boundary"@en .
+idt:measurementStatus a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:label "ölçüm durumu"@tr , "measurement status"@en .
+idt:processorKind a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:Processor ; rdfs:label "işlemci türü"@tr , "processor kind"@en .
+idt:shiftRecommendationValue a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:label "kaydırma önerisi"@tr , "shift recommendation"@en .
+idt:connectionProtocol a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:PartnerConnection ; rdfs:label "bağlantı protokolü"@tr , "connection protocol"@en .
+idt:connectionStatus a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:PartnerConnection ; rdfs:label "bağlantı durumu"@tr , "connection status"@en .
+idt:workloadState a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:Workload ; rdfs:label "iş durumu"@tr , "workload state"@en .
+idt:candidateExclusion a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:RoutingCandidate ; rdfs:label "dışlanma nedeni"@tr , "candidate exclusion"@en .
+idt:routerEventType a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:RouterEvent ; rdfs:label "olay türü"@tr , "router event type"@en .
+idt:routingObjective a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:RoutingPolicy ; rdfs:label "yönlendirme amacı"@tr , "routing objective"@en .
+idt:artifactFormat a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:label "dosya biçimi"@tr , "artifact format"@en .
+idt:poolKind a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:ComputePool ; rdfs:label "havuz türü"@tr , "pool kind"@en .
+idt:redundancyScheme a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:RedundancyGroup ; rdfs:label "yedeklilik düzeni"@tr , "redundancy scheme"@en .
+idt:meterScope a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:EnergyMeter ; rdfs:label "sayaç kapsamı"@tr , "meter scope"@en .
+idt:connectionKind a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:Cabling ; rdfs:label "bağlantı türü"@tr , "connection kind"@en .
+idt:mediaType a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:NetworkInterface ; rdfs:label "ortam türü"@tr , "media type"@en .
+idt:evaluationSide a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:domain idt:ModelEvaluation ; rdfs:label "değerlendirme tarafı"@tr , "evaluation side"@en .
+idt:pool a owl:ObjectProperty ; rdfs:subPropertyOf idt:conceptQualifier ;
+    rdfs:label "havuz niteleyicisi"@tr , "pool qualifier"@en ;
+    rdfs:comment "Eski; v0.2'de FOI = ComputePool tercih edilir."@tr , "Deprecated; in v0.2 FOI = ComputePool is preferred."@en ; owl:deprecated true .
+
+# =====================================================================================================
+# 10. QUANTITY PROPERTIES (value: qudt:QuantityValue; §2.2)
+# =====================================================================================================
+
+idt:hasQuantity a owl:ObjectProperty ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "niceliği"@tr , "has quantity"@en ;
+    skos:definition "Birimli bütün değerlerin üst özelliği. Değer düğümü qudt:numericValue, qudt:unit, idt:evidenceKind ve gerekirse prov:wasDerivedFrom taşır."@tr ,
+        "Super-property of all values with units. The value node carries qudt:numericValue, qudt:unit, idt:evidenceKind and, where needed, prov:wasDerivedFrom."@en .
+
+# Space and placement
+idt:latitude a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:Site ;
+    rdfs:label "enlem"@tr , "latitude"@en ; idt:expectedUnit unit:DEG ; idt:alignmentCandidate wgs84:lat .
+idt:longitude a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:Site ;
+    rdfs:label "boylam"@tr , "longitude"@en ; idt:expectedUnit unit:DEG ; idt:alignmentCandidate wgs84:long .
+idt:distributionLossRatio a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "dağıtım kaybı oranı"@tr , "distribution loss ratio"@en ; idt:expectedUnit unit:UNITLESS .
+idt:supplyAirSetpoint a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "besleme havası ayar noktası"@tr , "supply air setpoint"@en ; idt:expectedUnit unit:DEG_C .
+idt:raisedFloorHeight a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:Room ;
+    rdfs:label "yükseltilmiş döşeme yüksekliği"@tr , "raised floor height"@en ; idt:expectedUnit unit:M .
+idt:wallHeight a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:Room ;
+    rdfs:label "duvar yüksekliği"@tr , "wall height"@en ; idt:expectedUnit unit:M .
+idt:wallThickness a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:Room ;
+    rdfs:label "duvar kalınlığı"@tr , "wall thickness"@en ; idt:expectedUnit unit:M .
+idt:width a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "genişlik"@tr , "width"@en ; idt:expectedUnit unit:M .
+idt:depth a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "derinlik"@tr , "depth"@en ; idt:expectedUnit unit:M .
+idt:height a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "yükseklik"@tr , "height"@en ; idt:expectedUnit unit:M .
+idt:x a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:Placement ;
+    rdfs:label "x (doğu)"@tr , "x (east)"@en ; idt:expectedUnit unit:M .
+idt:y a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:Placement ;
+    rdfs:label "y (kuzey)"@tr , "y (north)"@en ; idt:expectedUnit unit:M .
+idt:z a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:Placement ;
+    rdfs:label "z (yukarı)"@tr , "z (up)"@en ; idt:expectedUnit unit:M .
+idt:yaw a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:Placement ;
+    rdfs:label "yön açısı"@tr , "yaw"@en ; idt:expectedUnit unit:DEG .
+
+# Power and capacity
+idt:powerCapacity a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "güç kapasitesi"@tr , "power capacity"@en ; idt:expectedUnit unit:KiloW ;
+    rdfs:comment "Rack (8,0 kW) ve PowerFeed (√3 × 400 V × 16 A × %80 ≈ 8,87 kW)."@tr ,
+        "Rack (8.0 kW) and PowerFeed (√3 × 400 V × 16 A × 80% ≈ 8.87 kW)."@en .
+idt:supplyCapacity a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:PowerPanel ;
+    rdfs:label "besleme kapasitesi"@tr , "supply capacity"@en ; idt:expectedUnit unit:KiloW .
+idt:ratedApparentPower a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:Ups ;
+    rdfs:label "anma görünür gücü"@tr , "rated apparent power"@en ; idt:expectedUnit unit:KiloV-A .
+idt:ratedPower a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "anma gücü"@tr , "rated power"@en ; idt:expectedUnit unit:KiloW .
+idt:requiredCapacity a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:RedundancyGroup ;
+    rdfs:label "gerekli kapasite"@tr , "required capacity"@en ; idt:expectedUnit unit:KiloW ; idt:sinceVersion "0.2" .
+idt:idlePower a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:DeviceType ;
+    rdfs:label "boşta güç"@tr , "idle power"@en ; idt:expectedUnit unit:W .
+idt:maxPower a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:DeviceType ;
+    rdfs:label "en yüksek güç"@tr , "maximum power"@en ; idt:expectedUnit unit:W .
+idt:standbyPower a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:DeviceType ;
+    rdfs:label "bekleme gücü"@tr , "standby power"@en ; idt:expectedUnit unit:W .
+idt:hostPower a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:DeviceType ;
+    rdfs:label "ana makine gücü"@tr , "host power"@en ; idt:expectedUnit unit:W .
+idt:fanPower a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "fan gücü"@tr , "fan power"@en ; idt:expectedUnit unit:W .
+idt:psuRating a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:DeviceType ;
+    rdfs:label "PSU gücü"@tr , "PSU rating"@en ; idt:expectedUnit unit:W .
+idt:ratedPowerLimit a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:DeviceType ;
+    rdfs:label "güç üst sınırı"@tr , "rated power limit"@en ; idt:expectedUnit unit:W .
+idt:memoryCapacity a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:DeviceType ;
+    rdfs:label "bellek kapasitesi"@tr , "memory capacity"@en ; idt:expectedUnit unit:GigaBYTE .
+idt:thermalResistance a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:DeviceType ;
+    rdfs:label "ısıl direnç"@tr , "thermal resistance"@en ; idt:expectedUnit unit:K-PER-W .
+idt:listPrice a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:DeviceType ;
+    rdfs:label "liste fiyatı"@tr , "list price"@en ;
+    rdfs:comment "USD birim IRI'si QUDT sürümüne göre seçilmeli."@tr , "The USD unit IRI should be chosen according to the QUDT version."@en .
+idt:interfaceSpeed a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:NetworkInterface ;
+    rdfs:label "arayüz hızı"@tr , "interface speed"@en ; idt:expectedUnit unit:GigaBIT-PER-SEC ; idt:sinceVersion "0.2" .
+idt:nominalVoltage a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "nominal gerilim"@tr , "nominal voltage"@en ; idt:expectedUnit unit:V .
+
+# Cooling
+idt:coolingCapacity a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:CoolingUnit ;
+    rdfs:label "soğutma kapasitesi"@tr , "cooling capacity"@en ; idt:expectedUnit unit:KiloW .
+idt:maxAirflow a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:CoolingUnit ;
+    rdfs:label "en yüksek debi"@tr , "maximum airflow"@en ; idt:expectedUnit unit:M3-PER-SEC .
+idt:assumedCop a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "varsayılan COP"@tr , "assumed COP"@en ; idt:expectedUnit unit:UNITLESS .
+
+# BMC thresholds and event/alert values
+idt:lowerCritical a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:BmcSensor ;
+    rdfs:label "alt kritik eşik (LCR)"@tr , "lower critical"@en .
+idt:lowerNonCritical a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:BmcSensor ;
+    rdfs:label "alt uyarı eşiği (LNC)"@tr , "lower non-critical"@en .
+idt:upperNonCritical a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:BmcSensor ;
+    rdfs:label "üst uyarı eşiği (UNC)"@tr , "upper non-critical"@en .
+idt:upperCritical a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:BmcSensor ;
+    rdfs:label "üst kritik eşik (UCR)"@tr , "upper critical"@en .
+idt:valueAtChange a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:BmcEvent ;
+    rdfs:label "değişim anındaki değer"@tr , "value at change"@en .
+idt:warningThreshold a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:AlertRule ;
+    rdfs:label "uyarı eşiği"@tr , "warning threshold"@en .
+idt:criticalThreshold a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:AlertRule ;
+    rdfs:label "kritik eşik"@tr , "critical threshold"@en .
+idt:observedValue a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:Alert ;
+    rdfs:label "gözlenen değer"@tr , "observed value"@en .
+
+# Energy systems and emissions
+idt:emissionFactorValue a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:EmissionFactor ;
+    rdfs:label "emisyon faktörü değeri"@tr , "emission factor value"@en ; idt:expectedUnit unit:KiloGM-PER-KiloW-HR .
+idt:peakPower a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:PvSystem ;
+    rdfs:label "kurulu güç"@tr , "peak power"@en ; idt:expectedUnit unit:KiloW ;
+    rdfs:comment "kWp; QUDT'de ayrı birim yoksa kW + açıklama."@tr , "kWp; if QUDT has no separate unit, kW + annotation."@en .
+idt:specificYield a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:PvSystem ;
+    rdfs:label "özgül üretim"@tr , "specific yield"@en ;
+    rdfs:comment "kWh/kWp·yıl; yerel birim idtu:KiloW-HR-PER-KiloWp-YR (idt-vocab.ttl)."@tr ,
+        "kWh/kWp·year; local unit idtu:KiloW-HR-PER-KiloWp-YR (idt-vocab.ttl)."@en .
+idt:energyCapacity a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:StorageBattery ;
+    rdfs:label "enerji kapasitesi"@tr , "energy capacity"@en ; idt:expectedUnit unit:KiloW-HR .
+idt:powerLimit a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:StorageBattery ;
+    rdfs:label "güç sınırı"@tr , "power limit"@en ; idt:expectedUnit unit:KiloW .
+idt:roundTripEfficiency a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:StorageBattery ;
+    rdfs:label "gidiş-dönüş verimi"@tr , "round-trip efficiency"@en ; idt:expectedUnit unit:UNITLESS .
+idt:socMin a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:StorageBattery ;
+    rdfs:label "en düşük şarj durumu"@tr , "minimum state of charge"@en ; idt:expectedUnit unit:UNITLESS .
+idt:socMax a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:StorageBattery ;
+    rdfs:label "en yüksek şarj durumu"@tr , "maximum state of charge"@en ; idt:expectedUnit unit:UNITLESS .
+idt:renewableShare a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:GridConnection ;
+    rdfs:label "şebeke yenilenebilir payı"@tr , "grid renewable share"@en ; idt:expectedUnit unit:UNITLESS .
+idt:certifiedRenewableShare a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:GridConnection ;
+    rdfs:label "sertifikalı yenilenebilir payı"@tr , "certified renewable share"@en ; idt:expectedUnit unit:UNITLESS .
+idt:lightingPower a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "aydınlatma gücü"@tr , "lighting power"@en ; idt:expectedUnit unit:KiloW .
+idt:boilerEfficiency a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:ReferenceFacility ;
+    rdfs:label "kazan verimi"@tr , "boiler efficiency"@en ; idt:expectedUnit unit:UNITLESS .
+
+# Scenario and study inputs
+idt:flexibleShare a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:OperatingStrategy ;
+    rdfs:label "kaydırılabilir pay"@tr , "flexible share"@en ; idt:expectedUnit unit:UNITLESS .
+idt:maxHourReduction a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:OperatingStrategy ;
+    rdfs:label "saatlik en çok azaltma"@tr , "max hourly reduction"@en ; idt:expectedUnit unit:UNITLESS .
+idt:annualEnergy a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:LoadScenario ;
+    rdfs:label "yıllık enerji"@tr , "annual energy"@en ; idt:expectedUnit unit:MegaW-HR .
+idt:minLoad a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "en düşük yük"@tr , "minimum load"@en ; idt:expectedUnit unit:KiloW .
+idt:maxLoad a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "en yüksek yük"@tr , "maximum load"@en ; idt:expectedUnit unit:KiloW .
+idt:meanLoad a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "ortalama yük"@tr , "mean load"@en ; idt:expectedUnit unit:KiloW .
+idt:scenarioPower a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:LoadScenario ;
+    rdfs:label "senaryo gücü"@tr , "scenario power"@en ; idt:expectedUnit unit:W ;
+    rdfs:comment "WS1 = 14 850 W gibi ölçekleme değeri."@tr , "Scaling value such as WS1 = 14 850 W."@en .
+idt:outdoorMeanTemperature a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:ClimateScenario ;
+    rdfs:label "ortalama dış sıcaklık"@tr , "outdoor mean temperature"@en ; idt:expectedUnit unit:DEG_C .
+idt:outdoorTemperatureSd a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:ClimateScenario ;
+    rdfs:label "dış sıcaklık standart sapması"@tr , "outdoor temperature SD"@en ; idt:expectedUnit unit:K .
+idt:temperatureLimit a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:Study ;
+    rdfs:label "sıcaklık sınırı"@tr , "temperature limit"@en ; idt:expectedUnit unit:DEG_C ;
+    rdfs:comment "Soğutma çalışmasında CPU 70 °C, GPU çalışmasında GPU 85 °C."@tr ,
+        "CPU 70 °C in the cooling study, GPU 85 °C in the GPU study."@en .
+idt:temperatureMargin a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:Study ;
+    rdfs:label "sıcaklık payı"@tr , "temperature margin"@en ; idt:expectedUnit unit:K .
+idt:baselineSupplySetpoint a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:Study ;
+    rdfs:label "eski besleme ayarı"@tr , "baseline supply setpoint"@en ; idt:expectedUnit unit:DEG_C .
+idt:baselineComponentTarget a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:Study ;
+    rdfs:label "eski bileşen hedef sıcaklığı"@tr , "baseline component target"@en ; idt:expectedUnit unit:DEG_C .
+idt:fanDuty a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "fan oranı"@tr , "fan duty"@en ; idt:expectedUnit unit:UNITLESS .
+
+# Scenario outcomes
+idt:gridEnergy a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:ScenarioOutcome ;
+    rdfs:label "şebeke enerjisi"@tr , "grid energy"@en ; idt:expectedUnit unit:MegaW-HR .
+idt:renewableEnergyUsed a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:ScenarioOutcome ;
+    rdfs:label "kullanılan yenilenebilir enerji"@tr , "renewable energy used"@en ; idt:expectedUnit unit:MegaW-HR .
+idt:surplusEnergy a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:ScenarioOutcome ;
+    rdfs:label "fazla GES enerjisi"@tr , "surplus energy"@en ; idt:expectedUnit unit:MegaW-HR .
+idt:shiftedEnergy a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:ScenarioOutcome ;
+    rdfs:label "kaydırılan enerji"@tr , "shifted energy"@en ; idt:expectedUnit unit:MegaW-HR .
+idt:batteryChargeEnergy a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:ScenarioOutcome ;
+    rdfs:label "batarya şarj enerjisi"@tr , "battery charge energy"@en ; idt:expectedUnit unit:MegaW-HR .
+idt:loadEnergy a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:ScenarioOutcome ;
+    rdfs:label "yük enerjisi"@tr , "load energy"@en ; idt:expectedUnit unit:MegaW-HR .
+idt:pvEnergy a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:ScenarioOutcome ;
+    rdfs:label "GES enerjisi"@tr , "PV energy"@en ; idt:expectedUnit unit:MegaW-HR .
+idt:renewableEnergyFactor a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "yenilenebilir enerji faktörü"@tr , "renewable energy factor"@en ; idt:expectedUnit unit:PERCENT .
+idt:annualCo2 a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:ScenarioOutcome ;
+    rdfs:label "yıllık CO₂"@tr , "annual CO₂"@en ; idt:expectedUnit unit:TONNE .
+idt:co2Saving a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:ScenarioOutcome ;
+    rdfs:label "kaçınılan CO₂"@tr , "CO₂ saving"@en ; idt:expectedUnit unit:TONNE .
+idt:cop a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "COP"@tr , "COP"@en ; idt:expectedUnit unit:UNITLESS .
+idt:freeCoolingFraction a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:ScenarioOutcome ;
+    rdfs:label "serbest soğutma payı"@tr , "free cooling fraction"@en ; idt:expectedUnit unit:UNITLESS .
+idt:serverPower a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "sunucu gücü"@tr , "server power"@en ; idt:expectedUnit unit:W .
+idt:cpuPower a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "CPU gücü"@tr , "CPU power"@en ; idt:expectedUnit unit:W .
+idt:leakagePower a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "kaçak güç"@tr , "leakage power"@en ; idt:expectedUnit unit:W .
+idt:fixedPower a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "sabit güç"@tr , "fixed power"@en ; idt:expectedUnit unit:W .
+idt:plantPower a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "soğutma tesisi gücü"@tr , "plant power"@en ; idt:expectedUnit unit:W .
+idt:totalPower a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "toplam güç"@tr , "total power"@en ; idt:expectedUnit unit:W .
+idt:maxComponentTemperature a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "en sıcak bileşen sıcaklığı"@tr , "max component temperature"@en ; idt:expectedUnit unit:DEG_C ;
+    rdfs:comment "Soğutma çalışmasında CPU, GPU çalışmasında GPU (maxCpuC, maxGpuC)."@tr ,
+        "CPU in the cooling study, GPU in the GPU study (maxCpuC, maxGpuC)."@en .
+idt:supplyToDemandAirflowRatio a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "besleme / talep debisi"@tr , "supply-to-demand airflow ratio"@en ; idt:expectedUnit unit:UNITLESS .
+idt:changeVsReference a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:ScenarioOutcome ;
+    rdfs:label "referansa göre değişim"@tr , "change vs reference"@en ; idt:expectedUnit unit:PERCENT .
+
+# Artificial intelligence and routing
+idt:decisionThreshold a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:Model ;
+    rdfs:label "karar eşiği"@tr , "decision threshold"@en ; idt:expectedUnit unit:UNITLESS .
+idt:fileSize a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:ModelArtifact ;
+    rdfs:label "dosya boyutu"@tr , "file size"@en ; idt:expectedUnit unit:KiloBYTE .
+idt:addedLatency a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:CallScenario ;
+    rdfs:label "eklenen gecikme"@tr , "added latency"@en ; idt:expectedUnit unit:MilliSEC .
+idt:initializationTime a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:ExecutionConfiguration ;
+    rdfs:label "başlatma süresi"@tr , "initialization time"@en ; idt:expectedUnit unit:MilliSEC .
+idt:deadline a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "süre sınırı"@tr , "deadline"@en ; idt:expectedUnit unit:MilliSEC .
+idt:requestRate a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "istek hızı"@tr , "request rate"@en ; idt:expectedUnit unit:PER-SEC .
+idt:latencyLimit a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "gecikme sınırı"@tr , "latency limit"@en ; idt:expectedUnit unit:MilliSEC .
+idt:arrivalOffset a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:InferenceRequest ;
+    rdfs:label "varış (koşuya göre)"@tr , "arrival offset"@en ; idt:expectedUnit unit:MilliSEC .
+idt:decisionOffset a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:InferenceRequest ;
+    rdfs:label "karar (koşuya göre)"@tr , "decision offset"@en ; idt:expectedUnit unit:MilliSEC .
+idt:enqueuedOffset a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:InferenceRequest ;
+    rdfs:label "kuyruğa giriş (koşuya göre)"@tr , "enqueued offset"@en ; idt:expectedUnit unit:MilliSEC .
+idt:predictedFinishOffset a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ;
+    rdfs:label "tahmini bitiş (koşuya göre)"@tr , "predicted finish offset"@en ; idt:expectedUnit unit:MilliSEC .
+idt:observedLatency a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:InferenceRequest ;
+    rdfs:label "gözlenen gecikme"@tr , "observed latency"@en ; idt:expectedUnit unit:MilliSEC .
+idt:waitTime a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:RoutingCandidate ;
+    rdfs:label "bekleme süresi"@tr , "wait time"@en ; idt:expectedUnit unit:MilliSEC .
+idt:predictedMedianLatency a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:RoutingCandidate ;
+    rdfs:label "tahmini medyan gecikme"@tr , "predicted median latency"@en ; idt:expectedUnit unit:MilliSEC .
+idt:predictedP99Latency a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:RoutingCandidate ;
+    rdfs:label "tahmini p99 gecikme"@tr , "predicted p99 latency"@en ; idt:expectedUnit unit:MilliSEC .
+idt:startedOffset a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:ExecutionAttempt ;
+    rdfs:label "başlama (koşuya göre)"@tr , "started offset"@en ; idt:expectedUnit unit:MilliSEC .
+idt:finishedOffset a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:ExecutionAttempt ;
+    rdfs:label "bitiş (koşuya göre)"@tr , "finished offset"@en ; idt:expectedUnit unit:MilliSEC .
+idt:executionTime a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:ExecutionAttempt ;
+    rdfs:label "yürütme süresi"@tr , "execution time"@en ; idt:expectedUnit unit:MilliSEC .
+idt:timeOffset a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:RouterEvent ;
+    rdfs:label "olay zamanı (koşuya göre)"@tr , "time offset"@en ; idt:expectedUnit unit:MilliSEC .
+idt:queueWaitTime a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:Workload ;
+    rdfs:label "kuyruk bekleme süresi"@tr , "queue wait time"@en ; idt:expectedUnit unit:SEC ; idt:sinceVersion "0.2" .
+idt:fraction a owl:ObjectProperty ; rdfs:subPropertyOf idt:hasQuantity ; rdfs:domain idt:WorkloadAllocation ;
+    rdfs:label "tahsis kesri"@tr , "fraction"@en ; idt:expectedUnit unit:UNITLESS .
+
+# =====================================================================================================
+# 11. DATA ATTRIBUTES (literal; §7, §8, §16)
+# =====================================================================================================
+
+idt:identifier a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:label "kimlik"@tr , "identifier"@en .
+idt:modelName a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:label "model adı"@tr , "model name"@en .
+idt:rackTypeLabel a owl:DatatypeProperty ; rdfs:domain idt:Rack ; rdfs:range xsd:string ;
+    rdfs:label "kabin türü etiketi"@tr , "rack type label"@en .
+idt:rackUnits a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain idt:Rack ; rdfs:range xsd:positiveInteger ;
+    rdfs:label "kabin yüksekliği (U)"@tr , "rack units"@en .
+idt:rowIndex a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:range xsd:positiveInteger ;
+    rdfs:label "sıra içindeki konum"@tr , "row index"@en .
+idt:uPosition a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain idt:Mounting ; rdfs:range xsd:positiveInteger ;
+    rdfs:label "U konumu"@tr , "U position"@en ;
+    skos:definition "Cihazın en alttaki U'su (alttan sayılır)."@tr , "Lowest U occupied by the device (counted from the bottom)."@en .
+idt:bay a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain idt:Mounting ; rdfs:range xsd:positiveInteger ;
+    rdfs:label "yuva"@tr , "bay"@en .
+idt:uHeight a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain idt:DeviceType ; rdfs:range xsd:positiveInteger ;
+    rdfs:label "yükseklik (U)"@tr , "U height"@en .
+idt:cpuSocketCount a owl:DatatypeProperty ; rdfs:domain idt:DeviceType ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "CPU soket sayısı"@tr , "CPU socket count"@en .
+idt:cpuCoreCount a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "çekirdek sayısı"@tr , "CPU core count"@en .
+idt:gpuCount a owl:DatatypeProperty ; rdfs:domain idt:DeviceType ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "GPU sayısı"@tr , "GPU count"@en .
+idt:psuCount a owl:DatatypeProperty ; rdfs:domain idt:DeviceType ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "PSU sayısı"@tr , "PSU count"@en .
+idt:bladeBayCount a owl:DatatypeProperty ; rdfs:domain idt:DeviceType ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "kasa yuvası sayısı"@tr , "blade bay count"@en .
+idt:networkPortCount a owl:DatatypeProperty ; rdfs:domain idt:DeviceType ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "ağ portu sayısı"@tr , "network port count"@en ; idt:sinceVersion "0.2" .
+idt:lutCount a owl:DatatypeProperty ; rdfs:domain idt:DeviceType ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "LUT sayısı"@tr , "LUT count"@en .
+idt:dspCount a owl:DatatypeProperty ; rdfs:domain idt:DeviceType ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "DSP sayısı"@tr , "DSP count"@en .
+idt:bramCount a owl:DatatypeProperty ; rdfs:domain idt:DeviceType ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "BRAM sayısı"@tr , "BRAM count"@en .
+idt:storageDescription a owl:DatatypeProperty ; rdfs:domain idt:DeviceType ; rdfs:range xsd:string ;
+    rdfs:label "depolama açıklaması"@tr , "storage description"@en .
+idt:networkDescription a owl:DatatypeProperty ; rdfs:domain idt:DeviceType ; rdfs:range xsd:string ;
+    rdfs:label "ağ açıklaması"@tr , "network description"@en .
+idt:firmwareRevision a owl:DatatypeProperty ; rdfs:domain idt:Equipment ; rdfs:range xsd:string ;
+    rdfs:label "firmware sürümü"@tr , "firmware revision"@en ; idt:sinceVersion "0.2" .
+idt:serialNumber a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain idt:Equipment ; rdfs:range xsd:string ;
+    rdfs:label "seri numarası"@tr , "serial number"@en ; idt:dataBasis "None"@en , "Yok"@tr ; idt:sinceVersion "0.2" .
+idt:assetTag a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain idt:Equipment ; rdfs:range xsd:string ;
+    rdfs:label "demirbaş numarası"@tr , "asset tag"@en ; idt:dataBasis "None"@en , "Yok"@tr ; idt:sinceVersion "0.2" .
+idt:installDate a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain idt:Equipment ; rdfs:range xsd:date ;
+    rdfs:label "kurulum tarihi"@tr , "install date"@en ; idt:dataBasis "None"@en , "Yok"@tr ; idt:sinceVersion "0.2" .
+idt:decommissionDate a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain idt:Equipment ; rdfs:range xsd:date ;
+    rdfs:label "söküm tarihi"@tr , "decommission date"@en ; idt:dataBasis "None"@en , "Yok"@tr ; idt:sinceVersion "0.2" .
+
+idt:timeZone a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain idt:Site ; rdfs:range xsd:string ;
+    rdfs:label "saat dilimi"@tr , "time zone"@en ;
+    skos:definition "IANA biçiminde (ör. Europe/Istanbul)."@tr , "In IANA format (e.g. Europe/Istanbul)."@en ; idt:sinceVersion "0.2" .
+idt:city a owl:DatatypeProperty ; rdfs:domain idt:Site ; rdfs:range xsd:string ;
+    rdfs:label "şehir"@tr , "city"@en ; idt:sinceVersion "0.2" .
+idt:region a owl:DatatypeProperty ; rdfs:domain idt:Site ; rdfs:range xsd:string ;
+    rdfs:label "bölge"@tr , "region"@en ; idt:sinceVersion "0.2" .
+
+idt:sourceLocator a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:label "kaynaktaki yer"@tr , "source locator"@en ;
+    skos:definition "Değerin belgedeki yeri (\"Tablo 17b\", \"§6.3\")."@tr ,
+        "Location of the value in the document (\"Table 17b\", \"§6.3\")."@en .
+idt:documentVersion a owl:DatatypeProperty ; rdfs:domain idt:SourceDocument ; rdfs:range xsd:string ;
+    rdfs:label "belge sürümü"@tr , "document version"@en .
+idt:referenceYear a owl:DatatypeProperty ; rdfs:domain idt:EmissionFactor ; rdfs:range xsd:gYear ;
+    rdfs:label "referans yılı"@tr , "reference year"@en .
+idt:scopeDescription a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:label "kapsam açıklaması"@tr , "scope description"@en .
+
+idt:timeWindow a owl:DatatypeProperty ; rdfs:range xsd:duration ;
+    rdfs:label "nominal zaman penceresi"@tr , "time window"@en .
+idt:samplingInterval a owl:DatatypeProperty ; rdfs:domain idt:TimeseriesPoint ; rdfs:range xsd:duration ;
+    rdfs:label "örnekleme aralığı"@tr , "sampling interval"@en ; idt:sinceVersion "0.2" .
+idt:evaluationWindow a owl:DatatypeProperty ; rdfs:domain idt:AlertRule ; rdfs:range xsd:duration ;
+    rdfs:label "değerlendirme penceresi"@tr , "evaluation window"@en .
+idt:counterResetTime a owl:DatatypeProperty ; rdfs:range xsd:dateTime ;
+    rdfs:label "sayaç sıfırlama zamanı"@tr , "counter reset time"@en ; idt:sinceVersion "0.2" .
+idt:modelYearHour a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "model yılı saati"@tr , "model year hour"@en ;
+    skos:definition "0–8759 arası saat indeksi."@tr , "Hour index from 0 to 8759."@en .
+idt:storeId a owl:DatatypeProperty ; rdfs:domain idt:TimeseriesReference ; rdfs:range xsd:string ;
+    rdfs:label "depo kimliği"@tr , "store id"@en ; idt:sinceVersion "0.2" .
+idt:seriesId a owl:DatatypeProperty ; rdfs:domain idt:TimeseriesReference ; rdfs:range xsd:string ;
+    rdfs:label "seri kimliği"@tr , "series id"@en ; idt:sinceVersion "0.2" .
+idt:simulationId a owl:DatatypeProperty ; rdfs:domain idt:SimulationRun ; rdfs:range xsd:string ;
+    rdfs:label "simülasyon kimliği"@tr , "simulation id"@en .
+
+idt:submitTime a owl:DatatypeProperty ; rdfs:domain idt:Workload ; rdfs:range xsd:dateTime ;
+    rdfs:label "gönderim zamanı"@tr , "submit time"@en ; idt:sinceVersion "0.2" .
+idt:startTime a owl:DatatypeProperty ; rdfs:domain idt:Workload ; rdfs:range xsd:dateTime ;
+    rdfs:label "başlama zamanı"@tr , "start time"@en ; idt:sinceVersion "0.2" .
+idt:endTime a owl:DatatypeProperty ; rdfs:domain idt:Workload ; rdfs:range xsd:dateTime ;
+    rdfs:label "bitiş zamanı"@tr , "end time"@en ; idt:sinceVersion "0.2" .
+idt:exitStatus a owl:DatatypeProperty ; rdfs:domain idt:Workload ; rdfs:range xsd:string ;
+    rdfs:label "çıkış durumu"@tr , "exit status"@en ; idt:dataBasis "None"@en , "Yok"@tr ; idt:sinceVersion "0.2" .
+idt:nodeCount a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "düğüm sayısı"@tr , "node count"@en .
+idt:coreDemand a owl:DatatypeProperty ; rdfs:domain idt:LoadScenario ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "çekirdek talebi"@tr , "core demand"@en .
+idt:gpuDemand a owl:DatatypeProperty ; rdfs:domain idt:LoadScenario ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "GPU talebi"@tr , "GPU demand"@en .
+idt:nodesOn a owl:DatatypeProperty ; rdfs:domain idt:ScenarioOutcome ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "açık düğüm sayısı"@tr , "nodes on"@en .
+idt:gpusBusy a owl:DatatypeProperty ; rdfs:domain idt:ScenarioOutcome ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "meşgul GPU sayısı"@tr , "GPUs busy"@en .
+idt:physicsVerified a owl:DatatypeProperty ; rdfs:domain idt:ScenarioOutcome ; rdfs:range xsd:boolean ;
+    rdfs:label "fizik kontrolünden geçti"@tr , "physics verified"@en .
+idt:usesBattery a owl:DatatypeProperty ; rdfs:domain idt:OperatingStrategy ; rdfs:range xsd:boolean ;
+    rdfs:label "batarya kullanır"@tr , "uses battery"@en .
+idt:shared a owl:DatatypeProperty ; rdfs:domain idt:OperatingStrategy ; rdfs:range xsd:boolean ;
+    rdfs:label "GPU paylaşımlı"@tr , "shared"@en .
+idt:powerCurveExponent a owl:DatatypeProperty ; rdfs:domain idt:SimulationAssumptionSet ; rdfs:range xsd:decimal ;
+    rdfs:label "güç eğrisi üssü (gamma)"@tr , "power curve exponent"@en .
+idt:sampleCount a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "örnek sayısı"@tr , "sample count"@en .
+idt:trainShare a owl:DatatypeProperty ; rdfs:range xsd:decimal ;
+    rdfs:label "eğitim payı"@tr , "train share"@en .
+idt:gridMin a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "ızgara alt sınırı"@tr , "grid minimum"@en .
+idt:gridMax a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "ızgara üst sınırı"@tr , "grid maximum"@en .
+idt:gridStep a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "ızgara adımı"@tr , "grid step"@en .
+
+idt:sha256 a owl:DatatypeProperty ; rdfs:domain idt:ModelArtifact ; rdfs:range xsd:string ;
+    rdfs:label "SHA-256 özeti"@tr , "SHA-256"@en .
+idt:fixedPointFormat a owl:DatatypeProperty ; rdfs:domain idt:ModelArtifact ; rdfs:range xsd:string ;
+    rdfs:label "sabit nokta biçimi"@tr , "fixed-point format"@en .
+idt:rowCount a owl:DatatypeProperty ; rdfs:domain idt:Dataset ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "satır sayısı"@tr , "row count"@en .
+idt:featureCount a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "öznitelik sayısı"@tr , "feature count"@en .
+idt:positiveCount a owl:DatatypeProperty ; rdfs:domain idt:Dataset ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "pozitif sınıf sayısı"@tr , "positive count"@en .
+idt:negativeCount a owl:DatatypeProperty ; rdfs:domain idt:Dataset ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "negatif sınıf sayısı"@tr , "negative count"@en .
+idt:isSynthetic a owl:DatatypeProperty ; rdfs:domain idt:Dataset ; rdfs:range xsd:boolean ;
+    rdfs:label "sentetik mi"@tr , "is synthetic"@en .
+idt:splitDescription a owl:DatatypeProperty ; rdfs:domain idt:Dataset ; rdfs:range xsd:string ;
+    rdfs:label "bölme açıklaması"@tr , "split description"@en .
+idt:batchSize a owl:DatatypeProperty ; rdfs:range xsd:positiveInteger ;
+    rdfs:label "toplu iş boyutu"@tr , "batch size"@en .
+idt:warmupCalls a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "ısınma çağrısı sayısı"@tr , "warm-up calls"@en .
+idt:measuredCalls a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "ölçüm çağrısı sayısı"@tr , "measured calls"@en .
+idt:order a owl:DatatypeProperty ; rdfs:domain idt:InferenceRequest ; rdfs:range xsd:positiveInteger ;
+    rdfs:label "sıra"@tr , "order"@en .
+idt:deadlineMissed a owl:DatatypeProperty ; rdfs:domain idt:InferenceRequest ; rdfs:range xsd:boolean ;
+    rdfs:label "süre aşıldı"@tr , "deadline missed"@en .
+idt:rejectionReason a owl:DatatypeProperty ; rdfs:domain idt:InferenceRequest ; rdfs:range xsd:string ;
+    rdfs:label "red nedeni"@tr , "rejection reason"@en .
+idt:feasible a owl:DatatypeProperty ; rdfs:domain idt:RoutingCandidate ; rdfs:range xsd:boolean ;
+    rdfs:label "uygun"@tr , "feasible"@en .
+idt:score a owl:DatatypeProperty ; rdfs:domain idt:RoutingCandidate ; rdfs:range xsd:decimal ;
+    rdfs:label "puan"@tr , "score"@en .
+idt:queueUtilisation a owl:DatatypeProperty ; rdfs:domain idt:RoutingCandidate ; rdfs:range xsd:decimal ;
+    rdfs:label "kuyruk kullanımı"@tr , "queue utilisation"@en .
+idt:attemptStatus a owl:DatatypeProperty ; rdfs:domain idt:ExecutionAttempt ; rdfs:range xsd:string ;
+    rdfs:label "deneme durumu"@tr , "attempt status"@en .
+idt:queueDepth a owl:DatatypeProperty ; rdfs:domain idt:RouterEvent ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "kuyruk derinliği"@tr , "queue depth"@en .
+idt:eventStatus a owl:DatatypeProperty ; rdfs:domain idt:RouterEvent ; rdfs:range xsd:string ;
+    rdfs:label "olay durumu"@tr , "event status"@en .
+idt:latencyWeight a owl:DatatypeProperty ; rdfs:domain idt:RoutingPolicy ; rdfs:range xsd:decimal ;
+    rdfs:label "gecikme ağırlığı"@tr , "latency weight"@en .
+idt:queueWeight a owl:DatatypeProperty ; rdfs:domain idt:RoutingPolicy ; rdfs:range xsd:decimal ;
+    rdfs:label "kuyruk ağırlığı"@tr , "queue weight"@en .
+idt:energyWeight a owl:DatatypeProperty ; rdfs:domain idt:RoutingPolicy ; rdfs:range xsd:decimal ;
+    rdfs:label "enerji ağırlığı"@tr , "energy weight"@en .
+idt:revision a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:label "revizyon"@tr , "revision"@en .
+idt:deadlineQuantile a owl:DatatypeProperty ; rdfs:domain idt:RoutingPolicy ; rdfs:range xsd:decimal ;
+    rdfs:label "süre sınırı yüzdeliği"@tr , "deadline quantile"@en .
+idt:energyUsed a owl:DatatypeProperty ; rdfs:domain idt:RoutingPolicy ; rdfs:range xsd:boolean ;
+    rdfs:label "enerji kullanılıyor"@tr , "energy used"@en .
+idt:workloadDescription a owl:DatatypeProperty ; rdfs:domain idt:PlacementRule ; rdfs:range xsd:string ;
+    rdfs:label "iş yükü açıklaması"@tr , "workload description"@en .
+idt:rationale a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:label "gerekçe"@tr , "rationale"@en .
+idt:isSample a owl:DatatypeProperty ; rdfs:domain idt:PartnerConnection ; rdfs:range xsd:boolean ;
+    rdfs:label "örnek veri mi"@tr , "is sample"@en .
+idt:errorText a owl:DatatypeProperty ; rdfs:domain idt:PartnerConnection ; rdfs:range xsd:string ;
+    rdfs:label "hata metni"@tr , "error text"@en .
+idt:lastValidSnapshotTime a owl:DatatypeProperty ; rdfs:domain idt:PartnerConnection ; rdfs:range xsd:dateTime ;
+    rdfs:label "son geçerli anlık görüntü"@tr , "last valid snapshot time"@en .

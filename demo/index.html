@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDT Ontology Query Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a query workbench — preset questions on the left, editor and result table on the right; stacks on phones. */
+:root {
+  --bg: #F4F5F2; --panel: #FFFEFB; --ink: #14213D; --muted: #4A5568; --line: #D6DBE1;
+  --accent: #1D6F6A; --accent-soft: #E1F2EF; --code-bg: #14213D; --code-ink: #F2F1EC; --kw: #5EC4B6;
+  --danger: #A32D2D; --danger-soft: #FCEBEB;
+  --sans: 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif; --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F1729; --panel: #17223A; --ink: #E9EDF3; --muted: #A9B6C6; --line: #2C3B57;
+  --accent: #5EC4B6; --accent-soft: #173A3D; --code-bg: #0A1120; --code-ink: #E9EDF3; --kw: #5EC4B6;
+  --danger: #F09595; --danger-soft: #3A1C1F; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0F1729; --panel: #17223A; --ink: #E9EDF3; --muted: #A9B6C6; --line: #2C3B57;
+  --accent: #5EC4B6; --accent-soft: #173A3D; --code-bg: #0A1120; --code-ink: #E9EDF3; --kw: #5EC4B6;
+  --danger: #F09595; --danger-soft: #3A1C1F; color-scheme: dark }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1280px; margin: 0 auto; padding-block: 28px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 20px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; }
+.eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 4px; }
+h1 { font-size: 28px; font-weight: 600; margin: 0; text-wrap: balance; }
+.status { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--mono); font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font-variant-numeric: tabular-nums; }
+.chip.ok { border-color: var(--accent); color: var(--accent); }
+.chip.err { border-color: var(--danger); color: var(--danger); }
+.grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.presets { display: flex; flex-direction: column; gap: 8px; }
+.presets h2, .main h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 4px; }
+.preset { text-align: left; font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.preset:hover { border-color: var(--accent); }
+.preset:focus-visible, button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.preset[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.preset .q { font-weight: 500; }
+.preset .tag { font-size: 12px; color: var(--muted); }
+.main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.qtitle { font-size: 18px; font-weight: 600; margin: 0; }
+.qdesc { color: var(--muted); margin: 0; max-width: 72ch; }
+textarea { width: 100%; box-sizing: border-box; min-height: 260px; resize: vertical; font-family: var(--mono); font-size: 13px; line-height: 1.55; background: var(--code-bg); color: var(--code-ink); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; tab-size: 2; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+button.run { font: inherit; font-weight: 600; background: var(--accent); color: var(--bg); border: 0; border-radius: 8px; padding: 8px 18px; cursor: pointer; }
+button.run:disabled { opacity: .5; cursor: progress; }
+button.ghost { font: inherit; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+.hint { font-size: 12px; color: var(--muted); }
+details { font-size: 13px; color: var(--muted); }
+details pre { font-family: var(--mono); font-size: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; color: var(--ink); }
+.meta { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.error { background: var(--danger-soft); color: var(--danger); border-radius: 8px; padding: 10px 12px; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; }
+.tablewrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { text-align: left; font-weight: 600; color: var(--muted); background: var(--bg); position: sticky; top: 0; }
+th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td { font-family: var(--mono); font-size: 12.5px; }
+td .lit { color: var(--ink); font-family: var(--sans); font-size: 13px; }
+td .iri { color: var(--accent); }
+td .lang { color: var(--muted); font-size: 11px; margin-left: 4px; }
+tr:last-child td { border-bottom: 0; }
+.empty { padding: 16px; color: var(--muted); }
+footer { font-size: 12px; color: var(--muted); }
+footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">iDT4GDC · IDT ontology v0.2 (draft)</p>
+      <h1>IDT Ontology Query Lab</h1>
+    </div>
+    <div class="status" id="status" aria-live="polite">
+      <span class="chip" id="st-engine">Engine: loading…</span>
+      <span class="chip" id="st-data">Data: loading…</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <nav class="presets" aria-label="Example questions">
+      <h2>Example questions</h2>
+      <div id="presetList" class="presets"></div>
+    </nav>
+
+    <main class="main">
+      <h2>Query</h2>
+      <p class="qtitle" id="qTitle">Where is each device installed?</p>
+      <p class="qdesc" id="qDesc"></p>
+      <label for="editor" class="hint">SPARQL (the prefixes below are added automatically)</label>
+      <textarea id="editor" spellcheck="false"></textarea>
+      <div class="bar">
+        <button class="run" id="runBtn" disabled>Run query</button>
+        <button class="ghost" id="resetBtn">Reset to example</button>
+        <span class="hint">Ctrl + Enter runs the query</span>
+      </div>
+      <details>
+        <summary>Prefixes added to every query</summary>
+        <pre id="prefixView"></pre>
+      </details>
+      <div class="meta" id="meta"></div>
+      <div id="out"><div class="tablewrap"><div class="empty">Results appear here once the engine and data have loaded.</div></div></div>
+    </main>
+  </div>
+
+  <footer>
+    Data: the IDT ontology (OWL), its SKOS vocabularies and example instances, loaded into an in-browser SPARQL 1.1 store
+    (<a href="https://github.com/oxigraph/oxigraph">Oxigraph</a> 0.4.11). No OWL reasoning: inferred links such as
+    <code>mountedIn</code> are followed through property paths. Values in observations are illustrative.
+  </footer>
+</div>
+
+<script type="module">
+const PREFIXES = {
+  idt: 'https://w3id.org/idt4gdc/ontology#',
+  op: 'https://w3id.org/idt4gdc/ontology/property/',
+  ev: 'https://w3id.org/idt4gdc/vocab/evidence/',
+  idtv: 'https://w3id.org/idt4gdc/vocab/',
+  ref: 'https://w3id.org/idt4gdc/data/ref/',
+  doc: 'https://w3id.org/idt4gdc/doc/',
+  d: 'https://w3id.org/idt4gdc/data/',
+  cfg: 'https://w3id.org/idt4gdc/data/exec-config/',
+  ml: 'https://w3id.org/idt4gdc/data/ml/',
+  rdf: 'http://www.w3.org/1999/02/22-rdf-syntax-ns#',
+  rdfs: 'http://www.w3.org/2000/01/rdf-schema#',
+  owl: 'http://www.w3.org/2002/07/owl#',
+  xsd: 'http://www.w3.org/2001/XMLSchema#',
+  skos: 'http://www.w3.org/2004/02/skos/core#',
+  sosa: 'http://www.w3.org/ns/sosa/',
+  prov: 'http://www.w3.org/ns/prov#',
+  qudt: 'http://qudt.org/schema/qudt/',
+  unit: 'http://qudt.org/vocab/unit/',
+  mls: 'http://www.w3.org/ns/mls#',
+  dcterms: 'http://purl.org/dc/terms/'
+};
+const PREFIX_BLOCK = Object.entries(PREFIXES).map(([p, u]) => `PREFIX ${p}: <${u}>`).join('\n');
+
+const QUERIES = [
+  { id: 'location', tag: 'CQ1 · physical twin', q: 'Where is each device installed?',
+    desc: 'Follows hasMounting → inRack → locatedIn, and finds the site that has the room. With an OWL reasoner this is one triple: ?device idt:mountedIn ?rack.',
+    sparql: `SELECT ?device ?rack ?uPosition ?room ?site
+WHERE {
+  ?d a idt:Device ;
+     idt:identifier ?device ;
+     idt:hasMounting ?m .
+  ?m idt:inRack ?r ;
+     idt:uPosition ?uPosition .
+  ?r idt:identifier ?rack ;
+     idt:locatedIn ?rm .
+  ?rm idt:identifier ?room .
+  OPTIONAL { ?s idt:hasRoom ?rm ; idt:identifier ?site . }
+}
+ORDER BY ?rack ?uPosition` },
+  { id: 'provenance', tag: 'CQ5 · provenance', q: 'Which values are assumed or cited, and from which document?',
+    desc: 'Finds every quantity whose evidence kind is “assumed” or “reference” (including sub-kinds such as datasheet). Which properties carry quantities is read from the ontology through rdfs:subPropertyOf.',
+    sparql: `SELECT ?thing ?property ?value ?unit ?evidence ?source ?locator
+WHERE {
+  ?t ?p ?qv .
+  ?p rdfs:subPropertyOf* idt:hasQuantity ;
+     rdfs:label ?property .
+  FILTER (lang(?property) = "en")
+  OPTIONAL { ?t idt:identifier ?id }
+  BIND (COALESCE(?id, STRAFTER(STR(?t), "/data/")) AS ?thing)
+  ?qv qudt:numericValue ?value ;
+      qudt:unit ?unit ;
+      idt:evidenceKind ?ek .
+  ?ek skos:broader* ?top ;
+      skos:prefLabel ?evidence .
+  FILTER (?top IN (ev:Assumed, ev:Reference))
+  FILTER (lang(?evidence) = "en")
+  OPTIONAL { ?qv prov:wasDerivedFrom ?doc . ?doc dcterms:title ?source . FILTER (lang(?source) = "en") }
+  OPTIONAL { ?qv idt:sourceLocator ?locator . }
+}
+ORDER BY ?evidence ?thing` },
+  { id: 'observations', tag: 'Telemetry pattern', q: 'What does each observation say, and how do we know?',
+    desc: 'An observation either states its feature, property and evidence itself or inherits them from its timeseries point. The UNION reads both forms.',
+    sparql: `SELECT ?observation ?feature ?property ?value ?unit ?evidence ?time
+WHERE {
+  {
+    ?o idt:fromPoint ?pt .
+    ?pt idt:isPointOf ?f ;
+        sosa:observedProperty ?prop ;
+        idt:evidenceKind ?e .
+  } UNION {
+    ?o sosa:hasFeatureOfInterest ?f ;
+       sosa:observedProperty ?prop ;
+       idt:evidenceKind ?e .
+  }
+  FILTER NOT EXISTS { ?o a idt:PerformanceMeasurement }
+  ?o sosa:hasResult ?r ;
+     sosa:resultTime ?time .
+  ?r qudt:numericValue ?value ;
+     qudt:unit ?unit .
+  ?f idt:identifier ?feature .
+  ?prop rdfs:label ?property . FILTER (lang(?property) = "en")
+  ?e skos:prefLabel ?evidence . FILTER (lang(?evidence) = "en")
+  BIND (STRAFTER(STR(?o), "/observation/") AS ?observation)
+}
+ORDER BY ?time` },
+  { id: 'redundancy', tag: 'Power and cooling', q: 'Which redundancy groups exist, and what do they protect?',
+    desc: 'Redundancy groups from v0.2: the scheme (N, N+1, 2N) and the members of each group, with the power path each member sits on.',
+    sparql: `SELECT ?group ?scheme ?member ?path
+WHERE {
+  ?g a idt:RedundancyGroup ;
+     idt:redundancyScheme ?s ;
+     idt:hasMember ?m .
+  ?s skos:prefLabel ?scheme . FILTER (lang(?scheme) = "en")
+  ?m idt:identifier ?member .
+  OPTIONAL { ?m idt:onPath ?pa . ?pa rdfs:label ?path . FILTER (lang(?path) = "en") }
+  BIND (STRAFTER(STR(?g), "/group/") AS ?group)
+}
+ORDER BY ?group ?member` },
+  { id: 'models', tag: 'AI studies', q: 'How well does each model perform, on what data?',
+    desc: 'Model evaluations are separate from models (ML-Schema): each has a measure, a value, a dataset and its own evidence and source.',
+    sparql: `SELECT ?model ?algorithm ?measure ?value ?dataset ?evidence
+WHERE {
+  ?e a idt:ModelEvaluation ;
+     idt:evaluatesModel ?m ;
+     mls:specifiedBy ?ms ;
+     mls:hasValue ?value ;
+     idt:evidenceKind ?ek .
+  ?m rdfs:label ?model ;
+     idt:basedOnAlgorithm ?a .
+  FILTER (lang(?model) = "en")
+  ?a rdfs:label ?algorithm . FILTER (lang(?algorithm) = "en")
+  ?ms rdfs:label ?measure . FILTER (lang(?measure) = "en")
+  ?ek skos:prefLabel ?evidence . FILTER (lang(?evidence) = "en")
+  OPTIONAL { ?e idt:onDataset ?ds . ?ds rdfs:label ?dataset . FILTER (lang(?dataset) = "en") }
+}` },
+  { id: 'batch-gap', tag: 'AI studies · D3.6 Table 17b', q: 'Does batching make the GPU more efficient than the KV260?',
+    desc: 'Compares the RTX 4070 with the KV260 (C driver) at 1, 100 and 10,000 samples per call, for the same 30-feature XGBoost model. Ratios above 1 mean the GPU uses more energy, or delivers more throughput, than the KV260. kIOPS = thousand inferences per second, computed as batch size ÷ call latency.',
+    sparql: `SELECT ?batch ?gpu_uJ ?kv260_uJ ?gpu_energy_x ?gpu_kIOPS ?kv260_kIOPS ?gpu_throughput_x
+WHERE {
+  ?ge sosa:hasFeatureOfInterest cfg:gpu ; idt:forModel ml:xgb30-d36 ;
+      sosa:observedProperty op:EnergyPerInference ; idt:batchSize ?batch ;
+      sosa:hasResult/qudt:numericValue ?gpu_uJ .
+  ?ke sosa:hasFeatureOfInterest cfg:kv260-c ; idt:forModel ml:xgb30-d36 ;
+      sosa:observedProperty op:EnergyPerInference ; idt:batchSize ?batch ;
+      sosa:hasResult/qudt:numericValue ?kv260_uJ .
+  ?gl sosa:hasFeatureOfInterest cfg:gpu ; idt:forModel ml:xgb30-d36 ;
+      sosa:observedProperty op:Latency ; idt:batchSize ?batch ;
+      sosa:hasResult/qudt:numericValue ?gpu_ms .
+  ?kl sosa:hasFeatureOfInterest cfg:kv260-c ; idt:forModel ml:xgb30-d36 ;
+      sosa:observedProperty op:Latency ; idt:batchSize ?batch ;
+      sosa:hasResult/qudt:numericValue ?kv260_ms .
+  BIND (ROUND((?gpu_uJ / ?kv260_uJ) * 10) / 10 AS ?gpu_energy_x)
+  BIND (ROUND(?batch / ?gpu_ms) AS ?gpu_kIOPS)
+  BIND (ROUND(?batch / ?kv260_ms) AS ?kv260_kIOPS)
+  BIND (ROUND((?gpu_kIOPS / ?kv260_kIOPS) * 100) / 100 AS ?gpu_throughput_x)
+}
+ORDER BY ?batch` },
+  { id: 'batch-all', tag: 'AI studies · D3.6 Table 17b', q: 'How do all devices compare as batch size grows?',
+    desc: 'Latency per call, energy per prediction and throughput for every device and call scenario, with the evidence behind each energy value: CPU and GPU energy are derived from measured power, KV260 values are modelled (post-route schedule plus host call time).',
+    sparql: `SELECT ?batch ?device ?latency_ms ?energy_uJ ?kIOPS ?evidence ?boundary
+WHERE {
+  ?l sosa:observedProperty op:Latency ; idt:forModel ml:xgb30-d36 ;
+     idt:batchSize ?batch ; sosa:hasFeatureOfInterest ?c ;
+     sosa:hasResult/qudt:numericValue ?latency_ms .
+  ?e sosa:observedProperty op:EnergyPerInference ; idt:forModel ml:xgb30-d36 ;
+     idt:batchSize ?batch ; sosa:hasFeatureOfInterest ?c ;
+     sosa:hasResult/qudt:numericValue ?energy_uJ ;
+     idt:evidenceKind ?ek ; idt:measurementBoundary ?mb .
+  ?c idt:identifier ?device .
+  ?ek skos:prefLabel ?evidence . FILTER (lang(?evidence) = "en")
+  ?mb skos:prefLabel ?boundary . FILTER (lang(?boundary) = "en")
+  BIND (ROUND(?batch / ?latency_ms) AS ?kIOPS)
+}
+ORDER BY ?batch ?energy_uJ` },
+  { id: 'evidence', tag: 'Vocabulary', q: 'What evidence kinds can a value have?',
+    desc: 'The single controlled list that replaced three separate lists. Top-level kinds have no broader kind; sub-kinds such as datasheet sit under reference.',
+    sparql: `SELECT ?kind ?broader
+WHERE {
+  ?c a idt:EvidenceKind ;
+     skos:prefLabel ?kind .
+  FILTER (lang(?kind) = "en")
+  OPTIONAL { ?c skos:broader ?b . ?b skos:prefLabel ?broader . FILTER (lang(?broader) = "en") }
+}
+ORDER BY ?broader ?kind` },
+  { id: 'classes', tag: 'Schema', q: 'Which kinds of equipment does the ontology define?',
+    desc: 'Every class below idt:Equipment, at any depth, with its parent class and label.',
+    sparql: `SELECT ?class ?parent ?label
+WHERE {
+  ?c rdfs:subClassOf+ idt:Equipment ;
+     rdfs:subClassOf ?p ;
+     rdfs:label ?label .
+  FILTER (isIRI(?p) && STRSTARTS(STR(?p), STR(idt:)))
+  FILTER (lang(?label) = "en")
+  BIND (STRAFTER(STR(?c), "#") AS ?class)
+  BIND (STRAFTER(STR(?p), "#") AS ?parent)
+}
+ORDER BY ?parent ?class` },
+  { id: 'stats', tag: 'Schema', q: 'How big is the ontology?',
+    desc: 'Counts the classes and properties declared in the IDT namespace.',
+    sparql: `SELECT ?kind (COUNT(DISTINCT ?x) AS ?count)
+WHERE {
+  VALUES (?type ?kind) {
+    (owl:Class "Classes")
+    (owl:ObjectProperty "Object properties")
+    (owl:DatatypeProperty "Datatype properties")
+  }
+  ?x a ?type .
+  FILTER (STRSTARTS(STR(?x), STR(idt:)))
+}
+GROUP BY ?kind
+ORDER BY DESC(?count)` }
+];
+
+const $ = (id) => document.getElementById(id);
+const editor = $('editor'), runBtn = $('runBtn');
+let ready = false, current = QUERIES[0];
+const TIMEOUT_MS = 10000;
+$('prefixView').textContent = PREFIX_BLOCK;
+
+function renderPresets() {
+  const list = $('presetList');
+  list.innerHTML = '';
+  for (const q of QUERIES) {
+    const b = document.createElement('button');
+    b.className = 'preset'; b.type = 'button';
+    b.setAttribute('aria-pressed', String(q === current));
+    b.innerHTML = `<span class="q"></span><span class="tag"></span>`;
+    b.querySelector('.q').textContent = q.q;
+    b.querySelector('.tag').textContent = q.tag;
+    b.addEventListener('click', () => { select(q); if (ready) run(); });
+    list.appendChild(b);
+  }
+}
+function select(q) {
+  current = q;
+  $('qTitle').textContent = q.q;
+  $('qDesc').textContent = q.desc;
+  editor.value = q.sparql;
+  renderPresets();
+}
+
+function shorten(iri) {
+  let best = null;
+  for (const [p, u] of Object.entries(PREFIXES)) if (iri.startsWith(u) && (!best || u.length > best[1].length)) best = [p, u];
+  return best ? `${best[0]}:${iri.slice(best[1].length)}` : iri;
+}
+function cell(term) {
+  const td = document.createElement('td');
+  if (!term) return td;
+  const span = document.createElement('span');
+  if (term.t === 'NamedNode') { span.className = 'iri'; span.textContent = shorten(term.v); span.title = term.v; }
+  else if (term.t === 'BlankNode') { span.className = 'iri'; span.textContent = '_:' + term.v; }
+  else {
+    span.className = 'lit'; span.textContent = term.v;
+    if (term.l && term.l !== 'en') { const l = document.createElement('span'); l.className = 'lang'; l.textContent = '@' + term.l; td.append(span, l); return td; }
+  }
+  td.appendChild(span);
+  return td;
+}
+function selectVars(text) {
+  const m = text.match(/SELECT\s+(DISTINCT\s+|REDUCED\s+)?([\s\S]*?)\s+WHERE/i);
+  if (!m) return null;
+  const vars = [];
+  const re = /\(\s*[\s\S]*?\s+AS\s+\?(\w+)\s*\)|\?(\w+)/gi;
+  let x; while ((x = re.exec(m[2]))) vars.push(x[1] || x[2]);
+  return vars.length ? vars : null;
+}
+
+function showError(text) {
+  const div = document.createElement('div'); div.className = 'error'; div.textContent = text;
+  $('out').innerHTML = ''; $('out').appendChild(div);
+}
+
+function render(msg, text) {
+  const out = $('out'), meta = $('meta');
+  out.innerHTML = '';
+  if (msg.kind === 'ask') { meta.textContent = `ASK → ${msg.value} · ${msg.ms.toFixed(1)} ms`; return; }
+  const rows = msg.rows;
+  const cols = msg.kind === 'quads' ? ['subject', 'predicate', 'object'] : (selectVars(text) || msg.keys);
+  meta.textContent = `${rows.length} result${rows.length === 1 ? '' : 's'} · ${msg.ms.toFixed(1)} ms`;
+  const wrap = document.createElement('div'); wrap.className = 'tablewrap';
+  if (!rows.length) { wrap.innerHTML = '<div class="empty">No results.</div>'; out.appendChild(wrap); return; }
+  const table = document.createElement('table');
+  const thead = table.createTHead().insertRow();
+  for (const c of cols) { const th = document.createElement('th'); th.textContent = c; thead.appendChild(th); }
+  const tbody = table.createTBody();
+  for (const r of rows) {
+    const tr = tbody.insertRow();
+    for (const c of cols) tr.appendChild(cell(r[c]));
+  }
+  wrap.appendChild(table); out.appendChild(wrap);
+}
+
+let worker = null, seq = 0, pending = null;
+
+function startWorker() {
+  ready = false; runBtn.disabled = true;
+  $('st-engine').textContent = 'Engine: loading…'; $('st-engine').className = 'chip';
+  $('st-data').textContent = 'Data: loading…'; $('st-data').className = 'chip';
+  worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+  worker.onmessage = (ev) => {
+    const m = ev.data;
+    if (m.type === 'ready') {
+      ready = true; runBtn.disabled = false;
+      $('st-engine').textContent = 'Engine: Oxigraph 0.4.11'; $('st-engine').className = 'chip ok';
+      $('st-data').textContent = `Data: ${m.size.toLocaleString('en')} triples · ${m.files} files`; $('st-data').className = 'chip ok';
+      run();
+    } else if (m.type === 'error') {
+      const engine = m.stage === 'engine';
+      $(engine ? 'st-engine' : 'st-data').textContent = engine ? 'Engine failed to start' : 'Data failed to load';
+      $(engine ? 'st-engine' : 'st-data').className = 'chip err';
+      showError((engine ? 'The SPARQL engine could not start in this browser. ' : 'The ontology files could not be loaded. ') + m.message);
+    } else if (pending && m.id === pending.id) {
+      clearTimeout(pending.timer);
+      const text = pending.text; pending = null; runBtn.disabled = false;
+      if (m.type === 'qerror') showError('The query could not run. ' + m.message);
+      else render(m, text);
+    }
+  };
+  worker.onerror = (e) => {
+    $('st-engine').textContent = 'Engine failed to start'; $('st-engine').className = 'chip err';
+    showError('The SPARQL engine could not start in this browser. ' + (e.message || 'Unknown error.'));
+  };
+}
+
+function run() {
+  if (!ready || pending) return;
+  const text = editor.value;
+  $('meta').textContent = 'Running…';
+  const id = ++seq;
+  runBtn.disabled = true;
+  const timer = setTimeout(() => {
+    pending = null;
+    worker.terminate();
+    showError(`The query ran longer than ${TIMEOUT_MS / 1000} seconds and was stopped. Narrow it with more specific patterns, then run it again.`);
+    $('meta').textContent = '';
+    startWorker();
+  }, TIMEOUT_MS);
+  pending = { id, text, timer };
+  worker.postMessage({ id, query: PREFIX_BLOCK + '\n' + text });
+}
+
+runBtn.addEventListener('click', run);
+$('resetBtn').addEventListener('click', () => select(current));
+editor.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); } });
+select(QUERIES[0]);
+startWorker();
+</script>
+</body>
+</html>
