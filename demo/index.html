@@ -68,6 +68,75 @@ tr:last-child td { border-bottom: 0; }
 .empty { padding: 16px; color: var(--muted); }
 footer { font-size: 12px; color: var(--muted); }
 footer a { color: var(--accent); }
+
+/* Evidence and syntax colours (dark steps for the dark surface). */
+:root {
+  --ev-measured: #008a17; --ev-derived: #00b894; --ev-modelled: #257de0; --ev-assumed: #f2a600; --ev-reference: #6a4ce2;
+  --ev-partner: #ee7fac; --ev-design: #f47230; --ev-other: #8A94A3; --ev-none: #ec4647;
+  --sx-kw: #5EC4B6; --sx-var: #F2C46D; --sx-str: #A8D98A; --sx-pfx: #8FB8F0; --sx-com: #7C8799; --sx-num: #E79AC0; --sx-iri: #9FC9C4;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --ev-measured: #0aac23; --ev-derived: #00a888; --ev-modelled: #338ced; --ev-assumed: #d28e05; --ev-reference: #9887ef;
+  --ev-partner: #e24d8b; --ev-design: #e76624; --ev-other: #7C8799; --ev-none: #eb6263; } }
+:root[data-theme="dark"] {
+  --ev-measured: #0aac23; --ev-derived: #00a888; --ev-modelled: #338ced; --ev-assumed: #d28e05; --ev-reference: #9887ef;
+  --ev-partner: #e24d8b; --ev-design: #e76624; --ev-other: #7C8799; --ev-none: #eb6263; }
+
+/* Grouped presets */
+.pgroup { display: flex; flex-direction: column; gap: 6px; }
+.pgroup + .pgroup { margin-top: 10px; }
+.pgroup h3 { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0; padding-left: 2px; }
+
+/* Editor with syntax colouring: a highlighted <pre> sits under a transparent textarea. */
+.editor { position: relative; border-radius: 10px; background: var(--code-bg); border: 1px solid var(--line); }
+.editor pre, .editor textarea { margin: 0; font-family: var(--mono); font-size: 13px; line-height: 1.55; padding: 14px 16px; tab-size: 2; white-space: pre; overflow-wrap: normal; letter-spacing: 0; }
+.editor pre { position: absolute; inset: 0; overflow: hidden; color: var(--code-ink); pointer-events: none; }
+.editor textarea { position: relative; display: block; background: transparent; color: transparent; caret-color: var(--code-ink); border: 0; overflow: auto; }
+.editor textarea::selection { background: rgba(94, 196, 182, .35); color: transparent; }
+.editor:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.editor textarea:focus-visible { outline: none; }
+.sx-kw { color: var(--sx-kw); font-weight: 500; } .sx-var { color: var(--sx-var); } .sx-str { color: var(--sx-str); }
+.sx-pfx { color: var(--sx-pfx); } .sx-com { color: var(--sx-com); font-style: italic; } .sx-num { color: var(--sx-num); } .sx-iri { color: var(--sx-iri); }
+
+/* Evidence badges: the label is the value itself; the dot carries the kind's colour. */
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 1px 9px 1px 7px; border-radius: 999px; font-family: var(--sans); font-size: 12.5px; color: var(--ink); background: color-mix(in srgb, var(--c, var(--ev-other)) 14%, var(--panel)); border: 1px solid color-mix(in srgb, var(--c, var(--ev-other)) 45%, var(--panel)); white-space: nowrap; }
+.badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--ev-other)); flex: none; }
+button.badge { cursor: pointer; font: inherit; font-family: var(--sans); font-size: 12.5px; }
+button.badge:hover { border-color: var(--c, var(--ev-other)); }
+.badge .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.evstrip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+
+/* Clickable cells open the side panel */
+button.link { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px; }
+button.link:hover { color: var(--accent); text-decoration-color: var(--accent); }
+td button.lit { font-family: var(--sans); font-size: 13px; }
+td button.iri { font-family: var(--mono); font-size: 12.5px; color: var(--accent); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+th.num { text-align: right; }
+
+/* Side panel */
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); box-sizing: border-box; background: var(--panel); border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0,0,0,.10); transform: translateX(100%); transition: transform .2s ease; z-index: 10; display: flex; flex-direction: column; }
+.drawer.open { transform: none; }
+.drawer header { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.drawer header .dtitle { flex: 1; min-width: 0; font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
+.drawer .dbody { padding: 14px 16px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.drawer .iconbtn { font: inherit; font-size: 13px; background: transparent; border: 1px solid var(--line); color: var(--ink); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.drawer .iconbtn[hidden] { display: none; }
+.drawer .dsec h4 { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+.drawer .iri-full { font-family: var(--mono); font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; margin: 0; }
+.drawer .def { margin: 0; font-size: 13.5px; }
+.drawer .note { margin: 0; font-size: 12.5px; color: var(--muted); }
+.kv { display: grid; grid-template-columns: minmax(110px, 38%) minmax(0, 1fr); gap: 6px 12px; font-size: 13px; }
+.kv > .k { color: var(--muted); overflow-wrap: anywhere; }
+.kv > .v { overflow-wrap: anywhere; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.kv .mono { font-family: var(--mono); font-size: 12px; }
+.qty { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.qty .src { flex-basis: 100%; font-size: 11.5px; color: var(--muted); }
+.uses { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.uses li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.uses li:last-child { border-bottom: 0; }
+.uses .what { color: var(--muted); }
+.uses .val { font-family: var(--mono); font-size: 12px; }
 </style>
 </head>
 <body>
@@ -95,7 +164,10 @@ footer a { color: var(--accent); }
       <p class="qtitle" id="qTitle">Where is each device installed?</p>
       <p class="qdesc" id="qDesc"></p>
       <label for="editor" class="hint">SPARQL (the prefixes below are added automatically)</label>
-      <textarea id="editor" spellcheck="false"></textarea>
+      <div class="editor">
+        <pre id="highlight" aria-hidden="true"></pre>
+        <textarea id="editor" spellcheck="false" wrap="off" autocomplete="off" autocapitalize="off"></textarea>
+      </div>
       <div class="bar">
         <button class="run" id="runBtn" disabled>Run query</button>
         <button class="ghost" id="resetBtn">Reset to example</button>
@@ -117,6 +189,15 @@ footer a { color: var(--accent); }
     <code>mountedIn</code> are followed through property paths. Values in observations are illustrative.
   </footer>
 </div>
+
+<aside class="drawer" id="drawer" aria-label="Details" aria-hidden="true">
+  <header>
+    <button class="iconbtn" id="drawerBack" type="button" hidden aria-label="Back">←</button>
+    <div class="dtitle" id="drawerTitle"></div>
+    <button class="iconbtn" id="drawerClose" type="button" aria-label="Close details">Close</button>
+  </header>
+  <div class="dbody" id="drawerBody"></div>
+</aside>
 
 <script type="module">
 const PREFIXES = {
@@ -323,24 +404,61 @@ GROUP BY ?kind
 ORDER BY DESC(?count)` }
 ];
 
+// Presentation only: none of the code below changes a value. Tables, badges, tooltips and the side panel
+// show each literal exactly as the store returns it.
+const GROUPS = ['Physical twin', 'Provenance and telemetry', 'AI studies', 'Schema and vocabulary'];
+const GROUP_OF = {
+  location: 'Physical twin', redundancy: 'Physical twin',
+  provenance: 'Provenance and telemetry', observations: 'Provenance and telemetry',
+  models: 'AI studies', 'batch-gap': 'AI studies', 'batch-all': 'AI studies',
+  evidence: 'Schema and vocabulary', classes: 'Schema and vocabulary', stats: 'Schema and vocabulary'
+};
+const EV_COLOR = { Measured: '--ev-measured', Derived: '--ev-derived', Modelled: '--ev-modelled', Assumed: '--ev-assumed', Reference: '--ev-reference',
+  PartnerReported: '--ev-partner', Design: '--ev-design', NotMeasured: '--ev-none' };
+const EV_COLS = new Set(['evidence', 'kind', 'broader']);
+const XSD = 'http://www.w3.org/2001/XMLSchema#';
+const NUMERIC = new Set(['integer', 'decimal', 'double', 'float', 'int', 'long', 'short', 'nonNegativeInteger', 'positiveInteger'].map(t => XSD + t));
+
 const $ = (id) => document.getElementById(id);
-const editor = $('editor'), runBtn = $('runBtn');
+const editor = $('editor'), runBtn = $('runBtn'), hl = $('highlight');
 let ready = false, current = QUERIES[0];
 const TIMEOUT_MS = 10000;
 $('prefixView').textContent = PREFIX_BLOCK;
 
+// Lookup tables filled once the data has loaded.
+const EV = new Map();        // English label of an evidence kind -> { iri, top }
+const NAMES = new Map();     // identifier / English label -> { iri, rank }
+const SUBJECTS = new Set();  // IRIs the loaded data says something about
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function localName(iri) { return iri.replace(/^.*[#/]/, ''); }
+
+/* ---------- presets, grouped by theme ---------- */
 function renderPresets() {
   const list = $('presetList');
   list.innerHTML = '';
-  for (const q of QUERIES) {
-    const b = document.createElement('button');
-    b.className = 'preset'; b.type = 'button';
-    b.setAttribute('aria-pressed', String(q === current));
-    b.innerHTML = `<span class="q"></span><span class="tag"></span>`;
-    b.querySelector('.q').textContent = q.q;
-    b.querySelector('.tag').textContent = q.tag;
-    b.addEventListener('click', () => { select(q); if (ready) run(); });
-    list.appendChild(b);
+  const groups = [...GROUPS, 'Other'];
+  for (const g of groups) {
+    const items = QUERIES.filter(q => (GROUP_OF[q.id] || 'Other') === g);
+    if (!items.length) continue;
+    const box = el('div', 'pgroup');
+    box.setAttribute('role', 'group');
+    const h = el('h3', null, g); h.id = 'grp-' + g.replace(/\W+/g, '-').toLowerCase();
+    box.setAttribute('aria-labelledby', h.id);
+    box.appendChild(h);
+    for (const q of items) {
+      const b = el('button', 'preset'); b.type = 'button';
+      b.setAttribute('aria-pressed', String(q === current));
+      b.append(el('span', 'q', q.q), el('span', 'tag', q.tag));
+      b.addEventListener('click', () => { select(q); if (ready) run(); });
+      box.appendChild(b);
+    }
+    list.appendChild(box);
   }
 }
 function select(q) {
@@ -349,25 +467,78 @@ function select(q) {
   $('qDesc').textContent = q.desc;
   $('qNote').textContent = q.note || '';
   editor.value = q.sparql;
+  paint();
   renderPresets();
 }
 
+/* ---------- SPARQL colouring ---------- */
+const KW = new Set(('SELECT WHERE OPTIONAL FILTER BIND AS UNION ORDER BY GROUP HAVING DESC ASC VALUES NOT EXISTS MINUS DISTINCT REDUCED ' +
+  'LIMIT OFFSET PREFIX BASE ASK CONSTRUCT DESCRIBE IN SERVICE GRAPH FROM NAMED COUNT SUM AVG MIN MAX SAMPLE GROUP_CONCAT SEPARATOR ' +
+  'LANG LANGMATCHES STR STRAFTER STRBEFORE STRSTARTS STRENDS CONTAINS COALESCE ROUND ISIRI ISURI ISBLANK ISLITERAL BOUND REGEX IF ' +
+  'CONCAT UCASE LCASE DATATYPE ABS CEIL FLOOR TRUE FALSE').split(' '));
+const TOKEN = /(#[^\n]*)|(<[^\s<>"{}|^`\\]*>)|("(?:[^"\\\n]|\\.)*"(?:@[A-Za-z-]+)?|'(?:[^'\\\n]|\\.)*')|([?$]\w+)|((?:[A-Za-z_][\w-]*)?:(?:[\w-]+(?:\.[\w-]+)*)?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/g;
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function highlight(src) {
+  let out = '', last = 0, m;
+  TOKEN.lastIndex = 0;
+  while ((m = TOKEN.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    const t = esc(m[0]);
+    let cls = null;
+    if (m[1]) cls = 'sx-com';
+    else if (m[2]) cls = 'sx-iri';
+    else if (m[3]) cls = 'sx-str';
+    else if (m[4]) cls = 'sx-var';
+    else if (m[5]) cls = 'sx-pfx';
+    else if (m[6]) cls = 'sx-num';
+    else if (m[7] && (KW.has(m[7].toUpperCase()) || m[7] === 'a')) cls = 'sx-kw';
+    out += cls ? `<span class="${cls}">${t}</span>` : t;
+    last = TOKEN.lastIndex;
+  }
+  return out + esc(src.slice(last)) + '\n';
+}
+function paint() {
+  hl.innerHTML = highlight(editor.value);
+  hl.scrollTop = editor.scrollTop; hl.scrollLeft = editor.scrollLeft;
+}
+editor.addEventListener('input', paint);
+editor.addEventListener('scroll', () => { hl.scrollTop = editor.scrollTop; hl.scrollLeft = editor.scrollLeft; });
+
+/* ---------- result table ---------- */
 function shorten(iri) {
   let best = null;
   for (const [p, u] of Object.entries(PREFIXES)) if (iri.startsWith(u) && (!best || u.length > best[1].length)) best = [p, u];
   return best ? `${best[0]}:${iri.slice(best[1].length)}` : iri;
 }
-function cell(term) {
-  const td = document.createElement('td');
+function evBadge(label, asButton) {
+  const info = EV.get(label);
+  const b = el(asButton && info ? 'button' : 'span', 'badge', label);
+  b.style.setProperty('--c', `var(${(info && EV_COLOR[info.top]) || '--ev-other'})`);
+  if (info) b.title = `Evidence kind${info.top && localName(info.iri) !== info.top ? ` · under ${info.top}` : ''} — click for details`;
+  if (asButton && info) { b.type = 'button'; b.addEventListener('click', () => openPanel({ kind: 'ev', iri: info.iri })); }
+  return b;
+}
+function cell(term, col) {
+  const td = el('td');
   if (!term) return td;
-  const span = document.createElement('span');
-  if (term.t === 'NamedNode') { span.className = 'iri'; span.textContent = shorten(term.v); span.title = term.v; }
-  else if (term.t === 'BlankNode') { span.className = 'iri'; span.textContent = '_:' + term.v; }
-  else {
-    span.className = 'lit'; span.textContent = term.v;
-    if (term.l && term.l !== 'en') { const l = document.createElement('span'); l.className = 'lang'; l.textContent = '@' + term.l; td.append(span, l); return td; }
+  if (term.t === 'NamedNode') {
+    if (SUBJECTS.has(term.v)) {
+      const b = el('button', 'link iri', shorten(term.v)); b.type = 'button'; b.title = term.v;
+      b.addEventListener('click', () => openPanel({ kind: 'res', iri: term.v }));
+      td.appendChild(b);
+    } else { const s = el('span', 'iri', shorten(term.v)); s.title = term.v; td.appendChild(s); }
+    return td;
   }
-  td.appendChild(span);
+  if (term.t === 'BlankNode') { td.appendChild(el('span', 'iri', '_:' + term.v)); return td; }
+  if (EV_COLS.has(col) && EV.has(term.v)) { td.appendChild(evBadge(term.v, true)); return td; }
+  if (NUMERIC.has(term.d)) { td.className = 'num'; td.appendChild(el('span', 'lit', term.v)); return td; }
+  const hit = NAMES.get(term.v);
+  if (hit) {
+    const b = el('button', 'link lit', term.v); b.type = 'button'; b.title = 'Show details';
+    b.addEventListener('click', () => openPanel({ kind: 'res', iri: hit.iri }));
+    td.appendChild(b);
+  } else td.appendChild(el('span', 'lit', term.v));
+  if (term.l && term.l !== 'en') td.appendChild(el('span', 'lang', '@' + term.l));
   return td;
 }
 function selectVars(text) {
@@ -380,8 +551,22 @@ function selectVars(text) {
 }
 
 function showError(text) {
-  const div = document.createElement('div'); div.className = 'error'; div.textContent = text;
+  const div = el('div', 'error', text);
   $('out').innerHTML = ''; $('out').appendChild(div);
+}
+
+function evidenceStrip(rows) {
+  const counts = new Map();
+  for (const r of rows) { const t = r.evidence; if (t && t.t === 'Literal' && EV.has(t.v)) counts.set(t.v, (counts.get(t.v) || 0) + 1); }
+  if (!counts.size) return null;
+  const strip = el('div', 'evstrip');
+  strip.appendChild(el('span', null, 'Evidence in these results:'));
+  for (const [label, n] of counts) {
+    const b = evBadge(label, true);
+    b.appendChild(el('span', 'n', '×' + n));
+    strip.appendChild(b);
+  }
+  return strip;
 }
 
 function render(msg, text) {
@@ -391,32 +576,299 @@ function render(msg, text) {
   const rows = msg.rows;
   const cols = msg.kind === 'quads' ? ['subject', 'predicate', 'object'] : (selectVars(text) || msg.keys);
   meta.textContent = `${rows.length} result${rows.length === 1 ? '' : 's'} · ${msg.ms.toFixed(1)} ms`;
-  const wrap = document.createElement('div'); wrap.className = 'tablewrap';
-  if (!rows.length) { wrap.innerHTML = '<div class="empty">No results.</div>'; out.appendChild(wrap); return; }
-  const table = document.createElement('table');
+  const wrap = el('div', 'tablewrap');
+  if (!rows.length) { wrap.appendChild(el('div', 'empty', 'No results.')); out.appendChild(wrap); return; }
+  const strip = evidenceStrip(rows);
+  if (strip) { strip.style.marginBottom = '8px'; out.appendChild(strip); }
+  const table = el('table');
   const thead = table.createTHead().insertRow();
-  for (const c of cols) { const th = document.createElement('th'); th.textContent = c; thead.appendChild(th); }
+  const numericCol = (c) => rows.some(r => r[c]) && rows.every(r => !r[c] || NUMERIC.has(r[c].d));
+  for (const c of cols) { const th = el('th', numericCol(c) ? 'num' : null, c); thead.appendChild(th); }
   const tbody = table.createTBody();
   for (const r of rows) {
     const tr = tbody.insertRow();
-    for (const c of cols) tr.appendChild(cell(r[c]));
+    for (const c of cols) tr.appendChild(cell(r[c], c));
   }
   wrap.appendChild(table); out.appendChild(wrap);
 }
 
-let worker = null, seq = 0, pending = null;
+/* ---------- side panel: resource details and evidence ---------- */
+const drawer = $('drawer'), dBody = $('drawerBody'), dTitle = $('drawerTitle'), dBack = $('drawerBack');
+let navStack = [], opener = null;
+const EN = (v) => `FILTER (lang(${v}) = "en")`;
+
+function openPanel(entry, push = true) {
+  if (!drawer.classList.contains('open')) opener = document.activeElement;
+  if (push) navStack.push(entry);
+  dBack.hidden = navStack.length < 2;
+  drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false');
+  dTitle.textContent = 'Loading…'; dBody.innerHTML = '';
+  (entry.kind === 'ev' ? showEvidence(entry.iri) : showResource(entry.iri)).catch(e => {
+    dTitle.textContent = 'Could not load details';
+    dBody.appendChild(el('div', 'error', String(e && e.message ? e.message : e)));
+  });
+  $('drawerClose').focus({ preventScroll: true });
+}
+function closePanel() {
+  drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); navStack = [];
+  if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+}
+$('drawerClose').addEventListener('click', closePanel);
+dBack.addEventListener('click', () => { navStack.pop(); openPanel(navStack[navStack.length - 1], false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer.classList.contains('open')) closePanel(); });
+
+function linkTo(iri, text) {
+  if (!SUBJECTS.has(iri)) { const s = el('span', 'mono', text || shorten(iri)); s.title = iri; return s; }
+  const b = el('button', 'link', text || shorten(iri)); b.type = 'button'; b.title = iri;
+  b.addEventListener('click', () => openPanel({ kind: EV_IRIS.has(iri) ? 'ev' : 'res', iri }));
+  return b;
+}
+const EV_IRIS = new Set();
+function section(title) { const s = el('div', 'dsec'); s.appendChild(el('h4', null, title)); dBody.appendChild(s); return s; }
+function literalNode(t) {
+  const s = el('span', NUMERIC.has(t.d) ? 'mono' : null, t.v);
+  if (t.l && t.l !== 'en') { const f = document.createDocumentFragment(); f.append(s, el('span', 'lang', ' @' + t.l)); return f; }
+  return s;
+}
+
+async function showResource(iri) {
+  const rows = await aq(`SELECT ?p ?pl ?o ?oname ?bp ?bpl ?bo ?boname WHERE {
+  <${iri}> ?p ?o .
+  OPTIONAL { ?p rdfs:label ?pl . ${EN('?pl')} }
+  OPTIONAL { ?o idt:identifier ?oid }
+  OPTIONAL { ?o rdfs:label ?olab . ${EN('?olab')} }
+  OPTIONAL { ?o skos:prefLabel ?opl . ${EN('?opl')} }
+  BIND (COALESCE(?oid, ?olab, ?opl) AS ?oname)
+  OPTIONAL {
+    FILTER (isBlank(?o))
+    ?o ?bp ?bo .
+    OPTIONAL { ?bp rdfs:label ?bpl . ${EN('?bpl')} }
+    OPTIONAL { ?bo skos:prefLabel ?bpref . ${EN('?bpref')} }
+    OPTIONAL { ?bo dcterms:title ?btitle . ${EN('?btitle')} }
+    OPTIONAL { ?bo rdfs:label ?blab . ${EN('?blab')} }
+    BIND (COALESCE(?bpref, ?btitle, ?blab) AS ?boname)
+  }
+}`);
+  const incoming = await aq(`SELECT ?s ?p ?pl ?sname WHERE {
+  ?s ?p <${iri}> . FILTER (isIRI(?s))
+  OPTIONAL { ?p rdfs:label ?pl . ${EN('?pl')} }
+  OPTIONAL { ?s idt:identifier ?sid }
+  OPTIONAL { ?s rdfs:label ?sl . ${EN('?sl')} }
+  BIND (COALESCE(?sid, ?sl) AS ?sname)
+} LIMIT 60`);
+  const RDF_TYPE = PREFIXES.rdf + 'type';
+  const types = rows.filter(r => r.p.v === RDF_TYPE).map(r => r.o.v);
+  if (types.includes(PREFIXES.idt + 'EvidenceKind')) return showEvidence(iri);
+
+  // Group triples by predicate; blank nodes (quantity values) collect their own properties.
+  const props = new Map();
+  for (const r of rows) {
+    if (r.p.v === RDF_TYPE) continue;
+    if (!props.has(r.p.v)) props.set(r.p.v, { label: r.pl ? r.pl.v : shorten(r.p.v), iri: r.p.v, vals: new Map() });
+    const P = props.get(r.p.v);
+    const k = r.o.t + ':' + r.o.v + ':' + (r.o.l || '');
+    if (!P.vals.has(k)) P.vals.set(k, { o: r.o, name: r.oname ? r.oname.v : null, inner: new Map() });
+    if (r.bp) {
+      const V = P.vals.get(k), ik = r.bp.v;
+      if (!V.inner.has(ik)) V.inner.set(ik, { label: r.bpl ? r.bpl.v : shorten(r.bp.v), vals: [] });
+      if (!V.inner.get(ik).vals.some(x => x.o.v === r.bo.v)) V.inner.get(ik).vals.push({ o: r.bo, name: r.boname ? r.boname.v : null });
+    }
+  }
+  const one = (P) => P && [...P.vals.values()].find(v => v.o.t === 'Literal' && (!v.o.l || v.o.l === 'en'));
+  const name = one(props.get(PREFIXES.idt + 'identifier')) || one(props.get(PREFIXES.rdfs + 'label')) || one(props.get(PREFIXES.skos + 'prefLabel'));
+  dTitle.textContent = name ? name.o.v : shorten(iri);
+  const top = el('div', 'dsec');
+  const full = el('p', 'iri-full', iri); top.appendChild(full);
+  dBody.appendChild(top);
+  if (types.length) {
+    const s = section('Type');
+    const v = el('div', 'kv'); v.style.gridTemplateColumns = '1fr';
+    const line = el('div', 'v'); for (const t of types) line.appendChild(linkTo(t, localName(t))); v.appendChild(line); s.appendChild(v);
+  }
+  for (const pIri of [PREFIXES.skos + 'definition', PREFIXES.rdfs + 'comment']) {
+    const d = one(props.get(pIri)); if (d) { section('Definition').appendChild(el('p', 'def', d.o.v)); break; }
+  }
+
+  // Evidence on this resource: its own evidence kind plus the kinds of its quantity values.
+  const evCount = new Map();
+  const evOf = (iri2) => [...EV.entries()].find(([, i]) => i.iri === iri2)?.[0];
+  for (const P of props.values()) for (const V of P.vals.values()) {
+    if (P.iri === PREFIXES.idt + 'evidenceKind' && V.o.t === 'NamedNode') { const l = evOf(V.o.v); if (l) evCount.set(l, (evCount.get(l) || 0) + 1); }
+    const ek = V.inner.get(PREFIXES.idt + 'evidenceKind');
+    if (ek) for (const x of ek.vals) { const l = evOf(x.o.v); if (l) evCount.set(l, (evCount.get(l) || 0) + 1); }
+  }
+  if (evCount.size) {
+    const s = section('Evidence on this resource');
+    const strip = el('div', 'evstrip');
+    for (const [l, n] of evCount) { const b = evBadge(l, true); b.appendChild(el('span', 'n', '×' + n)); strip.appendChild(b); }
+    s.appendChild(strip);
+  }
+
+  const skip = new Set([PREFIXES.skos + 'definition', PREFIXES.rdfs + 'comment']);
+  const list = [...props.values()].filter(P => !skip.has(P.iri)).sort((a, b) => a.label.localeCompare(b.label));
+  if (list.length) {
+    const s = section('Properties');
+    const kv = el('div', 'kv');
+    for (const P of list) {
+      let vals = [...P.vals.values()];
+      if (vals.some(v => v.o.l === 'en')) vals = vals.filter(v => !v.o.l || v.o.l === 'en');
+      const k = el('div', 'k', P.label); k.title = shorten(P.iri);
+      const v = el('div', 'v');
+      for (const V of vals) v.appendChild(valueNode(V));
+      kv.append(k, v);
+    }
+    s.appendChild(kv);
+  }
+  if (incoming.length) {
+    const s = section('Linked from');
+    const ul = el('ul', 'uses');
+    for (const r of incoming) {
+      const li = el('li');
+      li.append(linkTo(r.s.v, r.sname ? r.sname.v : shorten(r.s.v)), el('span', 'what', r.pl ? r.pl.v : shorten(r.p.v)));
+      ul.appendChild(li);
+    }
+    s.appendChild(ul);
+  }
+  if (!props.size && !incoming.length) dBody.appendChild(el('p', 'note', 'The loaded data has no statements about this resource.'));
+}
+function valueNode(V) {
+  const o = V.o;
+  if (o.t === 'Literal') return literalNode(o);
+  if (o.t === 'NamedNode') {
+    if (EV_IRIS.has(o.v)) { const l = [...EV.entries()].find(([, i]) => i.iri === o.v)?.[0]; if (l) return evBadge(l, true); }
+    return linkTo(o.v, V.name || shorten(o.v));
+  }
+  // Blank node: a quantity value shows number and unit exactly as stored, then its evidence and source.
+  const get = (p) => V.inner.get(p);
+  const box = el('div', 'qty');
+  const num = get(PREFIXES.qudt + 'numericValue'), unit = get(PREFIXES.qudt + 'unit');
+  const used = new Set();
+  if (num) { box.appendChild(el('span', 'mono', num.vals.map(x => x.o.v).join(', '))); used.add(PREFIXES.qudt + 'numericValue'); }
+  if (unit) { for (const x of unit.vals) box.appendChild(linkTo(x.o.v, shorten(x.o.v))); used.add(PREFIXES.qudt + 'unit'); }
+  const ek = get(PREFIXES.idt + 'evidenceKind');
+  if (ek) { for (const x of ek.vals) { const l = [...EV.entries()].find(([, i]) => i.iri === x.o.v)?.[0]; box.appendChild(l ? evBadge(l, true) : linkTo(x.o.v)); } used.add(PREFIXES.idt + 'evidenceKind'); }
+  used.add(PREFIXES.rdf + 'type');
+  const src = [];
+  const der = get(PREFIXES.prov + 'wasDerivedFrom'); if (der) { used.add(PREFIXES.prov + 'wasDerivedFrom'); for (const x of der.vals) src.push(x.name || shorten(x.o.v)); }
+  const loc = get(PREFIXES.idt + 'sourceLocator'); if (loc) { used.add(PREFIXES.idt + 'sourceLocator'); for (const x of loc.vals) src.push(x.o.v); }
+  if (src.length) box.appendChild(el('span', 'src', 'Source: ' + src.join(' · ')));
+  for (const [p, I] of V.inner) {
+    if (used.has(p)) continue;
+    const line = el('span', 'src');
+    line.textContent = I.label + ': ' + I.vals.map(x => x.o.t === 'Literal' ? x.o.v : (x.name || shorten(x.o.v))).join(', ');
+    box.appendChild(line);
+  }
+  return box;
+}
+
+async function showEvidence(iri) {
+  const [info] = await aq(`SELECT ?label ?def ?note ?broader ?bl WHERE {
+  <${iri}> skos:prefLabel ?label . ${EN('?label')}
+  OPTIONAL { <${iri}> skos:definition ?def . ${EN('?def')} }
+  OPTIONAL { <${iri}> skos:editorialNote ?note . ${EN('?note')} }
+  OPTIONAL { <${iri}> skos:broader ?broader . ?broader skos:prefLabel ?bl . ${EN('?bl')} }
+} LIMIT 1`);
+  const narrower = await aq(`SELECT ?n ?nl WHERE { ?n skos:broader <${iri}> ; skos:prefLabel ?nl . ${EN('?nl')} } ORDER BY ?nl`);
+  const uses = await aq(`SELECT DISTINCT ?x ?kind ?t ?thing ?prop ?value ?unit ?xname WHERE {
+  ?x idt:evidenceKind ?ek .
+  ?ek skos:broader* <${iri}> ; skos:prefLabel ?kind . ${EN('?kind')}
+  OPTIONAL {
+    FILTER (isBlank(?x))
+    ?t ?p ?x .
+    OPTIONAL { ?t idt:identifier ?tid }
+    OPTIONAL { ?t rdfs:label ?tl . ${EN('?tl')} }
+    OPTIONAL { ?p rdfs:label ?prop . ${EN('?prop')} }
+    BIND (COALESCE(?tid, ?tl, STRAFTER(STR(?t), "/data/")) AS ?thing)
+  }
+  OPTIONAL { ?x qudt:numericValue ?v1 . OPTIONAL { ?x qudt:unit ?u1 } }
+  OPTIONAL { ?x sosa:hasResult ?r . ?r qudt:numericValue ?v2 . OPTIONAL { ?r qudt:unit ?u2 } }
+  BIND (COALESCE(?v1, ?v2) AS ?value)
+  BIND (COALESCE(?u1, ?u2) AS ?unit)
+  OPTIONAL { ?x idt:identifier ?xid }
+  OPTIONAL { ?x rdfs:label ?xl . ${EN('?xl')} }
+  BIND (IF(isIRI(?x), COALESCE(?xid, ?xl, STRAFTER(STR(?x), "/data/")), "") AS ?xname)
+} ORDER BY ?kind ?thing ?xname LIMIT 300`);
+  const label = info ? info.label.v : localName(iri);
+  dTitle.textContent = 'Evidence: ' + label;
+  const top = el('div', 'dsec');
+  top.appendChild(evBadge(label, false));
+  top.appendChild(el('p', 'iri-full', iri));
+  top.lastChild.style.marginTop = '6px';
+  dBody.appendChild(top);
+  if (info && info.def) section('Definition').appendChild(el('p', 'def', info.def.v));
+  if (info && info.note) section('Editorial note').appendChild(el('p', 'note', info.note.v));
+  if (info && info.broader || narrower.length) {
+    const s = section('Place in the vocabulary');
+    const kv = el('div', 'kv');
+    if (info && info.broader) { const v = el('div', 'v'); v.appendChild(evBadge(info.bl.v, true)); kv.append(el('div', 'k', 'Broader kind'), v); }
+    else kv.append(el('div', 'k', 'Broader kind'), el('div', 'v', 'none (top-level kind)'));
+    if (narrower.length) { const v = el('div', 'v'); for (const n of narrower) v.appendChild(evBadge(n.nl.v, true)); kv.append(el('div', 'k', 'Narrower kinds'), v); }
+    s.appendChild(kv);
+  }
+  const s = section(`Values with this evidence (${uses.length}${uses.length === 300 ? '+' : ''})`);
+  if (!uses.length) { s.appendChild(el('p', 'note', 'No value in the loaded data uses this kind or its narrower kinds.')); return; }
+  if (narrower.length) s.appendChild(el('p', 'note', 'Includes values recorded under the narrower kinds.'));
+  const ul = el('ul', 'uses');
+  for (const u of uses) {
+    const li = el('li');
+    if (u.thing) li.appendChild(u.t && u.t.t === 'NamedNode' ? linkTo(u.t.v, u.thing.v) : el('span', null, u.thing.v));
+    else if (u.xname && u.xname.v) li.appendChild(linkTo(u.x.v, u.xname.v));
+    else li.appendChild(el('span', 'mono', u.x.t === 'BlankNode' ? '_:' + u.x.v : shorten(u.x.v)));
+    if (u.prop) li.appendChild(el('span', 'what', u.prop.v));
+    if (u.value) li.appendChild(el('span', 'val', u.value.v + (u.unit ? ' ' + shorten(u.unit.v) : '')));
+    if (u.kind.v !== label) li.appendChild(evBadge(u.kind.v, true));
+    ul.appendChild(li);
+  }
+  s.appendChild(ul);
+}
+
+/* ---------- worker ---------- */
+let worker = null, seq = 0, pending = null, auxSeq = 0;
+const aux = new Map();
+function aq(text) {
+  return new Promise((resolve, reject) => {
+    if (!worker) { reject(new Error('The engine is not ready yet.')); return; }
+    const id = 'aux-' + (++auxSeq);
+    aux.set(id, { resolve, reject });
+    worker.postMessage({ id, query: PREFIX_BLOCK + '\n' + text });
+  });
+}
+async function buildIndexes() {
+  const [ev, names, subjects] = await Promise.all([
+    aq(`SELECT ?k ?label ?top WHERE { ?k a idt:EvidenceKind ; skos:prefLabel ?label . ${EN('?label')}
+        ?k skos:broader* ?top . ?top skos:topConceptOf idtv:evidence . }`),
+    aq(`SELECT ?s ?v ?rank WHERE {
+        { ?s idt:identifier ?v . BIND (1 AS ?rank) }
+        UNION { ?s rdfs:label ?v . ${EN('?v')} BIND (2 AS ?rank) }
+        UNION { ?s skos:prefLabel ?v . ${EN('?v')} BIND (3 AS ?rank) }
+        FILTER (isIRI(?s)) }`),
+    aq(`SELECT DISTINCT ?s WHERE { ?s ?p ?o . FILTER (isIRI(?s)) }`)
+  ]);
+  for (const r of ev) { EV.set(r.label.v, { iri: r.k.v, top: localName(r.top.v) }); EV_IRIS.add(r.k.v); }
+  for (const r of names) {
+    const rank = Number(r.rank.v), prev = NAMES.get(r.v.v);
+    if (!prev || rank < prev.rank) NAMES.set(r.v.v, { iri: r.s.v, rank });
+  }
+  for (const r of subjects) SUBJECTS.add(r.s.v);
+}
 
 function startWorker() {
   ready = false; runBtn.disabled = true;
   $('st-engine').textContent = 'Engine: loading…'; $('st-engine').className = 'chip';
   $('st-data').textContent = 'Data: loading…'; $('st-data').className = 'chip';
   worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-  worker.onmessage = (ev) => {
+  worker.onmessage = async (ev) => {
     const m = ev.data;
+    if (m.id != null && aux.has(m.id)) {
+      const a = aux.get(m.id); aux.delete(m.id);
+      if (m.type === 'qerror') a.reject(new Error(m.message)); else a.resolve(m.rows || []);
+      return;
+    }
     if (m.type === 'ready') {
-      ready = true; runBtn.disabled = false;
       $('st-engine').textContent = 'Engine: Oxigraph 0.4.11'; $('st-engine').className = 'chip ok';
       $('st-data').textContent = `Data: ${m.size.toLocaleString('en')} triples · ${m.files} files`; $('st-data').className = 'chip ok';
+      if (!EV.size) { try { await buildIndexes(); } catch (e) { console.warn('Lookup tables could not be built:', e); } }
+      ready = true; runBtn.disabled = false;
       run();
     } else if (m.type === 'error') {
       const engine = m.stage === 'engine';
@@ -445,6 +897,8 @@ function run() {
   const timer = setTimeout(() => {
     pending = null;
     worker.terminate();
+    for (const a of aux.values()) a.reject(new Error('The engine was restarted.'));
+    aux.clear();
     showError(`The query ran longer than ${TIMEOUT_MS / 1000} seconds and was stopped. Narrow it with more specific patterns, then run it again.`);
     $('meta').textContent = '';
     startWorker();

@@ -7,7 +7,7 @@ let store = null;
 
 function term(t) {
   if (!t) return null;
-  return { t: t.termType, v: t.value, l: t.language || '' };
+  return { t: t.termType, v: t.value, l: t.language || '', d: (t.datatype && t.datatype.value) || '' };
 }
 
 async function boot() {
