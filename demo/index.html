@@ -44,6 +44,8 @@ h1 { font-size: 28px; font-weight: 600; margin: 0; text-wrap: balance; }
 .main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .qtitle { font-size: 18px; font-weight: 600; margin: 0; }
 .qdesc { color: var(--muted); margin: 0; max-width: 72ch; }
+.qnote { margin: 0; max-width: 72ch; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--panel); border-radius: 0 8px 8px 0; font-size: 14px; }
+.qnote:empty { display: none; }
 textarea { width: 100%; box-sizing: border-box; min-height: 260px; resize: vertical; font-family: var(--mono); font-size: 13px; line-height: 1.55; background: var(--code-bg); color: var(--code-ink); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; tab-size: 2; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 button.run { font: inherit; font-weight: 600; background: var(--accent); color: var(--bg); border: 0; border-radius: 8px; padding: 8px 18px; cursor: pointer; }
@@ -99,6 +101,7 @@ footer a { color: var(--accent); }
         <button class="ghost" id="resetBtn">Reset to example</button>
         <span class="hint">Ctrl + Enter runs the query</span>
       </div>
+      <p class="qnote" id="qNote"></p>
       <details>
         <summary>Prefixes added to every query</summary>
         <pre id="prefixView"></pre>
@@ -143,6 +146,7 @@ const PREFIX_BLOCK = Object.entries(PREFIXES).map(([p, u]) => `PREFIX ${p}: <${u
 const QUERIES = [
   { id: 'location', tag: 'CQ1 · physical twin', q: 'Where is each device installed?',
     desc: 'Follows hasMounting → inRack → locatedIn, and finds the site that has the room. With an OWL reasoner this is one triple: ?device idt:mountedIn ?rack.',
+    note: 'There is only one mounted device in the example data so far, K4-U25 in rack K4 at U25, so expect a single row. The interesting part is the path: a device is not linked to its rack directly but through a mounting record, which also stores the U position. When more servers are added from the inventory, they will appear here without any change to the query.',
     sparql: `SELECT ?device ?rack ?uPosition ?room ?site
 WHERE {
   ?d a idt:Device ;
@@ -158,6 +162,7 @@ WHERE {
 ORDER BY ?rack ?uPosition` },
   { id: 'provenance', tag: 'CQ5 · provenance', q: 'Which values are assumed or cited, and from which document?',
     desc: 'Finds every quantity whose evidence kind is “assumed” or “reference” (including sub-kinds such as datasheet). Which properties carry quantities is read from the ontology through rdfs:subPropertyOf.',
+    note: 'Most rows come from the assumption register. That is expected at this stage: capacities, setpoints and even the site coordinates were entered by hand and still need checking. The few rows that have a locator (the Alveo U50 datasheet, the D3.4 and D3.6 tables) can already be traced back to a specific page. Measured and derived values are left out on purpose, so the list works as a checklist of what still has to be verified.',
     sparql: `SELECT ?thing ?property ?value ?unit ?evidence ?source ?locator
 WHERE {
   ?t ?p ?qv .
@@ -179,6 +184,7 @@ WHERE {
 ORDER BY ?evidence ?thing` },
   { id: 'observations', tag: 'Telemetry pattern', q: 'What does each observation say, and how do we know?',
     desc: 'An observation either states its feature, property and evidence itself or inherits them from its timeseries point. The UNION reads both forms.',
+    note: 'Three sample readings: the site PUE, a CPU temperature on K4-U25 and an inlet temperature on rack K1. All of them are marked modelled, because they were generated for the example rather than read from the BMC or room sensors. Once live telemetry is connected, the evidence column is what keeps a real reading apart from a simulated one.',
     sparql: `SELECT ?observation ?feature ?property ?value ?unit ?evidence ?time
 WHERE {
   {
@@ -204,6 +210,7 @@ WHERE {
 ORDER BY ?time` },
   { id: 'redundancy', tag: 'Power and cooling', q: 'Which redundancy groups exist, and what do they protect?',
     desc: 'Redundancy groups from v0.2: the scheme (N, N+1, 2N) and the members of each group, with the power path each member sits on.',
+    note: 'K4-U25 has two power supplies on separate paths (A and B), so losing one feed does not take the server down. The cooling group contains a single in-row unit, IRC-R1, and is recorded as N, which means there is no backup. That row is kept in the data deliberately: a missing redundancy is also information, and it is exactly the kind of gap the twin should make visible.',
     sparql: `SELECT ?group ?scheme ?member ?path
 WHERE {
   ?g a idt:RedundancyGroup ;
@@ -217,6 +224,7 @@ WHERE {
 ORDER BY ?group ?member` },
   { id: 'models', tag: 'AI studies', q: 'How well does each model perform, on what data?',
     desc: 'Model evaluations are separate from models (ML-Schema): each has a measure, a value, a dataset and its own evidence and source.',
+    note: 'Accuracy and F1 for the XGBoost station model, both measured on the station test set. Because each evaluation is stored as its own record, the same model can later get scores on other datasets, or a retrained version can be added, without overwriting these numbers.',
     sparql: `SELECT ?model ?algorithm ?measure ?value ?dataset ?evidence
 WHERE {
   ?e a idt:ModelEvaluation ;
@@ -234,6 +242,7 @@ WHERE {
 }` },
   { id: 'batch-gap', tag: 'AI studies · D3.6 Table 17b', q: 'Does batching make the GPU more efficient than the KV260?',
     desc: 'Compares the RTX 4070 with the KV260 (C driver) at 1, 100 and 10,000 samples per call, for the same 30-feature XGBoost model. Ratios above 1 mean the GPU uses more energy, or delivers more throughput, than the KV260. kIOPS = thousand inferences per second, computed as batch size ÷ call latency.',
+    note: 'Read the table from top to bottom. With one sample per call, the GPU spends about 200 times more energy per prediction than the KV260 and is also slower, since most of the time goes into the call itself. At 100 samples the gap drops to around 50x. At 10,000 the energy cost is almost equal and the GPU moves ahead on throughput by close to 9x. In short, the KV260 suits small and frequent requests, while the GPU only pays off when the work can be grouped into large batches.',
     sparql: `SELECT ?batch ?gpu_uJ ?kv260_uJ ?gpu_energy_x ?gpu_kIOPS ?kv260_kIOPS ?gpu_throughput_x
 WHERE {
   ?ge sosa:hasFeatureOfInterest cfg:gpu ; idt:forModel ml:xgb30-d36 ;
@@ -256,6 +265,7 @@ WHERE {
 ORDER BY ?batch` },
   { id: 'batch-all', tag: 'AI studies · D3.6 Table 17b', q: 'How do all devices compare as batch size grows?',
     desc: 'Latency per call, energy per prediction and throughput for every device and call scenario, with the evidence behind each energy value: CPU and GPU energy are derived from measured power, KV260 values are modelled (post-route schedule plus host call time).',
+    note: 'Within each batch size the rows are sorted by energy, so the most efficient option is at the top of its group. The KV260 with the C driver leads at small batches, and the PYNQ variants show how much of that lead is lost to driver overhead alone. Keep the last two columns in mind when comparing: KV260 figures are modelled for the chip only, while CPU and GPU figures come from measured power at host or board level, so they are not measured in the same way.',
     sparql: `SELECT ?batch ?device ?latency_ms ?energy_uJ ?kIOPS ?evidence ?boundary
 WHERE {
   ?l sosa:observedProperty op:Latency ; idt:forModel ml:xgb30-d36 ;
@@ -273,6 +283,7 @@ WHERE {
 ORDER BY ?batch ?energy_uJ` },
   { id: 'evidence', tag: 'Vocabulary', q: 'What evidence kinds can a value have?',
     desc: 'The single controlled list that replaced three separate lists. Top-level kinds have no broader kind; sub-kinds such as datasheet sit under reference.',
+    note: 'Every quantity in the data points to one of these kinds. Rows with an empty broader column are the top-level kinds, and the others refine them; post-route and RTL simulation, for example, both count as modelled. A query can filter on the top level and still pick up the sub-kinds, which is how the provenance question finds datasheet values under reference.',
     sparql: `SELECT ?kind ?broader
 WHERE {
   ?c a idt:EvidenceKind ;
@@ -283,6 +294,7 @@ WHERE {
 ORDER BY ?broader ?kind` },
   { id: 'classes', tag: 'Schema', q: 'Which kinds of equipment does the ontology define?',
     desc: 'Every class below idt:Equipment, at any depth, with its parent class and label.',
+    note: 'This is the equipment hierarchy as it stands in v0.2. Most classes sit directly under Equipment, components such as CPU, fan and PSU are grouped under Component, and blade servers fall under IT device. It is worth checking this list before adding a new kind of equipment, to see whether it already exists or where it belongs.',
     sparql: `SELECT ?class ?parent ?label
 WHERE {
   ?c rdfs:subClassOf+ idt:Equipment ;
@@ -296,6 +308,7 @@ WHERE {
 ORDER BY ?parent ?class` },
   { id: 'stats', tag: 'Schema', q: 'How big is the ontology?',
     desc: 'Counts the classes and properties declared in the IDT namespace.',
+    note: 'A quick size check of the schema. Only terms in the IDT namespace are counted, so classes reused from SOSA, PROV, QUDT or ML-Schema are not included. It is mostly useful for following how the ontology grows from one version to the next.',
     sparql: `SELECT ?kind (COUNT(DISTINCT ?x) AS ?count)
 WHERE {
   VALUES (?type ?kind) {
@@ -334,6 +347,7 @@ function select(q) {
   current = q;
   $('qTitle').textContent = q.q;
   $('qDesc').textContent = q.desc;
+  $('qNote').textContent = q.note || '';
   editor.value = q.sparql;
   renderPresets();
 }
