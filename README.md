@@ -123,6 +123,7 @@ pyshacl -s ontology/idt-shapes.ttl -e ontology/idt-ontology.ttl -i rdfs -a ontol
 
 ## Licence
 
-**To be decided by the project.** Until a licence file is added, all rights are reserved by the authors.
+This project is licensed under the [MIT License](LICENSE).
+
 Third-party code in `demo/vendor/oxigraph-0.4.11/` is Oxigraph, licensed MIT OR Apache-2.0
 (see [`demo/vendor/oxigraph-0.4.11/NOTICE.md`](demo/vendor/oxigraph-0.4.11/NOTICE.md)).
