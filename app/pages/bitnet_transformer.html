@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- bn-light: menü sayfaları her zaman açık tema, beyaz zemin (sistem koyu modda olsa da) -->
+<script>document.documentElement.setAttribute("data-theme","light")</script>
+<style>:root{--bg:#ffffff !important}html,body{background:#ffffff}</style>
+<!-- /bn-light -->
+<title>Transformer (CPU/GPU)</title>
+<style>
+/* Yerleşim Device Selection ve bitnet_200core.html ile aynı: üstte başlık, solda 3B masa, sağda sonuçlar (400 px), altta notlar.
+   Bu sayfada yalnızca laptop var (testte KV260 kullanılmadı); laptopun üst gövdesi kalkar, içindeki CPU ve GPU görünür.
+   Cihaz renkleri: CPU mavi, GPU turuncu (sahne, tablo, grafik ve yarışta aynı). */
+:root{--bg:#f4f1ea;--panel:#fffdf8;--fg:#1b1a17;--mute:#6f6a5d;--line:#d9d3c4;--ext:#0f8a6a;--tint:#eef5f1;
+  --cpu:#2f6fb0;--gpu:#d9541e}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px/1.3 "Space Grotesk",system-ui,sans-serif;padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ttl{max-width:1280px;margin:0 auto 12px;font:700 22px "Space Grotesk",system-ui,sans-serif;letter-spacing:-.01em}
+.wrap{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative;height:68vh;min-height:360px;border:1px solid var(--line);border-radius:10px;background:radial-gradient(120% 90% at 50% 0%,var(--panel),var(--bg));overflow:hidden;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+.nogl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--mute)}
+.hint{position:absolute;left:10px;bottom:8px;right:10px;font-size:12px;color:var(--mute);pointer-events:none}
+.hint i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 4px 0 10px;vertical-align:0}
+.tgl{all:unset;position:absolute;left:10px;top:10px;cursor:pointer;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:13px}
+.tgl:focus-visible{outline:2px solid var(--ext);outline-offset:2px}
+.lbl{font:600 12px "JetBrains Mono",ui-monospace,monospace;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--cpu);padding:3px 7px;border-radius:5px;white-space:nowrap;pointer-events:none}
+.lbl span{display:block;font-weight:500;color:var(--mute)}
+.lbl span b{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.lbl.flash{animation:flash .9s ease-out}
+@keyframes flash{0%{background:#bfeedb;border-color:var(--ext)}100%{background:var(--panel)}}
+.side{min-width:0;display:flex;flex-direction:column;gap:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;text-align:center;padding:12px 8px;font-weight:600;color:var(--mute);background:var(--panel)}
+.seg button:focus-visible{outline:2px solid var(--ext);outline-offset:-2px}
+.segc{margin-bottom:-4px;border:0;border-radius:0;border-bottom:1px solid var(--line);background:transparent}
+.segc button{background:transparent;font-size:15px;padding:10px 6px}
+.seg button[aria-pressed=true]{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ext)}
+.seg.sm button{padding:8px 6px;font-size:13px}
+.big{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+.big.flash{animation:flash .9s ease-out}
+.big b{font:700 30px "JetBrains Mono",ui-monospace,monospace;letter-spacing:-.02em;white-space:nowrap}
+.big span{color:var(--mute);font-size:13px;flex:1 1 140px;text-align:right}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:9px 10px;text-align:right;font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+th{font:600 11px "Space Grotesk",system-ui;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line)}
+th.on{color:var(--fg);box-shadow:inset 0 -2px 0 var(--ext)}
+td:first-child,th:first-child{text-align:left;font-family:"Space Grotesk",system-ui}
+tr+tr td{border-top:1px solid var(--line)}
+td.e{color:var(--ext);font-weight:700}
+#cmp td{background-repeat:no-repeat}
+tr.hl td{background-color:var(--tint)}
+tr.pick{cursor:pointer}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
+.dot.cpu,i.cpu,b.cpu{background:var(--cpu)} .dot.gpu,i.gpu,b.gpu{background:var(--gpu)}
+.cap{color:var(--mute);font:600 12px "JetBrains Mono",ui-monospace,monospace;line-height:1.5}
+.cap span{font-weight:500}
+/* Alttaki notlar ve bölümler */
+.note{max-width:1280px;margin:18px auto 8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 22px}
+.note h2{margin:0 0 10px;font:700 13px "Space Grotesk",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.note p{margin:0 0 10px;font-size:15px;line-height:1.55;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.note p:last-child{margin-bottom:0}
+.note a{color:var(--ext)}
+.note .small{font-size:13px;color:var(--mute)}
+.row{display:grid;grid-template-columns:200px 1fr;gap:10px;align-items:center;margin:3px 0;padding:2px 6px;border-radius:6px}
+.row .name{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.hl{background:var(--tint)} .row.hl .name{font-weight:700}
+.row.win .name{color:var(--ext);font-weight:700}
+.track{position:relative;height:22px}
+.bar{position:absolute;left:0;top:2px;height:18px;border-radius:3px;transition:width .6s ease}
+.val{position:absolute;top:2px;font:500 13px/18px "JetBrains Mono",ui-monospace,monospace;white-space:nowrap;transition:left .6s ease;padding-left:6px}
+.bar.cpu{background:var(--cpu)} .bar.gpu{background:var(--gpu)}
+.tablewrap{overflow-x:auto}
+#all td,#all th{font-size:13px}
+table.kv td{text-align:left;font-family:"Space Grotesk",system-ui;white-space:normal;line-height:1.45;vertical-align:top}
+table.kv td:first-child{color:var(--mute);white-space:nowrap;width:150px}
+@media(max-width:760px){.row{grid-template-columns:110px 1fr}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+</head>
+<body>
+<h1 class="ttl">Transformer (CPU/GPU)</h1>
+<div class="wrap">
+ <div id="stage" role="img" aria-label="Test desk: the laptop with its top lifted, showing the Core 7 240H CPU and the RTX 5060 GPU inside">
+  <div class="nogl" id="nogl">3D view is not available in this browser. The results on the right show the same numbers.</div>
+  <button class="tgl" id="tgl" hidden>Close laptop</button>
+  <div class="hint">Drag to rotate · scroll to zoom · click the CPU or the GPU<i class="cpu"></i>CPU<i class="gpu"></i>GPU</div>
+ </div>
+ <div class="side">
+  <div class="seg segc" id="metric" role="tablist" aria-label="Metric">
+   <button role="tab" data-m="time" aria-pressed="true">Time</button>
+   <button role="tab" data-m="energy" aria-pressed="false">Energy</button>
+  </div>
+  <div class="seg" id="batch"><button data-b="1" aria-pressed="true">One transaction</button><button data-b="1500" aria-pressed="false">Batch of 1,500</button></div>
+  <div class="big" id="big"><b id="winName"></b><span id="winText"></span></div>
+  <table id="cmp"><thead><tr><th id="cmpH"></th><th id="h1">One</th><th id="h1500">Batch 1,500</th></tr></thead><tbody></tbody></table>
+  <table id="acc"><thead><tr><th>Model quality</th><th></th></tr></thead><tbody>
+   <tr><td>Accuracy, 1,500 test transactions</td><td class="e">97.60%</td></tr>
+   <tr><td>ROC-AUC (how well it ranks risk)</td><td>0.978</td></tr>
+   <tr><td>Same decisions, PyTorch and ONNX</td><td>100%</td></tr>
+   <tr><td>Model file</td><td>84 KB · ONNX 136 KB</td></tr>
+  </tbody></table>
+  <div class="cap" id="capNote"></div>
+  <div class="cap">CPU: <span>Intel Core 7 240H</span> · GPU: <span>RTX 5060 Laptop</span><br>Runtimes: <span>PyTorch and ONNX Runtime on each</span></div>
+ </div>
+</div>
+
+<section class="note">
+ <h2>About</h2>
+ <p>We ran a small Transformer fraud model on a laptop CPU (Intel Core 7 240H) and GPU (RTX 5060 Laptop), each with two
+  runtimes: PyTorch and ONNX Runtime. The model reads five values of a card transaction and decides whether it looks like fraud.
+  For each setup we measured the time for one transaction, the prediction rate for a batch of 1,500, and the energy used per prediction.</p>
+ <p>The result depends on the size of the job. For a single transaction the CPU is fastest. When 1,500 transactions are sent together, the GPU pulls ahead. Switch between
+  “One transaction” and “Batch of 1,500” on the right to see the order change. The laptop screen shows the model at work:
+  the five values enter, attention links them across two layers, and the decision comes out.</p>
+</section>
+
+<section class="note">
+ <h2>Comparison</h2>
+ <p class="small">Metric and job size are chosen on the right.</p>
+ <div id="chart"></div>
+ <p class="small" id="chartNote" style="margin-top:12px"></p>
+</section>
+
+<section class="note">
+ <h2>All numbers</h2>
+ <div class="tablewrap"><table id="all"></table></div>
+ <p class="small" style="margin-top:12px">Time: one transaction per call (median and P99); batch speed = 1,500 ÷ median batch time.<br>
+  Energy: three runs per setting, median shown. CPU package power and GPU power readings. Gross includes idle
+  power; “above idle” subtracts it. In the GPU energy runs PyTorch kept data on the GPU, while ONNX Runtime used host memory.<br>
+  Source: measurement note for D3.6 §10.5 (Transformer benchmark on the Core 7 240H / RTX 5060 Laptop); times also in D3.6 Table 27.</p>
+</section>
+
+<section class="note">
+ <h2>Model and data</h2>
+ <div class="tablewrap"><table class="kv">
+  <tr><td>Dataset</td><td><a href="https://www.kaggle.com/datasets/miadul/credit-card-fraud-detection-dataset" target="_blank" rel="noopener">Credit Card Fraud Detection Dataset</a>
+   (Kaggle, synthetic), 10,000 transactions</td></tr>
+  <tr><td>Split</td><td>70% training (7,000), 15% validation (1,500), 15% test (1,500), stratified</td></tr>
+  <tr><td>Inputs (5 tokens)</td><td>merchant category, foreign transaction, location mismatch, device trust score, transactions in last 24 h</td></tr>
+  <tr><td>Model</td><td>Transformer encoder: 2 layers, token width 32, 4 attention heads, feed-forward width 64, dropout 0.1</td></tr>
+  <tr><td>Training</td><td>Class-weighted binary cross-entropy, AdamW, batch 128, 50 epochs, learning rate 0.001</td></tr>
+  <tr><td>Fraud threshold</td><td>0.93, chosen on the validation set before testing</td></tr>
+  <tr><td>Test results</td><td>Accuracy 0.9760, precision 0.3158, recall 0.5455, F1 0.4000, ROC-AUC 0.9783, Average Precision 0.4125</td></tr>
+  <tr><td>ONNX export</td><td>Opset 18, same decision as PyTorch on every test transaction, largest probability difference 4.2 × 10⁻⁷</td></tr>
+ </table></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script>
+// Ölçümler (önceki sürümle aynı). single, p99: µs; batch: ms (1.500 işlem); tput: tahmin/s; kb: model dosyası;
+// e1, e1500: tahmin başına µJ [brüt, boşta harcama hariç]
+const RUNS = [
+  { name: "PyTorch CPU", rt: "PyTorch", k: "cpu", single: 235.66, p99: 682.74, batch: 3.533, tput: 424533, kb: 83.95,
+    e1: [11554.33, 9152.46], e1500: [156.39, 133.28] },
+  { name: "ONNX CPU", rt: "ONNX", k: "cpu", single: 57.75, p99: 108.54, batch: 10.222, tput: 146744, kb: 135.72,
+    e1: [1355.96, 870.38], e1500: [164.24, 109.22] },
+  { name: "PyTorch GPU", rt: "PyTorch", k: "gpu", single: 1389.41, p99: 3529.46, batch: 2.959, tput: 506902, kb: 83.95,
+    e1: [16616.74, 13352.23], e1500: [78.40, 70.94] },
+  { name: "ONNX GPU", rt: "ONNX", k: "gpu", single: 1970.04, p99: 6504.34, batch: 1.757, tput: 853732, kb: 135.72,
+    e1: [22303.78, 17865.82], e1500: [33.44, 29.26] },
+];
+const TINT = { cpu: "rgba(47,111,176,.16)", gpu: "rgba(217,84,30,.16)" };   // tablo çubukları (cihaz rengi, açık)
+const COL = { cpu: "#2f6fb0", gpu: "#d9541e" };
+
+const fmt = (v, d = 0) => v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtUs = v => v >= 1000 ? fmt(v / 1000, 2) + " ms" : fmt(v, v < 10 ? 2 : 0) + " µs";
+const fmtUj = v => fmt(v, v < 100 ? 1 : 0) + " µJ";
+
+let metric = "time", batch = 1, selected = null;   // selected: null | "cpu" | "gpu"
+
+// Metrikler: get(r, b) → değer (küçük olan iyi). Zaman µs cinsinden (toplu işte 1.500 işlemin süresi).
+const METRICS = {
+  time: { head: "Time", get: (r, b) => b === 1 ? r.single : r.batch * 1000, fmt: fmtUs,
+    win: b => b === 1 ? "fastest for one transaction" : "fastest for a batch of 1,500",
+    note: b => b === 1
+      ? "Median time for one transaction. ONNX on the CPU is fastest."
+      : "Median time for 1,500 transactions sent together. Now the GPU is ahead: ONNX on the GPU is the fastest." },
+  energy: { head: "µJ / pred.", get: (r, b) => (b === 1 ? r.e1 : r.e1500)[0], fmt: fmtUj,   // brüt (ölçülen, boşta güç dahil)
+    win: b => b === 1 ? "least energy, one transaction at a time" : "least energy per prediction, batch of 1,500",
+    note: b => (b === 1
+      ? "Energy for one transaction at a time. ONNX on the CPU uses the least."
+      : "Energy per prediction in batches of 1,500. ONNX on the GPU uses the least.")
+      + " Measured CPU package or GPU energy, idle included; the value above idle is in All numbers." },
+};
+const winnerIdx = b => { const m = METRICS[metric]; let w = 0; RUNS.forEach((r, i) => { if (m.get(r, b) < m.get(RUNS[w], b)) w = i; }); return w; };
+
+// Sağdaki tablo: dört kurulum × iki iş boyu; seçili iş boyunun sütunu vurgulu, her sütunun kazananı yeşil
+function renderCmp() {
+  const m = METRICS[metric], w1 = winnerIdx(1), w2 = winnerIdx(1500);
+  const max1 = Math.max(...RUNS.map(r => m.get(r, 1))), max2 = Math.max(...RUNS.map(r => m.get(r, 1500)));
+  document.getElementById("cmpH").textContent = m.head;
+  document.getElementById("h1").classList.toggle("on", batch === 1);
+  document.getElementById("h1500").classList.toggle("on", batch === 1500);
+  const cell = (r, b, max, win) => { const v = m.get(r, b), p = (Math.max(1, v / max * 100)).toFixed(1);
+    return `<td${win ? ' class="e"' : ""} style="background-image:linear-gradient(90deg,${TINT[r.k]} ${p}%,transparent ${p}%)">${m.fmt(v)}</td>`; };
+  document.querySelector("#cmp tbody").innerHTML = RUNS.map((r, i) =>
+    `<tr class="pick" data-k="${r.k}"><td><i class="dot ${r.k}"></i>${r.name}</td>${cell(r, 1, max1, i === w1)}${cell(r, 1500, max2, i === w2)}</tr>`).join("");
+  const w = RUNS[winnerIdx(batch)];
+  const wn = document.getElementById("winName"); wn.textContent = w.name; wn.style.color = COL[w.k];
+  document.getElementById("winText").textContent = `${m.win(batch)} · ${m.fmt(m.get(w, batch))}`;
+  document.getElementById("capNote").textContent = m.note(batch);
+  applySelection();
+}
+document.querySelector("#cmp tbody").addEventListener("click", e => {
+  const tr = e.target.closest("tr"); if (!tr) return;
+  setSelected(tr.dataset.k === selected ? null : tr.dataset.k);
+});
+
+function buildChart() {
+  document.getElementById("chart").innerHTML = RUNS.map((r, i) => `<div class="row" data-k="${r.k}" id="cr${i}"><div class="name">${r.name}</div>
+    <div class="track"><div class="bar ${r.k}" id="b${i}"></div><span class="val" id="v${i}"></span></div></div>`).join("");
+}
+function renderChart() {
+  const m = METRICS[metric], max = Math.max(...RUNS.map(r => m.get(r, batch))), w = winnerIdx(batch);
+  RUNS.forEach((r, i) => {
+    const v = m.get(r, batch), p = Math.max(1, v / max * 100), x = `calc(${p}% - 110px * ${p / 100})`;
+    document.getElementById(`b${i}`).style.width = x;
+    const el = document.getElementById(`v${i}`); el.style.left = x; el.textContent = m.fmt(v);
+    document.getElementById(`cr${i}`).classList.toggle("win", i === w);
+  });
+  document.getElementById("chartNote").textContent = m.note(batch) + " Shorter bar is better.";
+  renderCmp();
+  if (window.DESK) DESK.setValues();
+}
+function renderTable() {
+  const rows = [
+    ["One transaction, median", r => fmt(r.single, 2) + " µs"],
+    ["One transaction, P99", r => fmt(r.p99, 2) + " µs"],
+    ["Batch of 1,500, median time", r => fmt(r.batch, 3) + " ms"],
+    ["Predictions per second (batch 1,500)", r => fmt(r.tput) + "/s"],
+    ["Energy per prediction, batch 1 (gross)", r => fmt(r.e1[0], 2) + " µJ"],
+    ["Energy per prediction, batch 1 (above idle)", r => fmt(r.e1[1], 2) + " µJ"],
+    ["Energy per prediction, batch 1,500 (gross)", r => fmt(r.e1500[0], 2) + " µJ"],
+    ["Energy per prediction, batch 1,500 (above idle)", r => fmt(r.e1500[1], 2) + " µJ"],
+    ["Model file", r => fmt(r.kb, 2) + " KB"],
+  ];
+  const head = `<tr><th></th>${RUNS.map(r => `<th><i class="dot ${r.k}"></i>${r.name}</th>`).join("")}</tr>`;
+  const body = rows.map(([label, f]) => `<tr><td>${label}</td>${RUNS.map(r => `<td>${f(r)}</td>`).join("")}</tr>`).join("");
+  document.getElementById("all").innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
+}
+
+// Seçim (sahne, sağ tablo): CPU ya da GPU; o cihazın iki kurulumu tabloda ve grafikte vurgulanır
+function applySelection() {
+  document.querySelectorAll(".row[data-k], #cmp tbody tr").forEach(el => el.classList.toggle("hl", el.dataset.k === selected));
+}
+function setSelected(v) { selected = v; applySelection(); if (window.DESK) DESK.showSelection(); }
+
+function wireSeg(id, attr, set) {
+  document.getElementById(id).addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    set(b.dataset[attr]);
+  });
+}
+// Kazanan değişince kart ve sahnedeki çip kısa bir yeşil parlama alır
+function announceWinner(before) {
+  const w = winnerIdx(batch);
+  if (w === before) return;
+  const big = document.getElementById("big"); big.classList.remove("flash"); void big.offsetWidth; big.classList.add("flash");
+  if (window.DESK) DESK.flash(RUNS[w].k);
+}
+wireSeg("metric", "m", v => { const b = winnerIdx(batch); metric = v; renderChart(); announceWinner(b); });
+wireSeg("batch", "b", v => {
+  const b = winnerIdx(batch);
+  batch = Number(v); renderChart(); announceWinner(b);
+});
+
+// ---------------------------------------------------------------- 3B masa sahnesi
+// Görünüm Device Selection ile aynı (masa, ışıklar, soluk ızgara). Laptop masanın ortasında; üst gövde (klavye + kapak)
+// yukarı kalkar, altta anakart, CPU, GPU (yanında 4 bellek yongası), ısı boruları, iki fan ve batarya görünür.
+(function () {
+  const st = document.getElementById("stage"), nogl = document.getElementById("nogl");
+  let rd;
+  try { rd = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (err) { nogl.style.display = "flex"; window.DESK = null; return; }
+  rd.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  rd.shadowMap.enabled = true;
+  st.insertBefore(rd.domElement, st.firstChild);
+  const l2 = new THREE.CSS2DRenderer();
+  l2.domElement.style.cssText = "position:absolute;inset:0;pointer-events:none";
+  st.appendChild(l2.domElement);
+
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(38, 1, 0.02, 40);
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const TOP = 0.75, LZ = 0.1, LIFT = 0.15;                          // masa yüksekliği, laptopun z'si, üst gövdenin kalkışı
+  // Kamera durakları: genel görünüm ve çiplere yakın bakış (kalkan gövdenin altından görür)
+  const VIEWS = {
+    home: { pos: V3(0.48, 1.28, 1.12), tgt: V3(0, 0.92, 0.04) },
+    cpu: { pos: V3(-0.02, 0.93, 0.4), tgt: V3(-0.05, 0.76, LZ - 0.05) },
+    gpu: { pos: V3(0.11, 0.93, 0.4), tgt: V3(0.055, 0.76, LZ - 0.05) },
+  };
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  cam.position.set(2.4, 2.7, 4.2);                                   // açılışta uzaktan, sonra masaya yaklaşır
+  const ctl = new THREE.OrbitControls(cam, rd.domElement);
+  ctl.target.copy(VIEWS.home.tgt); ctl.enableDamping = true; ctl.maxPolarAngle = 1.5; ctl.minDistance = 0.18; ctl.maxDistance = 6;
+  let fly = null;
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  function flyTo(v, ms) {
+    if (reduceMotion) { cam.position.copy(v.pos); ctl.target.copy(v.tgt); return; }
+    fly = { t0: performance.now(), ms, fp: cam.position.clone(), ft: ctl.target.clone(), v };
+  }
+  ctl.addEventListener("start", () => { fly = null; });
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x555555, 0.9));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.8);
+  dl.position.set(1.6, 3.4, 2.4); dl.castShadow = true; dl.shadow.mapSize.set(1024, 1024);
+  Object.assign(dl.shadow.camera, { left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: 0.5, far: 9 });
+  scene.add(dl);
+  const grid = new THREE.GridHelper(6, 24, 0x888888, 0x888888); grid.material.transparent = true; grid.material.opacity = 0.25; scene.add(grid);
+  const shadowFloor = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.ShadowMaterial({ opacity: 0.16 }));
+  shadowFloor.rotation.x = -Math.PI / 2; shadowFloor.position.y = 0.001; shadowFloor.receiveShadow = true; scene.add(shadowFloor);
+
+  const mat = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.7, metalness: 0.05 }, o || {}));
+  const M = { wood: mat(0xb58a5c, { roughness: 0.8 }), leg: mat(0x3b4147, { roughness: 0.6, metalness: 0.3 }),
+    alu: mat(0xc3c9cf, { roughness: 0.4, metalness: 0.6 }), aluIn: mat(0x9aa1a8, { roughness: 0.5, metalness: 0.5 }),
+    board: mat(0x163a2c, { roughness: 0.6 }), sub: mat(0x2f6a4a, { roughness: 0.5 }), die: mat(0x2b3036, { roughness: 0.22, metalness: 0.85 }),
+    chip: mat(0x15171a, { roughness: 0.45 }), batt: mat(0x30343a, { roughness: 0.6 }), fan: mat(0x1d2024, { roughness: 0.6 }) };
+  const box = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; return o; };
+
+  // Masa (3B odadaki FPGA masasıyla aynı ölçüler)
+  const desk = new THREE.Group();
+  desk.add(box(1.6, 0.03, 0.75, M.wood, 0, TOP - 0.015, 0));
+  [[-0.76, -0.335], [0.71, -0.335], [-0.76, 0.335], [0.71, 0.335]].forEach(([x, z]) => desk.add(box(0.05, TOP - 0.03, 0.05, M.leg, x + 0.025, (TOP - 0.03) / 2, z)));
+  desk.add(box(1.42, 0.3, 0.02, M.leg, 0, 0.55, -0.33));
+  scene.add(desk);
+
+  // ---- Laptop alt gövdesi (açık kasa) ve içi. Yerel eksen: +z kullanıcı tarafı, −z menteşe.
+  const laptop = new THREE.Group(); laptop.position.set(0, TOP, LZ); scene.add(laptop);
+  laptop.add(box(0.35, 0.003, 0.25, M.alu, 0, 0.0015, 0));
+  [-0.123, 0.123].forEach(z => laptop.add(box(0.35, 0.012, 0.004, M.alu, 0, 0.009, z)));
+  [-0.173, 0.173].forEach(x => laptop.add(box(0.004, 0.012, 0.242, M.alu, x, 0.009, 0)));
+  laptop.add(box(0.27, 0.007, 0.082, M.batt, 0, 0.0065, 0.07));                 // batarya (önde)
+  laptop.add(box(0.33, 0.0016, 0.135, M.board, 0, 0.0038, -0.047));             // anakart (arkada)
+  laptop.add(box(0.075, 0.0025, 0.022, M.chip, 0.0, 0.0058, 0.0));              // SSD
+  const CPU = { x: -0.05, z: -0.05 }, GPU = { x: 0.055, z: -0.05 };
+  // CPU paketi
+  const cpuG = new THREE.Group(); laptop.add(cpuG);
+  cpuG.add(box(0.04, 0.0018, 0.032, M.sub, CPU.x, 0.0055, CPU.z));
+  cpuG.add(box(0.026, 0.0012, 0.017, M.die, CPU.x, 0.0070, CPU.z));
+  // GPU paketi ve 4 bellek yongası
+  const gpuG = new THREE.Group(); laptop.add(gpuG);
+  gpuG.add(box(0.044, 0.0018, 0.044, M.sub, GPU.x, 0.0055, GPU.z));
+  gpuG.add(box(0.022, 0.0012, 0.022, M.die, GPU.x, 0.0070, GPU.z));
+  [[-0.034, -0.013], [-0.034, 0.013], [0.034, -0.013], [0.034, 0.013]].forEach(([dx, dz]) => gpuG.add(box(0.012, 0.0014, 0.011, M.chip, GPU.x + dx, 0.0053, GPU.z + dz)));
+  // Fanlar (arka köşelerde) ve ısı boruları (her çipten kendi fanına iki boru)
+  function makeFan(x, z) {
+    const g = new THREE.Group(); g.position.set(x, 0.009, z);
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.031, 0.009, 28, 1, true), M.fan); ring.material.side = THREE.DoubleSide; g.add(ring);
+    const rot = new THREE.Group(); g.add(rot);
+    rot.add(new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.006, 16), M.fan));
+    for (let k = 0; k < 9; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.0007, 0.007), mat(0x3a3f45)); b.position.x = 0.018;
+      const p = new THREE.Group(); p.rotation.y = k * Math.PI * 2 / 9; b.rotation.x = 0.35; p.add(b); rot.add(p); }
+    laptop.add(g); return rot;
+  }
+  const fanCpu = makeFan(-0.135, -0.083), fanGpu = makeFan(0.135, -0.083);
+  const pipeMat = { cpu: mat(0xb87333, { metalness: 0.8, roughness: 0.35 }), gpu: mat(0xb87333, { metalness: 0.8, roughness: 0.35 }) };
+  function pipe(pts, m) { const c = new THREE.CatmullRomCurve3(pts.map(p => V3(p[0], 0.0095, p[1])));
+    const o = new THREE.Mesh(new THREE.TubeGeometry(c, 40, 0.0024, 8), m); o.castShadow = true; laptop.add(o); }
+  [-0.005, 0.005].forEach(o => {
+    pipe([[CPU.x + 0.012, CPU.z + o], [CPU.x - 0.03, CPU.z + o - 0.01], [-0.1, -0.083 + o], [-0.118, -0.083 + o]], pipeMat.cpu);
+    pipe([[GPU.x - 0.010, GPU.z + o], [GPU.x + 0.03, GPU.z + o - 0.012], [0.1, -0.083 + o], [0.118, -0.083 + o]], pipeMat.gpu);
+  });
+  // Çiplerin üstündeki parıltı (cihaz rengi; bitince yeşil) ve hafif renkli ışık
+  function glow(x, z, s, color) {
+    const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+    const g = new THREE.Mesh(new THREE.PlaneGeometry(s, s), m); g.rotation.x = -Math.PI / 2; g.position.set(x, 0.0085, z); laptop.add(g);
+    const l = new THREE.PointLight(color, 0, 0.18, 2); l.position.set(x, 0.035, z); laptop.add(l);
+    return { m, l, base: new THREE.Color(color) };
+  }
+  const GL = { cpu: glow(CPU.x, CPU.z, 0.07, 0x4f97ff), gpu: glow(GPU.x, GPU.z, 0.08, 0xff7a3a) };
+
+  // ---- Üst gövde: klavye tablası + kapak (ekran); birlikte yukarı kalkar
+  const upper = new THREE.Group(); laptop.add(upper);
+  const kb = document.createElement("canvas"); kb.width = 512; kb.height = 360;
+  (function () {
+    const g = kb.getContext("2d"); g.fillStyle = "#2a2e33"; g.fillRect(0, 0, 512, 360); g.fillStyle = "#15181b";
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 14; c++) g.fillRect(12 + c * 35.5, 14 + r * 30, 31, 26);
+    g.fillRect(150, 168, 210, 26); g.fillStyle = "#3a4046"; g.fillRect(190, 270, 132, 72);
+  })();
+  const keyMat = new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(kb), roughness: 0.5, metalness: 0.4 });
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.004, 0.25), [M.alu, M.alu, keyMat, M.aluIn, M.alu, M.alu]);
+  deck.position.y = 0.014; deck.castShadow = true; upper.add(deck);
+  const sc = document.createElement("canvas"); sc.width = 640; sc.height = 420;
+  const screenTex = new THREE.CanvasTexture(sc);
+  const lid = new THREE.Group(); lid.position.set(0, 0.016, -0.125); lid.rotation.x = -0.28;
+  const lidMesh = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.23, 0.006), [M.alu, M.alu, M.alu, M.alu, new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }), M.alu]);
+  lidMesh.position.set(0, 0.115, -0.003); lidMesh.castShadow = true; lid.add(lidMesh); upper.add(lid);
+  // Kalkan gövdenin köşelerinden kasaya inen kesik çizgiler (gövdenin nereden kalktığını gösterir)
+  const guideMat = new THREE.LineDashedMaterial({ color: 0x6f6a5d, dashSize: 0.008, gapSize: 0.006, transparent: true, opacity: 0 });
+  const guides = new THREE.Group(); laptop.add(guides);
+  [[-0.175, -0.125], [0.175, -0.125], [-0.175, 0.125], [0.175, 0.125]].forEach(([x, z]) => {
+    const g = new THREE.BufferGeometry().setFromPoints([V3(x, 0.015, z), V3(x, 0.015 + LIFT, z)]);
+    const l = new THREE.Line(g, guideMat); l.computeLineDistances(); guides.add(l);
+  });
+
+  // Seçili çipin çerçevesi
+  const outline = (w, d, x, z) => { const l = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, 0.016, d)), new THREE.LineBasicMaterial({ color: 0x0f8a6a }));
+    l.position.set(x, 0.009, z); l.visible = false; laptop.add(l); return l; };
+  const OUT = { cpu: outline(0.06, 0.05, CPU.x, CPU.z), gpu: outline(0.1, 0.06, GPU.x, GPU.z) };
+
+  // Etiket: 3B odadaki masa etiketiyle aynı başlık, altında CPU ve GPU satırları (kapakla birlikte yükselir)
+  const ld = document.createElement("div"); ld.className = "lbl";
+  const lt = document.createElement("div"); lt.textContent = "Laptop (Core 7 240H & RTX5060)"; ld.appendChild(lt);
+  const lsp = [0, 1].map(() => ld.appendChild(document.createElement("span")));
+  const lobj = new THREE.CSS2DObject(ld); lobj.position.set(0, 0.27, -0.14); upper.add(lobj);
+  function setLines(st) {
+    ["cpu", "gpu"].forEach((k, j) => {
+      const parts = RUNS.map((r, i) => [r, i]).filter(([r]) => r.k === k).map(([r, i]) => `${r.rt} ${st ? st[i].text : METRICS[metric].fmt(METRICS[metric].get(r, batch))}`);
+      lsp[j].innerHTML = `<b class="${k}"></b>${k.toUpperCase()} · ${parts.join(" · ")}`;
+    });
+  }
+
+  // ---- Laptop ekranı: modelin akışı (yazı yok, yalnızca şekil ve renk).
+  // Soldan sağa: 5 giriş değeri → 1. katman → 2. katman (katman içinde dikkat bağları, 4 kafa = 4 renk) → özet → karar (yeşil normal, kırmızı şüpheli).
+  const HEAD = ["#5fb0ff", "#ffb347", "#7ee08a", "#d58cff"];
+  const TY = [92, 152, 212, 272, 332], XT = 70, XL1 = 245, XL2 = 405, XP = 505, XO = 578;
+  const rnd = (s) => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  function drawFlow(t, race) {
+    const W = 640, H = 420, g = sc.getContext("2d");
+    const T = 2.6;                                                   // bir işlemin akışı (s)
+    const c = Math.floor(t / T), p = (t % T) / T, fraud = c % 12 === 7;
+    g.fillStyle = "#10161c"; g.fillRect(0, 0, W, H);
+    // üst şerit: seçili ölçütte en iyi kurulumun cihazı (sol yarı CPU, sağ yarı GPU)
+    g.fillStyle = "#1d2a36"; g.fillRect(0, 0, W, 14);
+    if (race && race.cpu) { g.fillStyle = COL.cpu; g.fillRect(0, 0, W / 2, 14); }
+    if (race && race.gpu) { g.fillStyle = COL.gpu; g.fillRect(W / 2, 0, W / 2, 14); }
+    // katman kutuları
+    g.fillStyle = "#172230";
+    [XL1, XL2].forEach(x => { g.beginPath(); g.roundRect ? g.roundRect(x - 44, 60, 88, 304, 12) : g.rect(x - 44, 60, 88, 304); g.fill(); });
+    const a1 = clamp((p - 0.12) / 0.16), a2 = clamp((p - 0.42) / 0.16), a3 = clamp((p - 0.66) / 0.1), a4 = clamp((p - 0.78) / 0.08);
+    // giriş → katman bağları (ağırlık kalınlığı)
+    function links(x0, x1, a, seed) {
+      if (a <= 0) return;
+      for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
+        const w = Math.pow(rnd(seed + i * 7 + j * 13), 2);
+        g.strokeStyle = `rgba(150,190,220,${(0.08 + 0.5 * w) * a})`; g.lineWidth = 0.6 + 2.2 * w;
+        g.beginPath(); g.moveTo(x0 + 18, TY[i]); g.lineTo(x1 - 14, TY[j]); g.stroke();
+      }
+    }
+    links(XT, XL1, a1, c * 31); links(XL1, XL2, a2, c * 31 + 500);
+    // katman içi dikkat bağları: kafa başına bir renk, düğümler arasında yay
+    function attn(x, a, seed) {
+      if (a <= 0) return;
+      for (let h = 0; h < 4; h++) for (let k = 0; k < 3; k++) {
+        const i = Math.floor(rnd(seed + h * 17 + k * 5) * 5), j = Math.floor(rnd(seed + h * 29 + k * 11 + 3) * 5);
+        if (i === j) continue;
+        const bulge = 26 + 9 * h;
+        g.strokeStyle = HEAD[h]; g.globalAlpha = 0.85 * a * (0.55 + 0.45 * Math.sin(t * 6 + h + k));
+        g.lineWidth = 2; g.beginPath(); g.moveTo(x + 12, TY[i]);
+        g.bezierCurveTo(x + 12 + bulge, TY[i], x + 12 + bulge, TY[j], x + 12, TY[j]); g.stroke();
+      }
+      g.globalAlpha = 1;
+    }
+    attn(XL1, a1 * (1 - 0.6 * a2), c * 31 + 900); attn(XL2, a2 * (1 - 0.5 * a4), c * 31 + 1300);
+    // katman → özet → karar
+    if (a3 > 0) for (let i = 0; i < 5; i++) { g.strokeStyle = `rgba(150,190,220,${0.5 * a3})`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(XL2 + 14, TY[i]); g.lineTo(XP - 12, 212); g.stroke(); }
+    if (a4 > 0) { g.strokeStyle = `rgba(150,190,220,${0.7 * a4})`; g.lineWidth = 2.5; g.beginPath(); g.moveTo(XP + 12, 212); g.lineTo(XO - 28, 212); g.stroke(); }
+    // düğümler
+    for (let i = 0; i < 5; i++) {
+      const on = clamp((p - i * 0.022) / 0.05);
+      g.fillStyle = on > 0 ? `rgba(95,200,180,${0.35 + 0.65 * on})` : "#23303b"; g.fillRect(XT - 18, TY[i] - 18, 36, 36);
+      g.fillStyle = `rgba(240,248,255,${0.6 * on})`; g.fillRect(XT - 18, TY[i] + 10, 36 * (0.25 + 0.75 * rnd(c * 3 + i)), 4);   // değerin büyüklüğü
+      [[XL1, a1], [XL2, a2]].forEach(([x, a]) => { g.fillStyle = a > 0 ? `rgba(120,170,255,${0.3 + 0.7 * a})` : "#2a3846";
+        g.beginPath(); g.arc(x, TY[i], 12, 0, Math.PI * 2); g.fill(); });
+    }
+    g.fillStyle = a3 > 0 ? `rgba(160,190,255,${0.3 + 0.7 * a3})` : "#2a3846"; g.beginPath(); g.arc(XP, 212, 12, 0, Math.PI * 2); g.fill();
+    const col = fraud ? "255,90,74" : "54,208,122";
+    g.fillStyle = a4 > 0 ? `rgba(${col},${a4})` : "#23303b"; g.beginPath(); g.arc(XO, 212, 26, 0, Math.PI * 2); g.fill();
+    if (p > 0.86) { const r = (p - 0.86) / 0.14; g.strokeStyle = `rgba(${col},${1 - r})`; g.lineWidth = 3; g.beginPath(); g.arc(XO, 212, 26 + 22 * r, 0, Math.PI * 2); g.stroke(); }
+    screenTex.needsUpdate = true;
+  }
+
+  // ---- Durum: açık/kapalı gövde, çalışan cihazlar, parlamalar
+  let openK = 0, openTo = 0;
+  const busy = { cpu: false, gpu: false }, heat = { cpu: 0, gpu: 0 }, flashAt = { cpu: -1e9, gpu: -1e9 };
+  const tgl = document.getElementById("tgl"); tgl.hidden = false;
+  const setOpen = (o) => { openTo = o ? 1 : 0; tgl.textContent = o ? "Close laptop" : "Open laptop"; };
+  tgl.addEventListener("click", () => setOpen(openTo === 0));
+  function flash(k) { flashAt[k] = performance.now(); ld.classList.remove("flash"); void ld.offsetWidth; ld.classList.add("flash"); }
+
+  window.DESK = {
+    setValues() {
+      setLines(null);
+      const k = RUNS[winnerIdx(batch)].k; busy.cpu = k === "cpu"; busy.gpu = k === "gpu";   // en iyi kurulumun cihazı çalışır
+    },
+    flash,
+    showSelection() {
+      OUT.cpu.visible = selected === "cpu"; OUT.gpu.visible = selected === "gpu";
+      if (selected && openTo === 0) setOpen(true);
+      flyTo(VIEWS[selected || "home"], 900);
+    },
+  };
+
+  // Tıklama (sürükleme değil): CPU ya da GPU seçilir; boşluğa tıklayınca seçim kalkar
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  const pickables = { cpu: [cpuG, fanCpu.parent], gpu: [gpuG, fanGpu.parent] };
+  let down = null;
+  const pick = (e) => {
+    if (openK < 0.5) return null;
+    const r = rd.domElement.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, cam);
+    const hit = ray.intersectObjects([upper, ...pickables.cpu, ...pickables.gpu], true)[0];
+    if (!hit) return null;
+    for (let o = hit.object; o; o = o.parent) {
+      if (o === upper) return null;                                     // önce üst gövdeye çarptı
+      if (pickables.cpu.includes(o)) return "cpu";
+      if (pickables.gpu.includes(o)) return "gpu";
+    }
+    return null;
+  };
+  rd.domElement.addEventListener("pointerdown", e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  rd.domElement.addEventListener("pointerup", e => {
+    if (!down) return;
+    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), ms = performance.now() - down.t; down = null;
+    if (moved < 5 && ms < 500) { const v = pick(e); setSelected(v && v !== selected ? v : null); }
+  });
+  rd.domElement.addEventListener("pointermove", e => { if (!down) rd.domElement.style.cursor = pick(e) ? "pointer" : ""; });
+  window.addEventListener("keydown", e => { if (e.key === "Escape" && selected) setSelected(null); });
+
+  const resize = () => {
+    const w = st.clientWidth, h = st.clientHeight; if (!w || !h) return;
+    rd.setSize(w, h, false); rd.domElement.style.width = "100%"; rd.domElement.style.height = "100%";
+    l2.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix();
+  };
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(st); else window.addEventListener("resize", resize);
+  const GREEN = new THREE.Color(0x35ff6a), tmp = new THREE.Color();
+  let last = 0, frame = 0;
+  (function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+    // gövdenin kalkışı (yumuşak)
+    if (openK !== openTo) {
+      openK = reduceMotion ? openTo : Math.max(0, Math.min(1, openK + Math.sign(openTo - openK) * dt / 0.9));
+      const e = ease(openK); upper.position.y = LIFT * e; upper.position.z = -0.01 * e; guideMat.opacity = 0.7 * e;
+    }
+    ["cpu", "gpu"].forEach(k => {
+      // ısınma: çalışırken 1'e çıkar, sonra yavaşça soğur; borular kızarır, fan hızlanır
+      heat[k] += ((busy[k] ? 1 : 0) - heat[k]) * Math.min(1, dt * (busy[k] ? 2.5 : 0.8));
+      pipeMat[k].emissive.setRGB(0.55 * heat[k], 0.12 * heat[k], 0);
+      const fl = Math.max(0, 1 - (now - flashAt[k]) / 800), G = GL[k];
+      const pulse = busy[k] ? 0.32 + 0.12 * Math.sin(now / 110) : 0.06;
+      tmp.copy(G.base).lerp(GREEN, fl); G.m.color.copy(tmp); G.l.color.copy(tmp);
+      G.m.opacity = Math.min(1, pulse + 0.6 * fl); G.l.intensity = (busy[k] ? 0.5 : 0) + 0.8 * fl;
+    });
+    if (!reduceMotion) { fanCpu.rotation.y += dt * (2 + 30 * heat.cpu); fanGpu.rotation.y += dt * (2 + 30 * heat.gpu); }
+    if (++frame % 2 === 0) drawFlow(reduceMotion ? 2.5 : now / 1000, { cpu: busy.cpu, gpu: busy.gpu });
+    if (fly) {
+      const k = Math.min(1, (now - fly.t0) / fly.ms), e = ease(k);
+      cam.position.lerpVectors(fly.fp, fly.v.pos, e); ctl.target.lerpVectors(fly.ft, fly.v.tgt, e);
+      if (k >= 1) fly = null;
+    }
+    ctl.update();
+    rd.render(scene, cam); l2.render(scene, cam);
+  })(0);
+  resize();
+  window.DESK.setValues();
+  flyTo(VIEWS.home, 1500);                                           // açılış: uzaktan masaya
+  setTimeout(() => { if (openTo === 0 && openK === 0) setOpen(true); }, reduceMotion ? 0 : 1300);   // sonra gövde kalkar
+})();
+
+buildChart(); renderChart(); renderTable();
+</script>
+<!-- bn-back -->
+<style>
+.bn-back{position:fixed;left:16px;bottom:16px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;
+ padding:8px 14px;border-radius:999px;border:1px solid #2b3a37;background:rgba(13,18,21,.88);color:#e3ece9;
+ font:500 14px/1 system-ui,"Segoe UI",sans-serif;text-decoration:none;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.bn-back:hover{border-color:#5ee0cf}.bn-back:focus-visible{outline:2px solid #5ee0cf;outline-offset:2px}
+</style>
+<a class="bn-back" href="../twin3d/" aria-label="Ana sayfa">&larr; Home</a>
+<!-- /bn-back -->
+<!-- bn-lang -->
+<style>
+.bn-lang{position:fixed;right:16px;top:16px;z-index:2147483000;display:inline-flex;align-items:center;
+ padding:8px 14px;border-radius:999px;border:1px solid #2b3a37;background:rgba(13,18,21,.88);color:#e3ece9;
+ font:600 14px/1 system-ui,"Segoe UI",sans-serif;letter-spacing:.04em;text-decoration:none;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+a.bn-lang:hover{border-color:#5ee0cf}a.bn-lang:focus-visible{outline:2px solid #5ee0cf;outline-offset:2px}
+.bn-lang.off{opacity:.4;box-shadow:none;cursor:default}
+</style>
+<span class="bn-lang off" lang="tr" aria-disabled="true" aria-label="Türkçe sürüm yok">TR</span>
+<!-- /bn-lang -->
+</body>
+</html>

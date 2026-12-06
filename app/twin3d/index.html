@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitnet Room · 3D</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header class="tv" id="tv" lang="en" role="status" aria-live="polite"></header>
+<main class="stage" id="stage">
+  <div class="loader" id="loader"><span class="spin"></span></div>
+  <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button>
+  <nav class="menu" id="menu" lang="en" aria-label="Menu" hidden>
+    <!-- Filtreler: Status ve ileride eklenecek filtreler bu satırda yan yana durur -->
+    <div class="menu-cap" id="filters-cap">Filters</div>
+    <div class="menu-filters" role="group" aria-labelledby="filters-cap">
+      <button class="chip" id="status-btn" type="button" aria-pressed="false"><i></i>Status</button>
+      <button class="chip chip-power" id="power-btn" type="button" aria-pressed="false"><i></i>Power</button>
+      <button class="chip chip-util" id="utilization-btn" type="button" aria-pressed="false"><i></i>Utilization</button>
+      <button class="chip chip-carbon" id="carbon-btn" type="button" aria-pressed="false"><i></i>Carbon</button>
+      <button class="chip chip-temp" id="temperature-btn" type="button" aria-pressed="false"><i></i>Temperature</button>
+    </div>
+    <div class="menu-sep" role="separator"></div>
+    <div class="menu-pages" id="menu-pages"></div>
+  </nav>
+  <!-- Oda seçici: bölgeye (TR / UK) göre gruplu odalar -->
+  <button class="room-btn" id="room-btn" type="button" lang="en" aria-haspopup="true" aria-expanded="false" aria-controls="rooms"></button>
+  <div class="rooms" id="rooms" lang="en" hidden></div>
+</main>
+<script type="module" src="js/menu.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

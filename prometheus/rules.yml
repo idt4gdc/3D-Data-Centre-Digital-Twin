@@ -1,0 +1,17 @@
+# SmartDC prometheus/rules.yml'deki ilgili kuralların aynısı (panolar bu adları okur); yalnızca elimizde ham verisi olanlar.
+groups:
+  - name: bitnet-room
+    interval: 15s
+    rules:
+      - record: dc:active_power_kw:sum
+        expr: sum(dc_rack_active_power_kw) by (dc)
+      - record: dc:facility_power_kw:sum
+        expr: sum(dc_facility_power_kw) by (dc)
+      - record: dc:cooling_power_kw:sum
+        expr: sum(dc_cooling_power_kw) by (dc)
+      - record: dc:pue:ratio
+        expr: sum(dc_facility_power_kw) by (dc) / sum(dc_it_power_kw) by (dc)
+      - record: dc:carbon_emissions_kg_per_hour:sum
+        expr: sum(dc_grid_power_kw * dc_grid_carbon_intensity_kg_per_kwh) by (dc)
+      - record: dc:grid_carbon_intensity_kg_per_kwh:avg
+        expr: avg(dc_grid_carbon_intensity_kg_per_kwh) by (dc)

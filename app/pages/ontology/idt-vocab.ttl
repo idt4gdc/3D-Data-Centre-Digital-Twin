@@ -1,0 +1,630 @@
+#  IDT ontology — controlled vocabularies (SKOS), observable property catalogue and reference individuals (v0.2)
+#  Schema: idt-ontology.ttl. § numbers refer to the document Ontology/ontoloji-sema-taslagi.md.
+#  QUDT unit IRIs are candidates; they must be verified against the QUDT version to be used.
+
+@prefix idt:    <https://w3id.org/idt4gdc/ontology#> .
+@prefix op:     <https://w3id.org/idt4gdc/ontology/property/> .
+@prefix idtv:   <https://w3id.org/idt4gdc/vocab/> .
+@prefix idtu:   <https://w3id.org/idt4gdc/vocab/unit/> .
+@prefix ref:    <https://w3id.org/idt4gdc/data/ref/> .
+@prefix proc:   <https://w3id.org/idt4gdc/data/procedure/> .
+@prefix doc:    <https://w3id.org/idt4gdc/doc/> .
+@prefix ev:     <https://w3id.org/idt4gdc/vocab/evidence/> .
+@prefix real:   <https://w3id.org/idt4gdc/vocab/realization/> .
+@prefix dsm:    <https://w3id.org/idt4gdc/vocab/dataSourceMode/> .
+@prefix role:   <https://w3id.org/idt4gdc/vocab/deviceRole/> .
+@prefix integ:  <https://w3id.org/idt4gdc/vocab/integrationRole/> .
+@prefix dstat:  <https://w3id.org/idt4gdc/vocab/deviceStatus/> .
+@prefix ostate: <https://w3id.org/idt4gdc/vocab/operationalState/> .
+@prefix sstate: <https://w3id.org/idt4gdc/vocab/sensorState/> .
+@prefix sev:    <https://w3id.org/idt4gdc/vocab/alertSeverity/> .
+@prefix skind:  <https://w3id.org/idt4gdc/vocab/sensorKind/> .
+@prefix esrc:   <https://w3id.org/idt4gdc/vocab/bmcEventSource/> .
+@prefix cont:   <https://w3id.org/idt4gdc/vocab/containmentType/> .
+@prefix side:   <https://w3id.org/idt4gdc/vocab/feedSide/> .
+@prefix form:   <https://w3id.org/idt4gdc/vocab/formFactor/> .
+@prefix hl:     <https://w3id.org/idt4gdc/vocab/heightLevel/> .
+@prefix ph:     <https://w3id.org/idt4gdc/vocab/phase/> .
+@prefix vk:     <https://w3id.org/idt4gdc/vocab/voltageKind/> .
+@prefix stat:   <https://w3id.org/idt4gdc/vocab/statistic/> .
+@prefix agg:    <https://w3id.org/idt4gdc/vocab/aggregation/> .
+@prefix mb:     <https://w3id.org/idt4gdc/vocab/measurementBoundary/> .
+@prefix mstat:  <https://w3id.org/idt4gdc/vocab/measurementStatus/> .
+@prefix pk:     <https://w3id.org/idt4gdc/vocab/processorKind/> .
+@prefix bek:    <https://w3id.org/idt4gdc/vocab/buildingElementKind/> .
+@prefix shift:  <https://w3id.org/idt4gdc/vocab/shiftRecommendation/> .
+@prefix cproto: <https://w3id.org/idt4gdc/vocab/connectionProtocol/> .
+@prefix cstat:  <https://w3id.org/idt4gdc/vocab/connectionStatus/> .
+@prefix wstate: <https://w3id.org/idt4gdc/vocab/workloadState/> .
+@prefix cex:    <https://w3id.org/idt4gdc/vocab/candidateExclusion/> .
+@prefix ret:    <https://w3id.org/idt4gdc/vocab/routerEventType/> .
+@prefix robj:   <https://w3id.org/idt4gdc/vocab/routingObjective/> .
+@prefix afmt:   <https://w3id.org/idt4gdc/vocab/artifactFormat/> .
+@prefix poolk:  <https://w3id.org/idt4gdc/vocab/poolKind/> .
+@prefix red:    <https://w3id.org/idt4gdc/vocab/redundancyScheme/> .
+@prefix mscope: <https://w3id.org/idt4gdc/vocab/meterScope/> .
+@prefix ckind:  <https://w3id.org/idt4gdc/vocab/connectionKind/> .
+@prefix media:  <https://w3id.org/idt4gdc/vocab/mediaType/> .
+@prefix eside:  <https://w3id.org/idt4gdc/vocab/evaluationSide/> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix qudt:   <http://qudt.org/schema/qudt/> .
+@prefix unit:   <http://qudt.org/vocab/unit/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+
+# =====================================================================================================
+# A. EVIDENCE KIND (§3.1) — single scheme; skos:notation holds the legacy codes from the inventory
+# =====================================================================================================
+
+idtv:evidence a skos:ConceptScheme ;
+    skos:prefLabel "Kanıt türü"@tr , "Evidence kind"@en ;
+    skos:definition "Bir değerin nasıl elde edildiği. Envanterdeki üç ayrı liste bu şemada birleşti."@tr ,
+        "How a value was obtained. The three separate lists in the inventory were merged into this scheme."@en ;
+    skos:hasTopConcept ev:Measured , ev:PartnerReported , ev:Modelled , ev:Derived , ev:Assumed ,
+        ev:Reference , ev:Inventory , ev:Design , ev:ControlState , ev:NotMeasured .
+
+ev:Measured a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:topConceptOf idtv:evidence ;
+    skos:prefLabel "ölçülen"@tr , "measured"@en ; skos:notation "ölçülen" , "measured" .
+ev:MeasuredRun a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:broader ev:Measured ;
+    skos:prefLabel "ölçülen koşu"@tr , "measured run"@en ; skos:notation "measured_run" .
+ev:MeasuredProfile a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:broader ev:Measured ;
+    skos:prefLabel "ölçülen profil"@tr , "measured profile"@en ; skos:notation "measured_profile" .
+ev:MeasuredStartup a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:broader ev:Measured ;
+    skos:prefLabel "ölçülen başlatma"@tr , "measured startup"@en ; skos:notation "measured_startup" .
+
+ev:PartnerReported a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:topConceptOf idtv:evidence ;
+    skos:prefLabel "ortaktan canlı"@tr , "partner reported"@en ; skos:notation "ortak (canlı)" .
+
+ev:Modelled a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:topConceptOf idtv:evidence ;
+    skos:prefLabel "modellenen"@tr , "modelled"@en ; skos:notation "modellenen" .
+ev:Simulation a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:broader ev:Modelled ;
+    skos:prefLabel "simülasyon"@tr , "simulation"@en .
+ev:RtlSimulation a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:broader ev:Modelled ;
+    skos:prefLabel "RTL simülasyonu"@tr , "RTL simulation"@en ; skos:notation "rtl_sim" .
+ev:CppSimulation a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:broader ev:Modelled ;
+    skos:prefLabel "C++ simülasyonu"@tr , "C++ simulation"@en ; skos:notation "cpp_sim" .
+ev:SoftwareInTheLoop a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:broader ev:Modelled ;
+    skos:prefLabel "döngüde yazılım"@tr , "software in the loop"@en ; skos:notation "sil" .
+ev:PostRoute a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:broader ev:Modelled ;
+    skos:prefLabel "yerleşim-yönlendirme sonrası"@tr , "post-route"@en ; skos:notation "post_route" .
+ev:PostRouteDriver a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:broader ev:Modelled ;
+    skos:prefLabel "post-route + C sürücüsü"@tr , "post-route with driver"@en ; skos:notation "post_route_driver" .
+ev:Prediction a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:broader ev:Modelled ;
+    skos:prefLabel "tahmin"@tr , "prediction"@en ; skos:notation "prediction" .
+
+ev:Derived a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:topConceptOf idtv:evidence ;
+    skos:prefLabel "türetilmiş"@tr , "derived"@en ; skos:notation "türetilmiş" , "derived" .
+ev:Parity a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:broader ev:Derived ;
+    skos:prefLabel "uyum kontrolü"@tr , "parity"@en ; skos:notation "parity" ;
+    skos:editorialNote "Anlamı doğrulanmalı; ölçülen bir uyum kontrolüyse Measured altına taşınmalı (şema taslağı §14)."@tr ,
+        "Meaning to be verified; if it is a measured parity check it should be moved under Measured (schema specification §14)."@en .
+
+ev:Assumed a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:topConceptOf idtv:evidence ;
+    skos:prefLabel "varsayım"@tr , "assumed"@en ; skos:notation "varsayım" .
+
+ev:Reference a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:topConceptOf idtv:evidence ;
+    skos:prefLabel "referans"@tr , "reference"@en ; skos:notation "referans" .
+ev:Literature a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:broader ev:Reference ;
+    skos:prefLabel "literatür"@tr , "literature"@en ; skos:notation "literature" .
+ev:Datasheet a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:broader ev:Reference ;
+    skos:prefLabel "veri sayfası"@tr , "datasheet"@en ; skos:notation "datasheet" .
+ev:DocumentText a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:broader ev:Reference ;
+    skos:prefLabel "belge metni"@tr , "document text"@en ; skos:notation "text" .
+
+ev:Inventory a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:topConceptOf idtv:evidence ;
+    skos:prefLabel "envanter"@tr , "inventory"@en ; skos:notation "envanter" .
+
+ev:Design a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:topConceptOf idtv:evidence ;
+    skos:prefLabel "tasarım"@tr , "design"@en ; skos:notation "tasarım" .
+ev:Configuration a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:broader ev:Design ;
+    skos:prefLabel "yapılandırma"@tr , "configuration"@en ; skos:notation "config" .
+
+ev:ControlState a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:topConceptOf idtv:evidence ;
+    skos:prefLabel "kontrol durumu"@tr , "control state"@en ; skos:notation "kontrol durumu" .
+ev:Logical a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:broader ev:ControlState ;
+    skos:prefLabel "mantıksal"@tr , "logical"@en ; skos:notation "logical" .
+
+ev:NotMeasured a skos:Concept , idt:EvidenceKind ; skos:inScheme idtv:evidence ; skos:topConceptOf idtv:evidence ;
+    skos:prefLabel "ölçülmedi"@tr , "not measured"@en ; skos:notation "not_measured" ;
+    skos:scopeNote "Değerli sonuç değildir; gözlem üretilmez, gerekirse idt:measurementStatus ile not edilir."@tr ,
+        "Not a valued result; no observation is produced, and if needed it is recorded with idt:measurementStatus."@en .
+
+# =====================================================================================================
+# B. OTHER CONCEPT SCHEMES (§3.2, §16)
+# =====================================================================================================
+
+idtv:realization a skos:ConceptScheme ; skos:prefLabel "Gerçeklik türü"@tr , "Realization kind"@en .
+real:physical a skos:Concept ; skos:inScheme idtv:realization ; skos:topConceptOf idtv:realization ;
+    skos:prefLabel "fiziksel"@tr , "physical"@en .
+real:simulated a skos:Concept ; skos:inScheme idtv:realization ; skos:topConceptOf idtv:realization ;
+    skos:prefLabel "simüle"@tr , "simulated"@en .
+real:hypothetical a skos:Concept ; skos:inScheme idtv:realization ; skos:topConceptOf idtv:realization ;
+    skos:prefLabel "varsayımsal"@tr , "hypothetical"@en .
+real:partner a skos:Concept ; skos:inScheme idtv:realization ; skos:topConceptOf idtv:realization ;
+    skos:prefLabel "ortak"@tr , "partner"@en .
+
+idtv:dataSourceMode a skos:ConceptScheme ; skos:prefLabel "Veri besleme biçimi"@tr , "Data source mode"@en .
+dsm:simulated a skos:Concept ; skos:inScheme idtv:dataSourceMode ; skos:prefLabel "simüle"@tr , "simulated"@en .
+dsm:replay a skos:Concept ; skos:inScheme idtv:dataSourceMode ; skos:prefLabel "yeniden oynatma"@tr , "replay"@en .
+dsm:hybrid a skos:Concept ; skos:inScheme idtv:dataSourceMode ; skos:prefLabel "karma"@tr , "hybrid"@en .
+dsm:partner a skos:Concept ; skos:inScheme idtv:dataSourceMode ; skos:prefLabel "ortak"@tr , "partner"@en .
+
+idtv:deviceRole a skos:ConceptScheme ; skos:prefLabel "Cihaz rolü"@tr , "Device role"@en .
+role:gpu-server a skos:Concept ; skos:inScheme idtv:deviceRole ; skos:prefLabel "GPU sunucusu"@tr , "GPU server"@en ; skos:notation "gpu-server" .
+role:compute-server a skos:Concept ; skos:inScheme idtv:deviceRole ; skos:prefLabel "hesap sunucusu"@tr , "compute server"@en ; skos:notation "compute-server" .
+role:storage-server a skos:Concept ; skos:inScheme idtv:deviceRole ; skos:prefLabel "depolama sunucusu"@tr , "storage server"@en ; skos:notation "storage-server" .
+role:network-switch a skos:Concept ; skos:inScheme idtv:deviceRole ; skos:prefLabel "ağ anahtarı"@tr , "network switch"@en ; skos:notation "network-switch" .
+role:appliance a skos:Concept ; skos:inScheme idtv:deviceRole ; skos:prefLabel "cihaz (appliance)"@tr , "appliance"@en ; skos:notation "appliance" .
+
+idtv:integrationRole a skos:ConceptScheme ; skos:prefLabel "Entegrasyon rolü"@tr , "Integration role"@en .
+integ:fpga a skos:Concept ; skos:inScheme idtv:integrationRole ; skos:prefLabel "FPGA"@tr , "FPGA"@en .
+integ:fpga-host a skos:Concept ; skos:inScheme idtv:integrationRole ; skos:prefLabel "FPGA ana makinesi"@tr , "FPGA host"@en .
+integ:ai-host a skos:Concept ; skos:inScheme idtv:integrationRole ; skos:prefLabel "YZ ana makinesi"@tr , "AI host"@en .
+
+idtv:deviceStatus a skos:ConceptScheme ; skos:prefLabel "Cihaz durumu"@tr , "Device status"@en .
+dstat:active a skos:Concept ; skos:inScheme idtv:deviceStatus ; skos:prefLabel "etkin"@tr , "active"@en .
+dstat:offline a skos:Concept ; skos:inScheme idtv:deviceStatus ; skos:prefLabel "çevrimdışı"@tr , "offline"@en .
+dstat:planned a skos:Concept ; skos:inScheme idtv:deviceStatus ; skos:prefLabel "planlı"@tr , "planned"@en .
+
+idtv:operationalState a skos:ConceptScheme ; skos:prefLabel "İşletme durumu"@tr , "Operational state"@en .
+ostate:running a skos:Concept ; skos:inScheme idtv:operationalState ; skos:prefLabel "çalışıyor"@tr , "running"@en ; skos:notation "0" .
+ostate:protective-shutdown a skos:Concept ; skos:inScheme idtv:operationalState ; skos:prefLabel "korumalı kapanma"@tr , "protective shutdown"@en ; skos:notation "3" .
+
+idtv:sensorState a skos:ConceptScheme ; skos:prefLabel "Sensör durumu"@tr , "Sensor state"@en .
+sstate:nominal a skos:Concept ; skos:inScheme idtv:sensorState ; skos:prefLabel "normal"@tr , "nominal"@en ; skos:notation "0" .
+sstate:warning a skos:Concept ; skos:inScheme idtv:sensorState ; skos:prefLabel "uyarı"@tr , "warning"@en ; skos:notation "1" .
+sstate:critical a skos:Concept ; skos:inScheme idtv:sensorState ; skos:prefLabel "kritik"@tr , "critical"@en ; skos:notation "2" .
+
+idtv:alertSeverity a skos:ConceptScheme ; skos:prefLabel "Uyarı düzeyi"@tr , "Alert severity"@en .
+sev:ok a skos:Concept ; skos:inScheme idtv:alertSeverity ; skos:prefLabel "sorunsuz"@tr , "ok"@en .
+sev:warning a skos:Concept ; skos:inScheme idtv:alertSeverity ; skos:prefLabel "uyarı"@tr , "warning"@en .
+sev:critical a skos:Concept ; skos:inScheme idtv:alertSeverity ; skos:prefLabel "kritik"@tr , "critical"@en .
+
+idtv:sensorKind a skos:ConceptScheme ; skos:prefLabel "Sensör türü"@tr , "Sensor kind"@en .
+skind:temperature a skos:Concept ; skos:inScheme idtv:sensorKind ; skos:prefLabel "sıcaklık"@tr , "temperature"@en .
+skind:fan a skos:Concept ; skos:inScheme idtv:sensorKind ; skos:prefLabel "fan"@tr , "fan"@en .
+skind:voltage a skos:Concept ; skos:inScheme idtv:sensorKind ; skos:prefLabel "gerilim"@tr , "voltage"@en .
+skind:power a skos:Concept ; skos:inScheme idtv:sensorKind ; skos:prefLabel "güç"@tr , "power"@en .
+skind:current a skos:Concept ; skos:inScheme idtv:sensorKind ; skos:prefLabel "akım"@tr , "current"@en .
+skind:status a skos:Concept ; skos:inScheme idtv:sensorKind ; skos:prefLabel "durum"@tr , "status"@en .
+
+idtv:bmcEventSource a skos:ConceptScheme ; skos:prefLabel "BMC olay kaynağı"@tr , "BMC event source"@en .
+esrc:sensor a skos:Concept ; skos:inScheme idtv:bmcEventSource ; skos:prefLabel "sensör"@tr , "sensor"@en .
+esrc:chassis a skos:Concept ; skos:inScheme idtv:bmcEventSource ; skos:prefLabel "kasa"@tr , "chassis"@en .
+esrc:runtime a skos:Concept ; skos:inScheme idtv:bmcEventSource ; skos:prefLabel "çalışma"@tr , "runtime"@en .
+
+idtv:containmentType a skos:ConceptScheme ; skos:prefLabel "Koridor kapatma"@tr , "Containment type"@en .
+cont:open a skos:Concept ; skos:inScheme idtv:containmentType ; skos:prefLabel "açık"@tr , "open"@en .
+cont:cold a skos:Concept ; skos:inScheme idtv:containmentType ; skos:prefLabel "soğuk koridor"@tr , "cold aisle"@en .
+cont:hot a skos:Concept ; skos:inScheme idtv:containmentType ; skos:prefLabel "sıcak koridor"@tr , "hot aisle"@en .
+
+idtv:feedSide a skos:ConceptScheme ; skos:prefLabel "Besleme tarafı"@tr , "Feed side"@en .
+side:A a skos:Concept ; skos:inScheme idtv:feedSide ; skos:prefLabel "A"@tr , "A"@en .
+side:B a skos:Concept ; skos:inScheme idtv:feedSide ; skos:prefLabel "B"@tr , "B"@en .
+
+idtv:formFactor a skos:ConceptScheme ; skos:prefLabel "Form faktörü"@tr , "Form factor"@en .
+form:in_row a skos:Concept ; skos:inScheme idtv:formFactor ; skos:prefLabel "sıra içi"@tr , "in-row"@en .
+form:zero-u a skos:Concept ; skos:inScheme idtv:formFactor ; skos:prefLabel "0U"@tr , "0U"@en .
+
+idtv:heightLevel a skos:ConceptScheme ; skos:prefLabel "Yükseklik düzeyi"@tr , "Height level"@en .
+hl:top a skos:Concept ; skos:inScheme idtv:heightLevel ; skos:prefLabel "üst (1,75 m)"@tr , "top (1.75 m)"@en .
+hl:middle a skos:Concept ; skos:inScheme idtv:heightLevel ; skos:prefLabel "orta (1,0 m)"@tr , "middle (1.0 m)"@en .
+hl:bottom a skos:Concept ; skos:inScheme idtv:heightLevel ; skos:prefLabel "alt (0,3 m)"@tr , "bottom (0.3 m)"@en .
+
+idtv:phase a skos:ConceptScheme ; skos:prefLabel "Faz"@tr , "Phase"@en ;
+    skos:definition "v0.2: iletken, hat-nötr ve hat-hat ayrımı (WattSchema Phase_L1…Phase_LL)."@tr ,
+        "v0.2: distinguishes conductor, line-to-neutral and line-to-line (WattSchema Phase_L1…Phase_LL)."@en .
+ph:L1 a skos:Concept ; skos:inScheme idtv:phase ; skos:prefLabel "L1 (A)"@tr , "L1 (A)"@en .
+ph:L2 a skos:Concept ; skos:inScheme idtv:phase ; skos:prefLabel "L2 (B)"@tr , "L2 (B)"@en .
+ph:L3 a skos:Concept ; skos:inScheme idtv:phase ; skos:prefLabel "L3 (C)"@tr , "L3 (C)"@en .
+ph:L1-N a skos:Concept ; skos:inScheme idtv:phase ; skos:prefLabel "L1-N"@tr , "L1-N"@en .
+ph:L2-N a skos:Concept ; skos:inScheme idtv:phase ; skos:prefLabel "L2-N"@tr , "L2-N"@en .
+ph:L3-N a skos:Concept ; skos:inScheme idtv:phase ; skos:prefLabel "L3-N"@tr , "L3-N"@en .
+ph:L1-L2 a skos:Concept ; skos:inScheme idtv:phase ; skos:prefLabel "L1-L2"@tr , "L1-L2"@en .
+ph:L2-L3 a skos:Concept ; skos:inScheme idtv:phase ; skos:prefLabel "L2-L3"@tr , "L2-L3"@en .
+ph:L3-L1 a skos:Concept ; skos:inScheme idtv:phase ; skos:prefLabel "L3-L1"@tr , "L3-L1"@en .
+
+idtv:voltageKind a skos:ConceptScheme ; skos:prefLabel "Gerilim türü"@tr , "Voltage kind"@en .
+vk:line-to-line a skos:Concept ; skos:inScheme idtv:voltageKind ; skos:prefLabel "hat-hat"@tr , "line-to-line"@en .
+vk:line-to-neutral a skos:Concept ; skos:inScheme idtv:voltageKind ; skos:prefLabel "hat-nötr"@tr , "line-to-neutral"@en .
+
+idtv:statistic a skos:ConceptScheme ; skos:prefLabel "İstatistik"@tr , "Statistic"@en .
+stat:single a skos:Concept ; skos:inScheme idtv:statistic ; skos:prefLabel "tek çağrı"@tr , "single"@en .
+stat:current a skos:Concept ; skos:inScheme idtv:statistic ; skos:prefLabel "anlık"@tr , "current"@en .
+stat:mean a skos:Concept ; skos:inScheme idtv:statistic ; skos:prefLabel "ortalama"@tr , "mean"@en .
+stat:median a skos:Concept ; skos:inScheme idtv:statistic ; skos:prefLabel "medyan"@tr , "median"@en .
+stat:p95 a skos:Concept ; skos:inScheme idtv:statistic ; skos:prefLabel "95. yüzdelik"@tr , "95th percentile"@en .
+stat:p99 a skos:Concept ; skos:inScheme idtv:statistic ; skos:prefLabel "99. yüzdelik"@tr , "99th percentile"@en .
+stat:min a skos:Concept ; skos:inScheme idtv:statistic ; skos:prefLabel "en küçük"@tr , "minimum"@en .
+stat:max a skos:Concept ; skos:inScheme idtv:statistic ; skos:prefLabel "en büyük"@tr , "maximum"@en .
+
+idtv:aggregation a skos:ConceptScheme ; skos:prefLabel "Toplama"@tr , "Aggregation"@en .
+agg:min-over-window a skos:Concept ; skos:inScheme idtv:aggregation ; skos:prefLabel "penceredeki en küçük"@tr , "minimum over window"@en .
+agg:count-over-window a skos:Concept ; skos:inScheme idtv:aggregation ; skos:prefLabel "penceredeki sayım"@tr , "count over window"@en .
+agg:energy-ratio a skos:Concept ; skos:inScheme idtv:aggregation ; skos:prefLabel "enerji oranı"@tr , "energy ratio"@en .
+agg:sum a skos:Concept ; skos:inScheme idtv:aggregation ; skos:prefLabel "toplam"@tr , "sum"@en .
+agg:mean a skos:Concept ; skos:inScheme idtv:aggregation ; skos:prefLabel "ortalama"@tr , "mean"@en .
+agg:cumulative a skos:Concept ; skos:inScheme idtv:aggregation ; skos:prefLabel "birikimli (sayaç)"@tr , "cumulative (counter)"@en .
+
+idtv:measurementBoundary a skos:ConceptScheme ; skos:prefLabel "Ölçüm sınırı"@tr , "Measurement boundary"@en .
+mb:whole-chip a skos:Concept ; skos:inScheme idtv:measurementBoundary ; skos:prefLabel "bütün çip"@tr , "whole chip"@en .
+mb:k26-module a skos:Concept ; skos:inScheme idtv:measurementBoundary ; skos:prefLabel "K26 modülü (INA260)"@tr , "K26 module (INA260)"@en .
+mb:gpu-board a skos:Concept ; skos:inScheme idtv:measurementBoundary ; skos:prefLabel "GPU kartı (NVML)"@tr , "GPU board (NVML)"@en .
+mb:host a skos:Concept ; skos:inScheme idtv:measurementBoundary ; skos:prefLabel "ana makine"@tr , "host"@en .
+
+idtv:measurementStatus a skos:ConceptScheme ; skos:prefLabel "Ölçüm durumu"@tr , "Measurement status"@en .
+mstat:measured a skos:Concept ; skos:inScheme idtv:measurementStatus ; skos:prefLabel "ölçüldü"@tr , "measured"@en .
+mstat:not-measured a skos:Concept ; skos:inScheme idtv:measurementStatus ; skos:prefLabel "ölçülmedi"@tr , "not measured"@en .
+
+idtv:processorKind a skos:ConceptScheme ; skos:prefLabel "İşlemci türü"@tr , "Processor kind"@en .
+pk:cpu a skos:Concept ; skos:inScheme idtv:processorKind ; skos:prefLabel "CPU"@tr , "CPU"@en .
+pk:gpu a skos:Concept ; skos:inScheme idtv:processorKind ; skos:prefLabel "GPU"@tr , "GPU"@en .
+pk:fpga a skos:Concept ; skos:inScheme idtv:processorKind ; skos:prefLabel "FPGA"@tr , "FPGA"@en .
+
+idtv:buildingElementKind a skos:ConceptScheme ; skos:prefLabel "Yapı öğesi türü"@tr , "Building element kind"@en .
+bek:wall a skos:Concept ; skos:inScheme idtv:buildingElementKind ; skos:prefLabel "duvar"@tr , "wall"@en .
+bek:floor_tile a skos:Concept ; skos:inScheme idtv:buildingElementKind ; skos:prefLabel "döşeme karosu"@tr , "floor tile"@en .
+bek:slab a skos:Concept ; skos:inScheme idtv:buildingElementKind ; skos:prefLabel "döşeme"@tr , "slab"@en .
+bek:window a skos:Concept ; skos:inScheme idtv:buildingElementKind ; skos:prefLabel "pencere"@tr , "window"@en .
+bek:door a skos:Concept ; skos:inScheme idtv:buildingElementKind ; skos:prefLabel "kapı"@tr , "door"@en .
+bek:containment_door a skos:Concept ; skos:inScheme idtv:buildingElementKind ; skos:prefLabel "koridor kapısı"@tr , "containment door"@en .
+bek:containment_roof a skos:Concept ; skos:inScheme idtv:buildingElementKind ; skos:prefLabel "koridor tavanı"@tr , "containment roof"@en .
+bek:cable_tray a skos:Concept ; skos:inScheme idtv:buildingElementKind ; skos:prefLabel "kablo tavası"@tr , "cable tray"@en .
+bek:cable_route a skos:Concept ; skos:inScheme idtv:buildingElementKind ; skos:prefLabel "kablo güzergâhı"@tr , "cable route"@en .
+bek:panel_stand a skos:Concept ; skos:inScheme idtv:buildingElementKind ; skos:prefLabel "pano ayağı"@tr , "panel stand"@en .
+bek:wall_panel a skos:Concept ; skos:inScheme idtv:buildingElementKind ; skos:prefLabel "duvar panosu"@tr , "wall panel"@en .
+bek:desk a skos:Concept ; skos:inScheme idtv:buildingElementKind ; skos:prefLabel "masa"@tr , "desk"@en .
+
+idtv:shiftRecommendation a skos:ConceptScheme ; skos:prefLabel "Kaydırma önerisi"@tr , "Shift recommendation"@en .
+shift:run_now a skos:Concept ; skos:inScheme idtv:shiftRecommendation ; skos:prefLabel "şimdi çalıştır"@tr , "run now"@en .
+shift:defer a skos:Concept ; skos:inScheme idtv:shiftRecommendation ; skos:prefLabel "ertele"@tr , "defer"@en .
+shift:no_shift a skos:Concept ; skos:inScheme idtv:shiftRecommendation ; skos:prefLabel "kaydırma yok"@tr , "no shift"@en .
+
+idtv:connectionProtocol a skos:ConceptScheme ; skos:prefLabel "Bağlantı protokolü"@tr , "Connection protocol"@en .
+cproto:rest a skos:Concept ; skos:inScheme idtv:connectionProtocol ; skos:prefLabel "REST"@tr , "REST"@en .
+cproto:mqtt a skos:Concept ; skos:inScheme idtv:connectionProtocol ; skos:prefLabel "MQTT"@tr , "MQTT"@en .
+
+idtv:connectionStatus a skos:ConceptScheme ; skos:prefLabel "Bağlantı durumu"@tr , "Connection status"@en .
+cstat:disconnected a skos:Concept ; skos:inScheme idtv:connectionStatus ; skos:prefLabel "bağlı değil"@tr , "disconnected"@en .
+cstat:ok a skos:Concept ; skos:inScheme idtv:connectionStatus ; skos:prefLabel "sorunsuz"@tr , "ok"@en .
+cstat:error a skos:Concept ; skos:inScheme idtv:connectionStatus ; skos:prefLabel "hata"@tr , "error"@en .
+
+idtv:workloadState a skos:ConceptScheme ; skos:prefLabel "İş durumu"@tr , "Workload state"@en ;
+    skos:definition "v0.2: AutoRouter istek durumu ile ortak iş durumunun birleşimi."@tr ,
+        "v0.2: union of the AutoRouter request state and the partner job state."@en .
+wstate:pending a skos:Concept ; skos:inScheme idtv:workloadState ; skos:prefLabel "bekliyor"@tr , "pending"@en .
+wstate:running a skos:Concept ; skos:inScheme idtv:workloadState ; skos:prefLabel "çalışıyor"@tr , "running"@en .
+wstate:completed a skos:Concept ; skos:inScheme idtv:workloadState ; skos:prefLabel "tamamlandı"@tr , "completed"@en .
+wstate:rejected a skos:Concept ; skos:inScheme idtv:workloadState ; skos:prefLabel "reddedildi"@tr , "rejected"@en .
+wstate:failed a skos:Concept ; skos:inScheme idtv:workloadState ; skos:prefLabel "başarısız"@tr , "failed"@en .
+
+idtv:candidateExclusion a skos:ConceptScheme ; skos:prefLabel "Aday dışlama nedeni"@tr , "Candidate exclusion"@en .
+cex:disabled a skos:Concept ; skos:inScheme idtv:candidateExclusion ; skos:prefLabel "devre dışı"@tr , "disabled"@en .
+cex:no_exact_batch_profile a skos:Concept ; skos:inScheme idtv:candidateExclusion ; skos:prefLabel "tam toplu iş profili yok"@tr , "no exact batch profile"@en .
+
+idtv:routerEventType a skos:ConceptScheme ; skos:prefLabel "Yönlendirici olay türü"@tr , "Router event type"@en .
+ret:worker_ready a skos:Concept ; skos:inScheme idtv:routerEventType ; skos:prefLabel "işçi hazır"@tr , "worker ready"@en .
+ret:request_received a skos:Concept ; skos:inScheme idtv:routerEventType ; skos:prefLabel "istek alındı"@tr , "request received"@en .
+ret:decision a skos:Concept ; skos:inScheme idtv:routerEventType ; skos:prefLabel "karar"@tr , "decision"@en .
+ret:enqueued a skos:Concept ; skos:inScheme idtv:routerEventType ; skos:prefLabel "kuyruğa alındı"@tr , "enqueued"@en .
+ret:execution_started a skos:Concept ; skos:inScheme idtv:routerEventType ; skos:prefLabel "yürütme başladı"@tr , "execution started"@en .
+ret:request_completed a skos:Concept ; skos:inScheme idtv:routerEventType ; skos:prefLabel "istek tamamlandı"@tr , "request completed"@en .
+ret:request_rejected a skos:Concept ; skos:inScheme idtv:routerEventType ; skos:prefLabel "istek reddedildi"@tr , "request rejected"@en .
+ret:administrative_disable a skos:Concept ; skos:inScheme idtv:routerEventType ; skos:prefLabel "yönetimsel devre dışı"@tr , "administrative disable"@en .
+ret:administrative_enable a skos:Concept ; skos:inScheme idtv:routerEventType ; skos:prefLabel "yönetimsel etkinleştirme"@tr , "administrative enable"@en .
+
+idtv:routingObjective a skos:ConceptScheme ; skos:prefLabel "Yönlendirme amacı"@tr , "Routing objective"@en .
+robj:min-energy-within-deadline a skos:Concept ; skos:inScheme idtv:routingObjective ;
+    skos:prefLabel "süreyi tutturanlar içinde en az enerji"@tr , "minimum energy within deadline"@en .
+robj:weighted-latency-queue a skos:Concept ; skos:inScheme idtv:routingObjective ;
+    skos:prefLabel "ağırlıklı gecikme ve kuyruk"@tr , "weighted latency and queue"@en .
+
+idtv:artifactFormat a skos:ConceptScheme ; skos:prefLabel "Model dosyası biçimi"@tr , "Artifact format"@en .
+afmt:fpga-bitstream a skos:Concept ; skos:inScheme idtv:artifactFormat ; skos:prefLabel "FPGA bitstream"@tr , "FPGA bitstream"@en .
+afmt:fixed-point a skos:Concept ; skos:inScheme idtv:artifactFormat ; skos:prefLabel "sabit nokta"@tr , "fixed point"@en .
+afmt:int8 a skos:Concept ; skos:inScheme idtv:artifactFormat ; skos:prefLabel "INT8"@tr , "INT8"@en .
+afmt:onnx a skos:Concept ; skos:inScheme idtv:artifactFormat ; skos:prefLabel "ONNX"@tr , "ONNX"@en .
+afmt:pytorch a skos:Concept ; skos:inScheme idtv:artifactFormat ; skos:prefLabel "PyTorch"@tr , "PyTorch"@en .
+
+idtv:poolKind a skos:ConceptScheme ; skos:prefLabel "Havuz türü"@tr , "Pool kind"@en .
+poolk:cpu a skos:Concept ; skos:inScheme idtv:poolKind ; skos:prefLabel "CPU havuzu"@tr , "CPU pool"@en .
+poolk:gpu a skos:Concept ; skos:inScheme idtv:poolKind ; skos:prefLabel "GPU havuzu"@tr , "GPU pool"@en .
+poolk:mixed a skos:Concept ; skos:inScheme idtv:poolKind ; skos:prefLabel "karma havuz"@tr , "mixed pool"@en .
+
+idtv:redundancyScheme a skos:ConceptScheme ; skos:prefLabel "Yedeklilik düzeni"@tr , "Redundancy scheme"@en .
+red:N a skos:Concept ; skos:inScheme idtv:redundancyScheme ; skos:prefLabel "N (yedeksiz)"@tr , "N (no redundancy)"@en ; skos:notation "N" .
+red:N-plus-1 a skos:Concept ; skos:inScheme idtv:redundancyScheme ; skos:prefLabel "N+1"@tr , "N+1"@en ; skos:notation "N+1" .
+red:twoN a skos:Concept ; skos:inScheme idtv:redundancyScheme ; skos:prefLabel "2N"@tr , "2N"@en ; skos:notation "2N" .
+red:twoN-plus-1 a skos:Concept ; skos:inScheme idtv:redundancyScheme ; skos:prefLabel "2N+1"@tr , "2N+1"@en ; skos:notation "2N+1" .
+
+idtv:meterScope a skos:ConceptScheme ; skos:prefLabel "Sayaç kapsamı"@tr , "Meter scope"@en .
+mscope:facility a skos:Concept ; skos:inScheme idtv:meterScope ; skos:prefLabel "tesis"@tr , "facility"@en .
+mscope:it a skos:Concept ; skos:inScheme idtv:meterScope ; skos:prefLabel "BT"@tr , "IT"@en .
+mscope:cooling a skos:Concept ; skos:inScheme idtv:meterScope ; skos:prefLabel "soğutma"@tr , "cooling"@en .
+mscope:lighting a skos:Concept ; skos:inScheme idtv:meterScope ; skos:prefLabel "aydınlatma"@tr , "lighting"@en .
+mscope:renewable a skos:Concept ; skos:inScheme idtv:meterScope ; skos:prefLabel "yenilenebilir"@tr , "renewable"@en .
+mscope:grid a skos:Concept ; skos:inScheme idtv:meterScope ; skos:prefLabel "şebeke"@tr , "grid"@en .
+
+idtv:connectionKind a skos:ConceptScheme ; skos:prefLabel "Bağlantı türü"@tr , "Connection kind"@en .
+ckind:ethernet a skos:Concept ; skos:inScheme idtv:connectionKind ; skos:prefLabel "Ethernet"@tr , "Ethernet"@en .
+ckind:usb a skos:Concept ; skos:inScheme idtv:connectionKind ; skos:prefLabel "USB"@tr , "USB"@en .
+ckind:jtag a skos:Concept ; skos:inScheme idtv:connectionKind ; skos:prefLabel "JTAG"@tr , "JTAG"@en .
+ckind:pcie a skos:Concept ; skos:inScheme idtv:connectionKind ; skos:prefLabel "PCIe"@tr , "PCIe"@en .
+ckind:power a skos:Concept ; skos:inScheme idtv:connectionKind ; skos:prefLabel "güç"@tr , "power"@en .
+
+idtv:mediaType a skos:ConceptScheme ; skos:prefLabel "Ağ ortamı türü"@tr , "Network media type"@en .
+media:sfp-plus a skos:Concept ; skos:inScheme idtv:mediaType ; skos:prefLabel "SFP+"@tr , "SFP+"@en .
+media:rj45 a skos:Concept ; skos:inScheme idtv:mediaType ; skos:prefLabel "RJ45"@tr , "RJ45"@en .
+
+idtv:evaluationSide a skos:ConceptScheme ; skos:prefLabel "Değerlendirme tarafı"@tr , "Evaluation side"@en .
+eside:d36 a skos:Concept ; skos:inScheme idtv:evaluationSide ; skos:prefLabel "D3.6"@tr , "D3.6"@en .
+eside:paper a skos:Concept ; skos:inScheme idtv:evaluationSide ; skos:prefLabel "makale"@tr , "paper"@en .
+
+# =====================================================================================================
+# C. LOCAL UNITS (those with no counterpart found in QUDT)
+# =====================================================================================================
+
+idtu:KiloW-HR-PER-KiloWp-YR a qudt:Unit ;
+    rdfs:label "kWh/kWp·yıl"@tr , "kWh per kWp per year"@en ;
+    rdfs:comment "GES özgül üretimi. QUDT'de karşılığı varsa onunla değiştirilmeli."@tr ,
+        "Specific yield of the PV system. If QUDT has a counterpart, this should be replaced by it."@en .
+
+# =====================================================================================================
+# D. OBSERVABLE PROPERTY CATALOGUE (§6, §16)
+# =====================================================================================================
+
+# --- Rack --------------------------------------------------------------------------------------------
+op:ActivePower a idt:ObservableProperty ; rdfs:label "aktif güç"@tr , "active power"@en ;
+    idt:expectedUnit unit:KiloW ; skos:definition "Görünür güç × güç faktörü (≈ Σ cihaz gücü)."@tr , "Apparent power × power factor (≈ Σ device power)."@en ; idt:inventorySection "6.2" .
+op:PowerCapacityUtilization a idt:ObservableProperty ; rdfs:label "güç kapasitesi kullanımı"@tr , "power capacity utilization"@en ;
+    idt:expectedUnit unit:UNITLESS ; skos:definition "Aktif güç / güç kapasitesi."@tr , "Active power / power capacity."@en ; idt:inventorySection "6.2" .
+op:InletAirTemperature a idt:ObservableProperty ; rdfs:label "giriş havası sıcaklığı"@tr , "inlet air temperature"@en ;
+    idt:expectedUnit unit:DEG_C ; idt:inventorySection "6.2, 7.3, 9.2" .
+op:OutletAirTemperature a idt:ObservableProperty ; rdfs:label "çıkış havası sıcaklığı"@tr , "outlet air temperature"@en ;
+    idt:expectedUnit unit:DEG_C ; skos:definition "Σ(CFM·egzoz) / ΣCFM."@tr , "Σ(CFM·exhaust) / ΣCFM."@en ; idt:inventorySection "6.2" .
+op:AirTemperatureRise a idt:ObservableProperty ; rdfs:label "hava sıcaklık artışı (ΔT)"@tr , "air temperature rise"@en ;
+    idt:expectedUnit unit:K ; skos:definition "Çıkış − ortalama giriş."@tr , "Outlet − mean inlet."@en ; idt:inventorySection "6.2, 7.3" .
+op:RelativeHumidity a idt:ObservableProperty ; rdfs:label "bağıl nem"@tr , "relative humidity"@en ;
+    idt:expectedUnit unit:PERCENT ; idt:inventorySection "6.2" .
+op:DewPointTemperature a idt:ObservableProperty ; rdfs:label "çiğ noktası"@tr , "dew point temperature"@en ;
+    idt:expectedUnit unit:DEG_C ; skos:definition "Magnus formülü (ortalama giriş, bağıl nem)."@tr , "Magnus formula (mean inlet, relative humidity)."@en ; idt:inventorySection "6.2" .
+op:Airflow a idt:ObservableProperty ; rdfs:label "hava debisi"@tr , "airflow"@en ;
+    idt:expectedUnit unit:FT3-PER-MIN , unit:M3-PER-SEC ; skos:definition "Kabin ve cihazda CFM, soğutucuda m³/s."@tr , "CFM for racks and devices, m³/s for cooling units."@en ; idt:inventorySection "6.2, 8" .
+op:UnderfloorDifferentialPressure a idt:ObservableProperty ; rdfs:label "döşeme altı basınç farkı"@tr , "underfloor differential pressure"@en ;
+    idt:expectedUnit unit:PA ; idt:inventorySection "6.2" .
+op:RecirculationRatio a idt:ObservableProperty ; rdfs:label "geri dolaşım oranı"@tr , "recirculation ratio"@en ;
+    idt:expectedUnit unit:UNITLESS ; skos:definition "(T_giriş − T_besleme) / (T_çıkış − T_besleme)."@tr , "(T_inlet − T_supply) / (T_outlet − T_supply)."@en ; idt:inventorySection "6.2" .
+op:ApparentPower a idt:ObservableProperty ; rdfs:label "görünür güç"@tr , "apparent power"@en ;
+    idt:expectedUnit unit:KiloV-A ; skos:definition "V · ort(I) · √3 / 1000."@tr , "V · mean(I) · √3 / 1000."@en ; idt:inventorySection "6.2" .
+op:PowerFactor a idt:ObservableProperty ; rdfs:label "güç faktörü"@tr , "power factor"@en ;
+    idt:expectedUnit unit:UNITLESS ; idt:inventorySection "6.2" .
+op:Voltage a idt:ObservableProperty ; rdfs:label "gerilim"@tr , "voltage"@en ;
+    idt:expectedUnit unit:V ; skos:definition "Niteleyici voltageKind ile hat-hat ya da hat-nötr belirtilir (400 V hat-hat)."@tr ,
+        "The voltageKind qualifier states line-to-line or line-to-neutral (400 V line-to-line)."@en ; idt:inventorySection "6.2" .
+op:PhaseCurrent a idt:ObservableProperty ; rdfs:label "faz akımı"@tr , "phase current"@en ;
+    idt:expectedUnit unit:A ; skos:definition "I_ort = (P/PF)/(√3·V), faz ağırlıklarıyla; niteleyici phase."@tr ,
+        "I_mean = (P/PF)/(√3·V), with phase weights; qualifier phase."@en ; idt:inventorySection "6.2" .
+op:PhaseImbalance a idt:ObservableProperty ; rdfs:label "faz dengesizliği"@tr , "phase imbalance"@en ;
+    idt:expectedUnit unit:UNITLESS ; skos:definition "max|I_x − I_ort| / I_ort."@tr , "max|I_x − I_mean| / I_mean."@en ; idt:inventorySection "6.2" .
+op:CpuLoad a idt:ObservableProperty ; rdfs:label "CPU yükü"@tr , "CPU load"@en ;
+    idt:expectedUnit unit:PERCENT ; idt:inventorySection "6.2, 7.3" .
+op:GpuLoad a idt:ObservableProperty ; rdfs:label "GPU yükü"@tr , "GPU load"@en ;
+    idt:expectedUnit unit:PERCENT ; idt:inventorySection "6.2, 7.3" .
+op:LoadConcentrationIndex a idt:ObservableProperty ; rdfs:label "yük yoğunlaşma göstergesi"@tr , "load concentration index"@en ;
+    idt:expectedUnit unit:UNITLESS ; skos:definition "CPU yükünün değişim katsayısı (std / ort)."@tr , "Coefficient of variation of CPU load (std / mean)."@en ; idt:inventorySection "6.2" .
+op:FanSpeed a idt:ObservableProperty ; rdfs:label "fan hızı"@tr , "fan speed"@en ;
+    idt:expectedUnit unit:REV-PER-MIN ; idt:inventorySection "6.2, 9.2" .
+op:GpuThrottlingEventCount a idt:ObservableProperty ; rdfs:label "GPU kısma olayı sayısı"@tr , "GPU throttling event count"@en ;
+    idt:expectedUnit unit:NUM ; idt:inventorySection "6.2" .
+
+# --- Power feed and device ---------------------------------------------------------------------------
+op:ElectricalLoad a idt:ObservableProperty ; rdfs:label "elektrik yükü"@tr , "electrical load"@en ;
+    idt:expectedUnit unit:KiloW ; skos:definition "Σ cihaz gücü / PSU sayısı, taraflara."@tr , "Σ device power / PSU count, per side."@en ; idt:inventorySection "6.3" .
+op:ElectricPower a idt:ObservableProperty ; rdfs:label "elektrik gücü"@tr , "electric power"@en ;
+    idt:expectedUnit unit:W ; skos:definition "Cihazda: boşta + (en yüksek − boşta)·u."@tr , "For a device: idle + (maximum − idle)·u."@en ; idt:inventorySection "7.3, 9.1, 13.3" .
+op:ExhaustAirTemperature a idt:ObservableProperty ; rdfs:label "egzoz havası sıcaklığı"@tr , "exhaust air temperature"@en ;
+    idt:expectedUnit unit:DEG_C ; skos:definition "Giriş + 1,76 · P_W / CFM."@tr , "Inlet + 1.76 · P_W / CFM."@en ; idt:inventorySection "7.3, 9.2" .
+op:GpuThrottled a idt:ObservableProperty ; rdfs:label "GPU kısıyor"@tr , "GPU throttled"@en ;
+    skos:definition "Boolean; giriş > 28 °C açılır, < 27 °C kapanır."@tr , "Boolean; set when inlet > 28 °C, cleared when < 27 °C."@en ; idt:inventorySection "7.3" .
+op:OperationalState a idt:ObservableProperty ; rdfs:label "işletme durumu"@tr , "operational state"@en ;
+    skos:definition "Değer idtv:operationalState şemasından."@tr , "Value from the idtv:operationalState scheme."@en ; idt:inventorySection "7.3" .
+op:ComponentTemperature a idt:ObservableProperty ; rdfs:label "bileşen sıcaklığı"@tr , "component temperature"@en ;
+    idt:expectedUnit unit:DEG_C ; idt:inventorySection "7.3, 9.2" .
+op:Utilization a idt:ObservableProperty ; rdfs:label "kullanım"@tr , "utilization"@en ;
+    idt:expectedUnit unit:PERCENT ; idt:inventorySection "7.3" .
+op:CarbonEmissionRate a idt:ObservableProperty ; rdfs:label "CO₂ salım hızı"@tr , "carbon emission rate"@en ;
+    idt:expectedUnit unit:KiloGM-PER-HR , unit:GM-PER-HR ;
+    skos:definition "Sitede şebeke gücü × şebeke faktörü (kg/h); cihazda site hızı × cihaz gücü / BT gücü (g/h)."@tr ,
+        "At site level: grid power × grid factor (kg/h); at device level: site rate × device power / IT power (g/h)."@en ;
+    idt:inventorySection "7.3, 11, 13" .
+
+# --- Cooling unit and room ---------------------------------------------------------------------------
+op:SupplyAirTemperature a idt:ObservableProperty ; rdfs:label "besleme havası sıcaklığı"@tr , "supply air temperature"@en ;
+    idt:expectedUnit unit:DEG_C ; idt:inventorySection "8" .
+op:ReturnAirTemperature a idt:ObservableProperty ; rdfs:label "dönüş havası sıcaklığı"@tr , "return air temperature"@en ;
+    idt:expectedUnit unit:DEG_C ; skos:definition "Besleme + ısı / (ρ·cₚ·debi)."@tr , "Supply + heat / (ρ·cₚ·airflow)."@en ; idt:inventorySection "8" .
+op:HeatRemoved a idt:ObservableProperty ; rdfs:label "alınan ısı"@tr , "heat removed"@en ;
+    idt:expectedUnit unit:KiloW ; idt:inventorySection "8" .
+op:CoolingCapacityUtilization a idt:ObservableProperty ; rdfs:label "soğutma kapasitesi kullanımı"@tr , "cooling capacity utilization"@en ;
+    idt:expectedUnit unit:UNITLESS ; idt:inventorySection "8" .
+op:FanSpeedRatio a idt:ObservableProperty ; rdfs:label "fan hızı oranı"@tr , "fan speed ratio"@en ;
+    idt:expectedUnit unit:PERCENT ; idt:inventorySection "8" .
+op:RunningState a idt:ObservableProperty ; rdfs:label "çalışma durumu"@tr , "running state"@en ;
+    skos:definition "Boolean."@tr , "Boolean."@en ; idt:inventorySection "8" .
+op:SupplyToDemandAirflowRatio a idt:ObservableProperty ; rdfs:label "besleme / talep debi oranı"@tr , "supply-to-demand airflow ratio"@en ;
+    idt:expectedUnit unit:UNITLESS ; idt:inventorySection "5.2" .
+op:RackCoolingIndexHigh a idt:ObservableProperty ; rdfs:label "RCI (üst)"@tr , "rack cooling index (high)"@en ;
+    idt:expectedUnit unit:PERCENT ; skos:definition "100(1 − Σ(T−27)⁺/(n·5))."@tr , "100(1 − Σ(T−27)⁺/(n·5)), T = rack inlet temperature."@en ; idt:inventorySection "5.2" .
+op:RackCoolingIndexLow a idt:ObservableProperty ; rdfs:label "RCI (alt)"@tr , "rack cooling index (low)"@en ;
+    idt:expectedUnit unit:PERCENT ; skos:definition "100(1 − Σ(18−T)⁺/(n·3))."@tr , "100(1 − Σ(18−T)⁺/(n·3)), T = rack inlet temperature."@en ; idt:inventorySection "5.2" .
+op:ReturnTemperatureIndex a idt:ObservableProperty ; rdfs:label "dönüş sıcaklığı göstergesi (RTI)"@tr , "return temperature index"@en ;
+    idt:expectedUnit unit:PERCENT ; idt:inventorySection "5.2" .
+op:SupplyHeatIndex a idt:ObservableProperty ; rdfs:label "besleme ısı göstergesi (SHI)"@tr , "supply heat index"@en ;
+    idt:expectedUnit unit:UNITLESS ; idt:inventorySection "5.2" .
+
+# --- BMC ---------------------------------------------------------------------------------------------
+op:SupplyRailVoltage a idt:ObservableProperty ; rdfs:label "besleme hattı gerilimi"@tr , "supply rail voltage"@en ;
+    idt:expectedUnit unit:V ; idt:inventorySection "9.2" .
+op:PresenceState a idt:ObservableProperty ; rdfs:label "takılı durumu"@tr , "presence state"@en ; idt:inventorySection "9.2" .
+op:InputPower a idt:ObservableProperty ; rdfs:label "giriş gücü"@tr , "input power"@en ;
+    idt:expectedUnit unit:W ; idt:inventorySection "9.2, 9.3" .
+op:InputCurrent a idt:ObservableProperty ; rdfs:label "giriş akımı"@tr , "input current"@en ;
+    idt:expectedUnit unit:A ; skos:definition "P / (V_LN · PF), V_LN = V_LL / √3."@tr , "P / (V_LN · PF), where V_LN = V_LL / √3."@en ; idt:inventorySection "9.2" .
+op:ChassisPowerState a idt:ObservableProperty ; rdfs:label "kasa güç durumu"@tr , "chassis power state"@en ; idt:inventorySection "9.1" .
+op:LoadRatio a idt:ObservableProperty ; rdfs:label "yük oranı"@tr , "load ratio"@en ;
+    idt:expectedUnit unit:UNITLESS ; idt:inventorySection "9.3" .
+op:ConversionEfficiency a idt:ObservableProperty ; rdfs:label "dönüşüm verimi"@tr , "conversion efficiency"@en ;
+    idt:expectedUnit unit:UNITLESS ; idt:inventorySection "9.3" .
+op:OutputPower a idt:ObservableProperty ; rdfs:label "çıkış gücü"@tr , "output power"@en ;
+    idt:expectedUnit unit:W ; idt:inventorySection "9.3" .
+op:SensorState a idt:ObservableProperty ; rdfs:label "sensör durumu"@tr , "sensor state"@en ; idt:inventorySection "9.2" .
+
+# --- Site KPIs and renewable engine --------------------------------------------------------------------
+op:PowerUsageEffectiveness a idt:ObservableProperty ; rdfs:label "PUE"@tr , "power usage effectiveness"@en ;
+    idt:expectedUnit unit:UNITLESS ;
+    skos:definition "Anlık: tesis gücü / BT gücü. 24 sa: facility sayacının ΔCumulativeEnergy değeri / it sayacınınki; pencere = max(PT24H, son sıfırlamadan bu yana)."@tr ,
+        "Instantaneous: facility power / IT power. 24 h: ΔCumulativeEnergy of the facility meter / that of the it meter; window = max(PT24H, since the last reset)."@en ;
+    idt:inventorySection "11, 17" .
+op:FacilityPower a idt:ObservableProperty ; rdfs:label "tesis gücü"@tr , "facility power"@en ;
+    idt:expectedUnit unit:KiloW ; idt:inventorySection "11, 13.2" .
+op:ITLoad a idt:ObservableProperty ; rdfs:label "BT yükü"@tr , "IT load"@en ;
+    idt:expectedUnit unit:KiloW ; idt:inventorySection "11, 13" .
+op:CoolingPower a idt:ObservableProperty ; rdfs:label "soğutma gücü"@tr , "cooling power"@en ;
+    idt:expectedUnit unit:KiloW ; idt:inventorySection "11, 13" .
+op:RenewableEnergyFactor a idt:ObservableProperty ; rdfs:label "yenilenebilir enerji faktörü (REF)"@tr , "renewable energy factor"@en ;
+    idt:expectedUnit unit:PERCENT ; idt:inventorySection "11, 12.2" .
+op:CarbonReductionVsReference a idt:ObservableProperty ; rdfs:label "referansa göre CO₂ azalması"@tr , "carbon reduction vs reference"@en ;
+    idt:expectedUnit unit:PERCENT ; idt:inventorySection "11" .
+op:RenewableShareNow a idt:ObservableProperty ; rdfs:label "anlık yenilenebilir payı"@tr , "renewable share now"@en ;
+    idt:expectedUnit unit:UNITLESS ; idt:inventorySection "13.2" .
+op:PvPower a idt:ObservableProperty ; rdfs:label "GES gücü"@tr , "PV power"@en ; idt:expectedUnit unit:KiloW ; idt:inventorySection "12.2" .
+op:Load a idt:ObservableProperty ; rdfs:label "yük"@tr , "load"@en ; idt:expectedUnit unit:KiloW ; idt:inventorySection "12.2, 12.3" .
+op:ScheduledLoad a idt:ObservableProperty ; rdfs:label "planlı yük"@tr , "scheduled load"@en ; idt:expectedUnit unit:KiloW ; idt:inventorySection "12.2" .
+op:GridPower a idt:ObservableProperty ; rdfs:label "şebeke gücü"@tr , "grid power"@en ; idt:expectedUnit unit:KiloW ; idt:inventorySection "12.2" .
+op:BatteryChargePower a idt:ObservableProperty ; rdfs:label "batarya şarj gücü"@tr , "battery charge power"@en ; idt:expectedUnit unit:KiloW ; idt:inventorySection "12.2" .
+op:BatteryDischargePower a idt:ObservableProperty ; rdfs:label "batarya deşarj gücü"@tr , "battery discharge power"@en ; idt:expectedUnit unit:KiloW ; idt:inventorySection "12.2" .
+op:BatteryStateOfCharge a idt:ObservableProperty ; rdfs:label "batarya şarj durumu"@tr , "battery state of charge"@en ; idt:expectedUnit unit:PERCENT ; idt:inventorySection "12.2, 12.3" .
+op:LoadEnergy a idt:ObservableProperty ; rdfs:label "yük enerjisi"@tr , "load energy"@en ; idt:expectedUnit unit:MegaW-HR ; idt:inventorySection "12.2" .
+op:PvEnergy a idt:ObservableProperty ; rdfs:label "GES enerjisi"@tr , "PV energy"@en ; idt:expectedUnit unit:MegaW-HR ; idt:inventorySection "12.2" .
+op:RenewableEnergyUsed a idt:ObservableProperty ; rdfs:label "kullanılan yenilenebilir enerji"@tr , "renewable energy used"@en ; idt:expectedUnit unit:MegaW-HR ; idt:inventorySection "12.2" .
+op:RenewableAvailablePower a idt:ObservableProperty ; rdfs:label "mevcut GES gücü"@tr , "renewable available power"@en ; idt:expectedUnit unit:KiloW ; idt:inventorySection "12.3" .
+op:ResidualGridPower a idt:ObservableProperty ; rdfs:label "gereken şebeke gücü"@tr , "residual grid power"@en ;
+    idt:expectedUnit unit:KiloW ; skos:definition "max(yük − GES, 0)."@tr , "max(load − PV, 0)."@en ; idt:inventorySection "12.3" .
+op:RenewableMatchRatio a idt:ObservableProperty ; rdfs:label "GES karşılama oranı"@tr , "renewable match ratio"@en ;
+    idt:expectedUnit unit:PERCENT ; skos:definition "min(GES, yük) / yük."@tr , "min(PV, load) / load."@en ; idt:inventorySection "12.3" .
+op:SurplusAheadEnergy a idt:ObservableProperty ; rdfs:label "gün sonuna kadar GES fazlası"@tr , "surplus ahead energy"@en ; idt:expectedUnit unit:KiloW-HR ; idt:inventorySection "12.3" .
+op:ShiftRecommendation a idt:ObservableProperty ; rdfs:label "kaydırma önerisi"@tr , "shift recommendation"@en ;
+    skos:definition "Değer idtv:shiftRecommendation şemasından."@tr , "Value from the idtv:shiftRecommendation scheme."@en ; idt:inventorySection "12.3" .
+
+# --- Partner and liquid cooling ----------------------------------------------------------------------
+op:JobCount a idt:ObservableProperty ; rdfs:label "iş sayısı"@tr , "job count"@en ; idt:expectedUnit unit:NUM ; idt:inventorySection "13.3" .
+op:BusyNodeCount a idt:ObservableProperty ; rdfs:label "meşgul düğüm sayısı"@tr , "busy node count"@en ; idt:expectedUnit unit:NUM ; idt:inventorySection "13.3" .
+op:NodeCount a idt:ObservableProperty ; rdfs:label "düğüm sayısı"@tr , "node count"@en ; idt:expectedUnit unit:NUM ; idt:inventorySection "13.3" .
+op:CumulativeCarbon a idt:ObservableProperty ; rdfs:label "birikimli CO₂"@tr , "cumulative carbon"@en ; idt:expectedUnit unit:TONNE ; idt:inventorySection "13.3" .
+op:ReturnLiquidTemperature a idt:ObservableProperty ; rdfs:label "dönüş sıvısı sıcaklığı"@tr , "return liquid temperature"@en ; idt:expectedUnit unit:DEG_C ; idt:inventorySection "13.3" .
+op:SupplyLiquidTemperature a idt:ObservableProperty ; rdfs:label "besleme sıvısı sıcaklığı"@tr , "supply liquid temperature"@en ; idt:expectedUnit unit:DEG_C ; idt:inventorySection "13.3" .
+op:LiquidFlow a idt:ObservableProperty ; rdfs:label "sıvı debisi"@tr , "liquid flow"@en ;
+    idt:expectedUnit unit:L-PER-MIN ; skos:definition "gpm × 3,785."@tr , "gpm × 3.785."@en ; idt:inventorySection "13.3" .
+
+# --- v0.2 additions -----------------------------------------------------------------------------------
+op:CumulativeEnergy a idt:ObservableProperty ; rdfs:label "birikimli enerji"@tr , "cumulative energy"@en ;
+    idt:expectedUnit unit:KiloW-HR ; idt:inventorySection "11, 13.3" ; idt:sinceVersion "0.2" .
+op:WorkloadEnergy a idt:ObservableProperty ; rdfs:label "iş enerjisi"@tr , "workload energy"@en ;
+    idt:expectedUnit unit:KiloW-HR ; skos:definition "Σ (cihaz gücü × kesir × aralık süresi), işin tahsisleri üzerinden."@tr ,
+        "Σ (device power × fraction × interval duration), over the workload's allocations."@en ;
+    idt:inventorySection "15.5" ; idt:sinceVersion "0.2" .
+op:WorkloadCarbon a idt:ObservableProperty ; rdfs:label "iş karbonu"@tr , "workload carbon"@en ;
+    idt:expectedUnit unit:KiloGM ; skos:definition "WorkloadEnergy × o zamanki emisyon faktörü."@tr , "WorkloadEnergy × the emission factor at that time."@en ;
+    idt:inventorySection "15.5" ; idt:sinceVersion "0.2" .
+op:NetworkLatency a idt:ObservableProperty ; rdfs:label "ağ gecikmesi"@tr , "network latency"@en ;
+    idt:expectedUnit unit:MilliSEC ; idt:dataBasis "Yok" ; idt:sinceVersion "0.2" .
+op:ConnectionAvailability a idt:ObservableProperty ; rdfs:label "bağlantı erişilebilirliği"@tr , "connection availability"@en ;
+    idt:expectedUnit unit:PERCENT ; idt:dataBasis "Yok" ; idt:sinceVersion "0.2" .
+
+# --- Performance -------------------------------------------------------------------------------------
+op:Latency a idt:ObservableProperty ; rdfs:label "gecikme"@tr , "latency"@en ;
+    idt:expectedUnit unit:MilliSEC , unit:MicroSEC ; skos:definition "İstatistik niteleyicisiyle (single, median, p95, p99)."@tr , "With the statistic qualifier (single, median, p95, p99)."@en ; idt:inventorySection "14, 15" .
+op:Throughput a idt:ObservableProperty ; rdfs:label "verim"@tr , "throughput"@en ;
+    idt:expectedUnit unit:PER-SEC ; idt:inventorySection "14, 15" .
+op:Iops a idt:ObservableProperty ; rdfs:label "IOPS (tahmin/s)"@tr , "inferences per second"@en ;
+    idt:expectedUnit unit:PER-SEC ; skos:definition "n / gecikme."@tr , "n / latency."@en ; idt:inventorySection "15.2" .
+op:EnergyPerInference a idt:ObservableProperty ; rdfs:label "çıkarım başına enerji"@tr , "energy per inference"@en ;
+    idt:expectedUnit unit:MicroJ , unit:NanoJ , unit:MilliJ ;
+    skos:definition "Ölçüm sınırı (measurementBoundary) niteleyicisi zorunlu."@tr , "The measurement boundary (measurementBoundary) qualifier is mandatory."@en ; idt:inventorySection "14, 15.2, 15.4" .
+op:LutUsage a idt:ObservableProperty ; rdfs:label "LUT kullanımı"@tr , "LUT usage"@en ; idt:expectedUnit unit:NUM ; idt:inventorySection "15.2, 15.4" .
+op:FfUsage a idt:ObservableProperty ; rdfs:label "FF kullanımı"@tr , "FF usage"@en ; idt:expectedUnit unit:NUM ; idt:inventorySection "15.2" .
+op:BramUsage a idt:ObservableProperty ; rdfs:label "BRAM kullanımı"@tr , "BRAM usage"@en ; idt:expectedUnit unit:NUM ; idt:inventorySection "15.2, 15.4" .
+op:DspUsage a idt:ObservableProperty ; rdfs:label "DSP kullanımı"@tr , "DSP usage"@en ; idt:expectedUnit unit:NUM ; idt:inventorySection "15.2, 15.4" .
+op:InitiationInterval a idt:ObservableProperty ; rdfs:label "başlatma aralığı (II)"@tr , "initiation interval"@en ; idt:inventorySection "15.2" .
+op:OverLimitShare a idt:ObservableProperty ; rdfs:label "sınırı aşan pay"@tr , "over-limit share"@en ; idt:expectedUnit unit:PERCENT ; idt:inventorySection "15.2" .
+op:ProcessorShare a idt:ObservableProperty ; rdfs:label "işlemci payı"@tr , "processor share"@en ; idt:expectedUnit unit:UNITLESS ; idt:inventorySection "15.2" .
+
+# =====================================================================================================
+# E. REFERENCE INDIVIDUALS: algorithm, task, measure, hyperparameter, procedure
+# =====================================================================================================
+
+ref:XGBoost a idt:Algorithm ; rdfs:label "XGBoost"@tr , "XGBoost"@en .
+ref:TransformerEncoder a idt:Algorithm ; rdfs:label "Transformer kodlayıcı"@tr , "Transformer encoder"@en .
+
+ref:fraud-detection a idt:Task ; rdfs:label "dolandırıcılık tespiti"@tr , "fraud detection"@en .
+ref:server-power-prediction a idt:Task ; rdfs:label "sunucu gücü tahmini"@tr , "server power prediction"@en .
+ref:cpu-temperature-prediction a idt:Task ; rdfs:label "CPU sıcaklığı tahmini"@tr , "CPU temperature prediction"@en .
+ref:node-power-prediction a idt:Task ; rdfs:label "düğüm gücü tahmini"@tr , "node power prediction"@en .
+
+ref:accuracy a idt:EvaluationMeasure ; rdfs:label "doğruluk"@tr , "accuracy"@en .
+ref:precision a idt:EvaluationMeasure ; rdfs:label "kesinlik"@tr , "precision"@en .
+ref:recall a idt:EvaluationMeasure ; rdfs:label "duyarlılık"@tr , "recall"@en .
+ref:f1 a idt:EvaluationMeasure ; rdfs:label "F1"@tr , "F1"@en .
+ref:cohen_kappa a idt:EvaluationMeasure ; rdfs:label "Cohen kappa"@tr , "Cohen's kappa"@en .
+ref:roc_auc a idt:EvaluationMeasure ; rdfs:label "ROC AUC"@tr , "ROC AUC"@en .
+ref:average_precision a idt:EvaluationMeasure ; rdfs:label "ortalama kesinlik"@tr , "average precision"@en .
+ref:rmse a idt:EvaluationMeasure ; rdfs:label "RMSE"@tr , "RMSE"@en .
+ref:decision_disagreements a idt:EvaluationMeasure ; rdfs:label "karar uyuşmazlığı sayısı"@tr , "decision disagreements"@en .
+ref:max_probability_difference a idt:EvaluationMeasure ; rdfs:label "en büyük olasılık farkı"@tr , "max probability difference"@en .
+
+ref:tree_count a idt:HyperParameter ; rdfs:label "ağaç sayısı"@tr , "tree count"@en .
+ref:max_depth a idt:HyperParameter ; rdfs:label "en büyük derinlik"@tr , "max depth"@en .
+ref:learning_rate a idt:HyperParameter ; rdfs:label "öğrenme hızı"@tr , "learning rate"@en .
+ref:boosting_rounds a idt:HyperParameter ; rdfs:label "artırma turu"@tr , "boosting rounds"@en .
+ref:token_count a idt:HyperParameter ; rdfs:label "token sayısı"@tr , "token count"@en .
+ref:embedding_dim a idt:HyperParameter ; rdfs:label "gömme boyutu"@tr , "embedding dimension"@en .
+ref:encoder_layers a idt:HyperParameter ; rdfs:label "kodlayıcı katman sayısı"@tr , "encoder layers"@en .
+ref:attention_heads a idt:HyperParameter ; rdfs:label "dikkat kafası sayısı"@tr , "attention heads"@en .
+ref:ff_dim a idt:HyperParameter ; rdfs:label "ileri besleme boyutu"@tr , "feed-forward dimension"@en .
+ref:dropout a idt:HyperParameter ; rdfs:label "dropout"@tr , "dropout"@en .
+ref:quantization a idt:HyperParameter ; rdfs:label "nicemleme"@tr , "quantization"@en .
+
+proc:room-thermal-model a idt:ModellingProcedure ; rdfs:label "oda ısıl modeli"@tr , "room thermal model"@en .
+proc:device-power-model a idt:ModellingProcedure ; rdfs:label "cihaz güç modeli"@tr , "device power model"@en .
+proc:magnus-dewpoint a idt:ModellingProcedure ; rdfs:label "Magnus çiğ noktası"@tr , "Magnus dew point"@en .
+proc:bmc-sensor-model a idt:ModellingProcedure ; rdfs:label "BMC sensör modeli"@tr , "BMC sensor model"@en .
+proc:kpi-model a idt:ModellingProcedure ; rdfs:label "KPI modeli"@tr , "KPI model"@en .
+proc:renewable-engine a idt:ModellingProcedure ; rdfs:label "yenilenebilir enerji motoru (D3.4)"@tr , "renewable energy engine"@en .
+proc:cooling-physics-check a idt:ModellingProcedure ; rdfs:label "soğutma fizik kontrolü"@tr , "cooling physics check"@en .
+
+# =====================================================================================================
+# F. PROVENANCE TARGET DOCUMENTS (§10; inventory §18)
+# =====================================================================================================
+
+doc:d32 a idt:SourceDocument ; dcterms:title "iDT4GDC D3.2"@en ;
+    rdfs:comment "REF ve CO₂ azalması tanımları."@tr , "Definitions of REF and CO₂ reduction."@en .
+doc:d34 a idt:SourceDocument ; dcterms:title "iDT4GDC D3.4"@en ;
+    rdfs:comment "Yenilenebilir motoru girdileri (§3 Tablo 3) ve referans sonuçları (Tablo 5)."@tr ,
+        "Renewable engine inputs (§3 Table 3) and reference results (Table 5)."@en .
+doc:d36 a idt:SourceDocument ; dcterms:title "iDT4GDC D3.6"@en ; idt:documentVersion "V1.8" ;
+    rdfs:comment "Job Placement ve Transformer sayfaları."@tr , "Job Placement and Transformer pages."@en .
+doc:rdfaxid a idt:SourceDocument ; dcterms:title "RD-FAXID, ACM TRETS 17(4), 2024"@en .
+doc:ds987 a idt:SourceDocument ; dcterms:title "AMD Kria K26 SOM veri sayfası (DS987)"@tr , "AMD Kria K26 SOM datasheet (DS987)"@en .
+doc:alveo-u50-ds a idt:SourceDocument ; dcterms:title "AMD Alveo U50 veri sayfası"@tr , "AMD Alveo U50 datasheet"@en .
+doc:ecoqube-d44 a idt:SourceDocument ; dcterms:title "ECO-Qube D4.4"@en .
+doc:ecoqube-d45 a idt:SourceDocument ; dcterms:title "ECO-Qube D4.5"@en .
+doc:xgb-package a idt:SourceDocument ; dcterms:title "XGBoost simülasyon paketi README §6.1"@tr , "XGBoost simulation package README §6.1"@en .
+doc:room-2022 a idt:SourceDocument ; dcterms:title "Bitnet odası makalesi (2022)"@tr , "Bitnet room paper (2022)"@en .
+doc:etkb-2022 a idt:SourceDocument ; dcterms:title "ETKB 2022 elektrik tüketimi emisyon faktörü"@tr , "ETKB 2022 electricity consumption emission factor"@en .
+doc:fpga-package a idt:SourceDocument ; dcterms:title "FPGA ekibinin kayıtlı paketi"@tr , "FPGA team's recorded package"@en .
+doc:router-run a idt:SourceDocument ; dcterms:title "iDT4GDC otomatik yönlendirici v1, doğrulanmış koşu"@tr , "iDT4GDC AutoRouter v1, validated run"@en .
+doc:assumptions a idt:SourceDocument ; dcterms:title "Varsayım kaydı (config/assumptions.yaml, docs/varsayimlar.md)"@tr ,
+    "Assumption register (config/assumptions.yaml, docs/varsayimlar.md)"@en .

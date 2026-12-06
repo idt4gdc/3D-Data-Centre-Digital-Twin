@@ -1,0 +1,2281 @@
+{
+  "uid": "bitnet-acceleration",
+  "title": "GPU-FPGA Acceleration",
+  "tags": [
+    "bitnet",
+    "bitnet-results"
+  ],
+  "editable": false,
+  "schemaVersion": 39,
+  "version": 1,
+  "graphTooltip": 1,
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "",
+  "timepicker": {},
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": false,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 48,
+        "w": 4,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "html",
+        "content": "<div style=\"display:flex; flex-direction:column; height:100%; padding:6px 4px;\"><div style=\"font-size:24px; font-weight:800; color:#f3f6fb; letter-spacing:0.01em; margin-bottom:4px;\">iDT4GDC</div><div style=\"font-size:12px; text-transform:uppercase; letter-spacing:0.16em; color:#8aa1c7; margin-bottom:14px;\">Navigation</div><a href=\"/grafana/d/bitnet-overview\" style=\"display:block; padding:10px 12px; margin:6px 0; border-radius:10px; background:#111827; color:#d7dee9; text-decoration:none; font-weight:600;\">Overview</a><a href=\"/grafana/d/bitnet-energy\" style=\"display:block; padding:10px 12px; margin:6px 0; border-radius:10px; background:#111827; color:#d7dee9; text-decoration:none; font-weight:600;\">Sustainability</a><a href=\"/grafana/d/bitnet-ai\" style=\"display:block; padding:10px 12px; margin:6px 0; border-radius:10px; background:#111827; color:#d7dee9; text-decoration:none; font-weight:600;\">AI Optimisation</a><div style=\"padding:10px 12px; margin:6px 0; border-radius:10px; background:#1f2937; color:#ffffff; font-weight:700;\">GPU-FPGA Acceleration</div><a href=\"/grafana/d/bitnet-cooling\" style=\"display:block; padding:10px 12px; margin:6px 0; border-radius:10px; background:#111827; color:#d7dee9; text-decoration:none; font-weight:600;\">Extended XGBoost</a><a href=\"/grafana/d/bitnet-gpu-sharing\" style=\"display:block; padding:10px 12px; margin:6px 0; border-radius:10px; background:#111827; color:#d7dee9; text-decoration:none; font-weight:600;\">GPU Sharing</a><a href=\"/grafana/d/bitnet-kpis\" style=\"display:block; padding:10px 12px; margin:6px 0; border-radius:10px; background:#111827; color:#d7dee9; text-decoration:none; font-weight:600;\">Project KPIs</a><a href=\"/grafana/d/idt4-forecasting/solar-pv-forecasting?refresh=10s\" style=\"display:block; padding:10px 12px; margin:6px 0; border-radius:10px; background:#111827; color:#d7dee9; text-decoration:none; font-weight:600;\">Forecasting</a><a href=\"/grafana/d/idt4-scheduler/scheduler?refresh=30s\" style=\"display:block; padding:10px 12px; margin:6px 0; border-radius:10px; background:#111827; color:#d7dee9; text-decoration:none; font-weight:600;\">Scheduling</a></div>"
+      }
+    },
+    {
+      "id": 3,
+      "type": "text",
+      "title": "",
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 20,
+        "h": 2
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "#### XGBoost fraud detection: CPU, GPU and FPGA\nSource: XGBoost energy and cost efficiency report (30 Nov 2026) · Alveo U50 ≈ from RD-FAXID, batches 1,000 and 10,000"
+      },
+      "transparent": true
+    },
+    {
+      "id": 4,
+      "type": "barchart",
+      "title": "Throughput",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus_ds"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 2,
+        "w": 10,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus_ds"
+          },
+          "refId": "A",
+          "expr": "max by (p, b, d) (label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(max by (batch, role) (bitnet_rdfaxid_predictions_per_second), \"d\", \"Intel Core 7 240H\", \"role\", \"cpu\"), \"d\", \"NVIDIA RTX 5060 Laptop\", \"role\", \"gpu\"), \"d\", \"AMD Kria KV260 kit\", \"role\", \"kv\"), \"d\", \"Alveo U50 (RD-FAXID) ≈\", \"role\", \"fpga\"), \"o\", \"1\", \"role\", \"cpu\"), \"o\", \"2\", \"role\", \"gpu\"), \"o\", \"3\", \"role\", \"kv\"), \"o\", \"4\", \"role\", \"fpga\"), \"p\", \"00001\", \"batch\", \"1\"), \"b\", \"1\", \"batch\", \"1\"), \"p\", \"00010\", \"batch\", \"10\"), \"b\", \"10\", \"batch\", \"10\"), \"p\", \"00100\", \"batch\", \"100\"), \"b\", \"100\", \"batch\", \"100\"), \"p\", \"01000\", \"batch\", \"1000\"), \"b\", \"1,000\", \"batch\", \"1000\"), \"p\", \"10000\", \"batch\", \"10000\"), \"b\", \"10,000\", \"batch\", \"10000\"), \"k\", \"\", \"p\", \"o\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "d",
+            "rowField": "p",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "p\\d"
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "p\\d": 0,
+              "Intel Core 7 240H": 1,
+              "NVIDIA RTX 5060 Laptop": 2,
+              "AMD Kria KV260 kit": 3,
+              "Alveo U50 (RD-FAXID) ≈": 4
+            },
+            "renameByName": {
+              "p\\d": "Batch"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "sishort",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "axisLabel": "predictions/s",
+            "fillOpacity": 85,
+            "gradientMode": "none",
+            "lineWidth": 1,
+            "axisCenteredZero": false,
+            "axisBorderShow": false,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "scaleDistribution": {
+              "type": "log",
+              "log": 10
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Intel Core 7 240H"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#27B3A6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NVIDIA RTX 5060 Laptop"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8B5CF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "AMD Kria KV260 kit"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E8930C"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alveo U50 (RD-FAXID) ≈"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF3D7F"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Batch"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "00001": {
+                        "text": "1",
+                        "index": 0
+                      },
+                      "00010": {
+                        "text": "10",
+                        "index": 1
+                      },
+                      "00100": {
+                        "text": "100",
+                        "index": 2
+                      },
+                      "01000": {
+                        "text": "1,000",
+                        "index": 3
+                      },
+                      "10000": {
+                        "text": "10,000",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "auto",
+        "showValue": "never",
+        "stacking": "none",
+        "groupWidth": 0.8,
+        "barWidth": 0.92,
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "fullHighlight": false,
+        "xField": "Batch",
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "barchart",
+      "title": "Median call latency",
+      "description": "Median of 30 calls. GPU includes the copies to and from the host; KV260 is the C call to the accelerator.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus_ds"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 2,
+        "w": 10,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus_ds"
+          },
+          "refId": "A",
+          "expr": "max by (p, b, d) (label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(max by (batch, role) (bitnet_rdfaxid_latency_milliseconds), \"d\", \"Intel Core 7 240H\", \"role\", \"cpu\"), \"d\", \"NVIDIA RTX 5060 Laptop\", \"role\", \"gpu\"), \"d\", \"AMD Kria KV260 kit\", \"role\", \"kv\"), \"d\", \"Alveo U50 (RD-FAXID) ≈\", \"role\", \"fpga\"), \"o\", \"1\", \"role\", \"cpu\"), \"o\", \"2\", \"role\", \"gpu\"), \"o\", \"3\", \"role\", \"kv\"), \"o\", \"4\", \"role\", \"fpga\"), \"p\", \"00001\", \"batch\", \"1\"), \"b\", \"1\", \"batch\", \"1\"), \"p\", \"00010\", \"batch\", \"10\"), \"b\", \"10\", \"batch\", \"10\"), \"p\", \"00100\", \"batch\", \"100\"), \"b\", \"100\", \"batch\", \"100\"), \"p\", \"01000\", \"batch\", \"1000\"), \"b\", \"1,000\", \"batch\", \"1000\"), \"p\", \"10000\", \"batch\", \"10000\"), \"b\", \"10,000\", \"batch\", \"10000\"), \"k\", \"\", \"p\", \"o\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "d",
+            "rowField": "p",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "p\\d"
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "p\\d": 0,
+              "Intel Core 7 240H": 1,
+              "NVIDIA RTX 5060 Laptop": 2,
+              "AMD Kria KV260 kit": 3,
+              "Alveo U50 (RD-FAXID) ≈": 4
+            },
+            "renameByName": {
+              "p\\d": "Batch"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "axisLabel": "ms",
+            "fillOpacity": 85,
+            "gradientMode": "none",
+            "lineWidth": 1,
+            "axisCenteredZero": false,
+            "axisBorderShow": false,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "scaleDistribution": {
+              "type": "log",
+              "log": 10
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Intel Core 7 240H"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#27B3A6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NVIDIA RTX 5060 Laptop"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8B5CF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "AMD Kria KV260 kit"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E8930C"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alveo U50 (RD-FAXID) ≈"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF3D7F"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Batch"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "00001": {
+                        "text": "1",
+                        "index": 0
+                      },
+                      "00010": {
+                        "text": "10",
+                        "index": 1
+                      },
+                      "00100": {
+                        "text": "100",
+                        "index": 2
+                      },
+                      "01000": {
+                        "text": "1,000",
+                        "index": 3
+                      },
+                      "10000": {
+                        "text": "10,000",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "auto",
+        "showValue": "never",
+        "stacking": "none",
+        "groupWidth": 0.8,
+        "barWidth": 0.92,
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "fullHighlight": false,
+        "xField": "Batch",
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "barchart",
+      "title": "Total energy per prediction",
+      "description": "Idle power included. Power scope: CPU and GPU package, KV260 U14 rail, Alveo U50 RD-FAXID design power.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus_ds"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 11,
+        "w": 10,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus_ds"
+          },
+          "refId": "A",
+          "expr": "max by (p, b, d) (label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(max by (batch, role) (bitnet_rdfaxid_energy_per_prediction_microjoules), \"d\", \"Intel Core 7 240H\", \"role\", \"cpu\"), \"d\", \"NVIDIA RTX 5060 Laptop\", \"role\", \"gpu\"), \"d\", \"AMD Kria KV260 kit\", \"role\", \"kv\"), \"d\", \"Alveo U50 (RD-FAXID) ≈\", \"role\", \"fpga\"), \"o\", \"1\", \"role\", \"cpu\"), \"o\", \"2\", \"role\", \"gpu\"), \"o\", \"3\", \"role\", \"kv\"), \"o\", \"4\", \"role\", \"fpga\"), \"p\", \"00001\", \"batch\", \"1\"), \"b\", \"1\", \"batch\", \"1\"), \"p\", \"00010\", \"batch\", \"10\"), \"b\", \"10\", \"batch\", \"10\"), \"p\", \"00100\", \"batch\", \"100\"), \"b\", \"100\", \"batch\", \"100\"), \"p\", \"01000\", \"batch\", \"1000\"), \"b\", \"1,000\", \"batch\", \"1000\"), \"p\", \"10000\", \"batch\", \"10000\"), \"b\", \"10,000\", \"batch\", \"10000\"), \"k\", \"\", \"p\", \"o\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "d",
+            "rowField": "p",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "p\\d"
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "p\\d": 0,
+              "Intel Core 7 240H": 1,
+              "NVIDIA RTX 5060 Laptop": 2,
+              "AMD Kria KV260 kit": 3,
+              "Alveo U50 (RD-FAXID) ≈": 4
+            },
+            "renameByName": {
+              "p\\d": "Batch"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "axisLabel": "µJ/prediction",
+            "fillOpacity": 85,
+            "gradientMode": "none",
+            "lineWidth": 1,
+            "axisCenteredZero": false,
+            "axisBorderShow": false,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "scaleDistribution": {
+              "type": "log",
+              "log": 10
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Intel Core 7 240H"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#27B3A6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NVIDIA RTX 5060 Laptop"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8B5CF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "AMD Kria KV260 kit"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E8930C"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alveo U50 (RD-FAXID) ≈"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF3D7F"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Batch"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "00001": {
+                        "text": "1",
+                        "index": 0
+                      },
+                      "00010": {
+                        "text": "10",
+                        "index": 1
+                      },
+                      "00100": {
+                        "text": "100",
+                        "index": 2
+                      },
+                      "01000": {
+                        "text": "1,000",
+                        "index": 3
+                      },
+                      "10000": {
+                        "text": "10,000",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "auto",
+        "showValue": "never",
+        "stacking": "none",
+        "groupWidth": 0.8,
+        "barWidth": 0.92,
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "fullHighlight": false,
+        "xField": "Batch",
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "barchart",
+      "title": "Energy efficiency",
+      "description": "10⁶ ÷ total energy in µJ per prediction.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus_ds"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 11,
+        "w": 10,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus_ds"
+          },
+          "refId": "A",
+          "expr": "max by (p, b, d) (label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(max by (batch, role) (bitnet_rdfaxid_predictions_per_second_per_watt), \"d\", \"Intel Core 7 240H\", \"role\", \"cpu\"), \"d\", \"NVIDIA RTX 5060 Laptop\", \"role\", \"gpu\"), \"d\", \"AMD Kria KV260 kit\", \"role\", \"kv\"), \"d\", \"Alveo U50 (RD-FAXID) ≈\", \"role\", \"fpga\"), \"o\", \"1\", \"role\", \"cpu\"), \"o\", \"2\", \"role\", \"gpu\"), \"o\", \"3\", \"role\", \"kv\"), \"o\", \"4\", \"role\", \"fpga\"), \"p\", \"00001\", \"batch\", \"1\"), \"b\", \"1\", \"batch\", \"1\"), \"p\", \"00010\", \"batch\", \"10\"), \"b\", \"10\", \"batch\", \"10\"), \"p\", \"00100\", \"batch\", \"100\"), \"b\", \"100\", \"batch\", \"100\"), \"p\", \"01000\", \"batch\", \"1000\"), \"b\", \"1,000\", \"batch\", \"1000\"), \"p\", \"10000\", \"batch\", \"10000\"), \"b\", \"10,000\", \"batch\", \"10000\"), \"k\", \"\", \"p\", \"o\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "d",
+            "rowField": "p",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "p\\d"
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "p\\d": 0,
+              "Intel Core 7 240H": 1,
+              "NVIDIA RTX 5060 Laptop": 2,
+              "AMD Kria KV260 kit": 3,
+              "Alveo U50 (RD-FAXID) ≈": 4
+            },
+            "renameByName": {
+              "p\\d": "Batch"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "sishort",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "axisLabel": "predictions/s/W",
+            "fillOpacity": 85,
+            "gradientMode": "none",
+            "lineWidth": 1,
+            "axisCenteredZero": false,
+            "axisBorderShow": false,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "scaleDistribution": {
+              "type": "log",
+              "log": 10
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Intel Core 7 240H"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#27B3A6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NVIDIA RTX 5060 Laptop"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8B5CF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "AMD Kria KV260 kit"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E8930C"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alveo U50 (RD-FAXID) ≈"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF3D7F"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Batch"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "00001": {
+                        "text": "1",
+                        "index": 0
+                      },
+                      "00010": {
+                        "text": "10",
+                        "index": 1
+                      },
+                      "00100": {
+                        "text": "100",
+                        "index": 2
+                      },
+                      "01000": {
+                        "text": "1,000",
+                        "index": 3
+                      },
+                      "10000": {
+                        "text": "10,000",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "auto",
+        "showValue": "never",
+        "stacking": "none",
+        "groupWidth": 0.8,
+        "barWidth": 0.92,
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "fullHighlight": false,
+        "xField": "Batch",
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "barchart",
+      "title": "Mean active power",
+      "description": "CPU and GPU package, KV260 U14 rail, Alveo U50 RD-FAXID design power.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus_ds"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 20,
+        "w": 7,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus_ds"
+          },
+          "refId": "A",
+          "expr": "max by (p, b, d) (label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(max by (batch, role) (bitnet_rdfaxid_power_watts), \"d\", \"Intel Core 7 240H\", \"role\", \"cpu\"), \"d\", \"NVIDIA RTX 5060 Laptop\", \"role\", \"gpu\"), \"d\", \"AMD Kria KV260 kit\", \"role\", \"kv\"), \"d\", \"Alveo U50 (RD-FAXID) ≈\", \"role\", \"fpga\"), \"o\", \"1\", \"role\", \"cpu\"), \"o\", \"2\", \"role\", \"gpu\"), \"o\", \"3\", \"role\", \"kv\"), \"o\", \"4\", \"role\", \"fpga\"), \"p\", \"00001\", \"batch\", \"1\"), \"b\", \"1\", \"batch\", \"1\"), \"p\", \"00010\", \"batch\", \"10\"), \"b\", \"10\", \"batch\", \"10\"), \"p\", \"00100\", \"batch\", \"100\"), \"b\", \"100\", \"batch\", \"100\"), \"p\", \"01000\", \"batch\", \"1000\"), \"b\", \"1,000\", \"batch\", \"1000\"), \"p\", \"10000\", \"batch\", \"10000\"), \"b\", \"10,000\", \"batch\", \"10000\"), \"k\", \"\", \"p\", \"o\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "d",
+            "rowField": "p",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "p\\d"
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "p\\d": 0,
+              "Intel Core 7 240H": 1,
+              "NVIDIA RTX 5060 Laptop": 2,
+              "AMD Kria KV260 kit": 3,
+              "Alveo U50 (RD-FAXID) ≈": 4
+            },
+            "renameByName": {
+              "p\\d": "Batch"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "axisLabel": "W",
+            "fillOpacity": 85,
+            "gradientMode": "none",
+            "lineWidth": 1,
+            "axisCenteredZero": false,
+            "axisBorderShow": false,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "scaleDistribution": {
+              "type": "linear"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Intel Core 7 240H"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#27B3A6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NVIDIA RTX 5060 Laptop"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8B5CF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "AMD Kria KV260 kit"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E8930C"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alveo U50 (RD-FAXID) ≈"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF3D7F"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Batch"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "00001": {
+                        "text": "1",
+                        "index": 0
+                      },
+                      "00010": {
+                        "text": "10",
+                        "index": 1
+                      },
+                      "00100": {
+                        "text": "100",
+                        "index": 2
+                      },
+                      "01000": {
+                        "text": "1,000",
+                        "index": 3
+                      },
+                      "10000": {
+                        "text": "10,000",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "auto",
+        "showValue": "never",
+        "stacking": "none",
+        "groupWidth": 0.8,
+        "barWidth": 0.92,
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "fullHighlight": false,
+        "xField": "Batch",
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "barchart",
+      "title": "Cost efficiency",
+      "description": "Throughput ÷ hardware price.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus_ds"
+      },
+      "gridPos": {
+        "x": 11,
+        "y": 20,
+        "w": 9,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus_ds"
+          },
+          "refId": "A",
+          "expr": "max by (p, b, d) (label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(max by (batch, role) (bitnet_rdfaxid_predictions_per_second_per_usd), \"d\", \"Intel Core 7 240H\", \"role\", \"cpu\"), \"d\", \"NVIDIA RTX 5060 Laptop\", \"role\", \"gpu\"), \"d\", \"AMD Kria KV260 kit\", \"role\", \"kv\"), \"d\", \"Alveo U50 (RD-FAXID) ≈\", \"role\", \"fpga\"), \"o\", \"1\", \"role\", \"cpu\"), \"o\", \"2\", \"role\", \"gpu\"), \"o\", \"3\", \"role\", \"kv\"), \"o\", \"4\", \"role\", \"fpga\"), \"p\", \"00001\", \"batch\", \"1\"), \"b\", \"1\", \"batch\", \"1\"), \"p\", \"00010\", \"batch\", \"10\"), \"b\", \"10\", \"batch\", \"10\"), \"p\", \"00100\", \"batch\", \"100\"), \"b\", \"100\", \"batch\", \"100\"), \"p\", \"01000\", \"batch\", \"1000\"), \"b\", \"1,000\", \"batch\", \"1000\"), \"p\", \"10000\", \"batch\", \"10000\"), \"b\", \"10,000\", \"batch\", \"10000\"), \"k\", \"\", \"p\", \"o\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "d",
+            "rowField": "p",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "p\\d"
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "p\\d": 0,
+              "Intel Core 7 240H": 1,
+              "NVIDIA RTX 5060 Laptop": 2,
+              "AMD Kria KV260 kit": 3,
+              "Alveo U50 (RD-FAXID) ≈": 4
+            },
+            "renameByName": {
+              "p\\d": "Batch"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "axisLabel": "predictions/s/US$",
+            "fillOpacity": 85,
+            "gradientMode": "none",
+            "lineWidth": 1,
+            "axisCenteredZero": false,
+            "axisBorderShow": false,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "scaleDistribution": {
+              "type": "log",
+              "log": 10
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Intel Core 7 240H"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#27B3A6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NVIDIA RTX 5060 Laptop"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8B5CF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "AMD Kria KV260 kit"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E8930C"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alveo U50 (RD-FAXID) ≈"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF3D7F"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Batch"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "00001": {
+                        "text": "1",
+                        "index": 0
+                      },
+                      "00010": {
+                        "text": "10",
+                        "index": 1
+                      },
+                      "00100": {
+                        "text": "100",
+                        "index": 2
+                      },
+                      "01000": {
+                        "text": "1,000",
+                        "index": 3
+                      },
+                      "10000": {
+                        "text": "10,000",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "auto",
+        "showValue": "never",
+        "stacking": "none",
+        "groupWidth": 0.8,
+        "barWidth": 0.92,
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "fullHighlight": false,
+        "xField": "Batch",
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "Hardware price (US$)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus_ds"
+      },
+      "description": "The report's assumed prices: CPU and GPU components, KV260 kit. Alveo U50 implied by RD-FAXID's own IOPS/Cost.",
+      "gridPos": {
+        "x": 20,
+        "y": 20,
+        "w": 4,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus_ds"
+          },
+          "refId": "A",
+          "expr": "max by (d) (label_replace(label_replace(label_replace(label_replace(max by (role) (bitnet_rdfaxid_price_usd), \"d\", \"Intel Core 7 240H\", \"role\", \"cpu\"), \"d\", \"NVIDIA RTX 5060 Laptop\", \"role\", \"gpu\"), \"d\", \"AMD Kria KV260 kit\", \"role\", \"kv\"), \"d\", \"Alveo U50 (RD-FAXID) ≈\", \"role\", \"fpga\"))",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "legendFormat": "{{d}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "2900": {
+                  "text": "≈ $2,900",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Intel Core 7 240H"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#27B3A6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NVIDIA RTX 5060 Laptop"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8B5CF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "AMD Kria KV260 kit"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E8930C"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alveo U50 (RD-FAXID) ≈"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF3D7F"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 20
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Summary of results",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus_ds"
+      },
+      "description": "Measured: Core 7 240H, RTX 5060 Laptop, KV260 kit. Alveo U50 (≈): RD-FAXID, batches 1,000 and 10,000 only.",
+      "gridPos": {
+        "x": 4,
+        "y": 29,
+        "w": 20,
+        "h": 19
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus_ds"
+          },
+          "refId": "A",
+          "expr": "max by (k, b, d) (label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(max by (batch, role) (bitnet_rdfaxid_latency_milliseconds), \"d\", \"Intel Core 7 240H\", \"role\", \"cpu\"), \"d\", \"NVIDIA RTX 5060 Laptop\", \"role\", \"gpu\"), \"d\", \"AMD Kria KV260 kit\", \"role\", \"kv\"), \"d\", \"Alveo U50 (RD-FAXID) ≈\", \"role\", \"fpga\"), \"o\", \"1\", \"role\", \"cpu\"), \"o\", \"2\", \"role\", \"gpu\"), \"o\", \"3\", \"role\", \"kv\"), \"o\", \"4\", \"role\", \"fpga\"), \"p\", \"00001\", \"batch\", \"1\"), \"b\", \"1\", \"batch\", \"1\"), \"p\", \"00010\", \"batch\", \"10\"), \"b\", \"10\", \"batch\", \"10\"), \"p\", \"00100\", \"batch\", \"100\"), \"b\", \"100\", \"batch\", \"100\"), \"p\", \"01000\", \"batch\", \"1000\"), \"b\", \"1,000\", \"batch\", \"1000\"), \"p\", \"10000\", \"batch\", \"10000\"), \"b\", \"10,000\", \"batch\", \"10000\"), \"k\", \"\", \"p\", \"o\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus_ds"
+          },
+          "refId": "B",
+          "expr": "max by (k, b, d) (label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(max by (batch, role) (bitnet_rdfaxid_predictions_per_second), \"d\", \"Intel Core 7 240H\", \"role\", \"cpu\"), \"d\", \"NVIDIA RTX 5060 Laptop\", \"role\", \"gpu\"), \"d\", \"AMD Kria KV260 kit\", \"role\", \"kv\"), \"d\", \"Alveo U50 (RD-FAXID) ≈\", \"role\", \"fpga\"), \"o\", \"1\", \"role\", \"cpu\"), \"o\", \"2\", \"role\", \"gpu\"), \"o\", \"3\", \"role\", \"kv\"), \"o\", \"4\", \"role\", \"fpga\"), \"p\", \"00001\", \"batch\", \"1\"), \"b\", \"1\", \"batch\", \"1\"), \"p\", \"00010\", \"batch\", \"10\"), \"b\", \"10\", \"batch\", \"10\"), \"p\", \"00100\", \"batch\", \"100\"), \"b\", \"100\", \"batch\", \"100\"), \"p\", \"01000\", \"batch\", \"1000\"), \"b\", \"1,000\", \"batch\", \"1000\"), \"p\", \"10000\", \"batch\", \"10000\"), \"b\", \"10,000\", \"batch\", \"10000\"), \"k\", \"\", \"p\", \"o\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus_ds"
+          },
+          "refId": "C",
+          "expr": "max by (k, b, d) (label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(max by (batch, role) (bitnet_rdfaxid_power_watts), \"d\", \"Intel Core 7 240H\", \"role\", \"cpu\"), \"d\", \"NVIDIA RTX 5060 Laptop\", \"role\", \"gpu\"), \"d\", \"AMD Kria KV260 kit\", \"role\", \"kv\"), \"d\", \"Alveo U50 (RD-FAXID) ≈\", \"role\", \"fpga\"), \"o\", \"1\", \"role\", \"cpu\"), \"o\", \"2\", \"role\", \"gpu\"), \"o\", \"3\", \"role\", \"kv\"), \"o\", \"4\", \"role\", \"fpga\"), \"p\", \"00001\", \"batch\", \"1\"), \"b\", \"1\", \"batch\", \"1\"), \"p\", \"00010\", \"batch\", \"10\"), \"b\", \"10\", \"batch\", \"10\"), \"p\", \"00100\", \"batch\", \"100\"), \"b\", \"100\", \"batch\", \"100\"), \"p\", \"01000\", \"batch\", \"1000\"), \"b\", \"1,000\", \"batch\", \"1000\"), \"p\", \"10000\", \"batch\", \"10000\"), \"b\", \"10,000\", \"batch\", \"10000\"), \"k\", \"\", \"p\", \"o\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus_ds"
+          },
+          "refId": "D",
+          "expr": "max by (k, b, d) (label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(max by (batch, role) (bitnet_rdfaxid_energy_per_prediction_microjoules), \"d\", \"Intel Core 7 240H\", \"role\", \"cpu\"), \"d\", \"NVIDIA RTX 5060 Laptop\", \"role\", \"gpu\"), \"d\", \"AMD Kria KV260 kit\", \"role\", \"kv\"), \"d\", \"Alveo U50 (RD-FAXID) ≈\", \"role\", \"fpga\"), \"o\", \"1\", \"role\", \"cpu\"), \"o\", \"2\", \"role\", \"gpu\"), \"o\", \"3\", \"role\", \"kv\"), \"o\", \"4\", \"role\", \"fpga\"), \"p\", \"00001\", \"batch\", \"1\"), \"b\", \"1\", \"batch\", \"1\"), \"p\", \"00010\", \"batch\", \"10\"), \"b\", \"10\", \"batch\", \"10\"), \"p\", \"00100\", \"batch\", \"100\"), \"b\", \"100\", \"batch\", \"100\"), \"p\", \"01000\", \"batch\", \"1000\"), \"b\", \"1,000\", \"batch\", \"1000\"), \"p\", \"10000\", \"batch\", \"10000\"), \"b\", \"10,000\", \"batch\", \"10000\"), \"k\", \"\", \"p\", \"o\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus_ds"
+          },
+          "refId": "E",
+          "expr": "max by (k, b, d) (label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(max by (batch, role) (bitnet_rdfaxid_predictions_per_second_per_watt), \"d\", \"Intel Core 7 240H\", \"role\", \"cpu\"), \"d\", \"NVIDIA RTX 5060 Laptop\", \"role\", \"gpu\"), \"d\", \"AMD Kria KV260 kit\", \"role\", \"kv\"), \"d\", \"Alveo U50 (RD-FAXID) ≈\", \"role\", \"fpga\"), \"o\", \"1\", \"role\", \"cpu\"), \"o\", \"2\", \"role\", \"gpu\"), \"o\", \"3\", \"role\", \"kv\"), \"o\", \"4\", \"role\", \"fpga\"), \"p\", \"00001\", \"batch\", \"1\"), \"b\", \"1\", \"batch\", \"1\"), \"p\", \"00010\", \"batch\", \"10\"), \"b\", \"10\", \"batch\", \"10\"), \"p\", \"00100\", \"batch\", \"100\"), \"b\", \"100\", \"batch\", \"100\"), \"p\", \"01000\", \"batch\", \"1000\"), \"b\", \"1,000\", \"batch\", \"1000\"), \"p\", \"10000\", \"batch\", \"10000\"), \"b\", \"10,000\", \"batch\", \"10000\"), \"k\", \"\", \"p\", \"o\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus_ds"
+          },
+          "refId": "F",
+          "expr": "max by (k, b, d) (label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(max by (batch, role) (bitnet_rdfaxid_predictions_per_second_per_usd), \"d\", \"Intel Core 7 240H\", \"role\", \"cpu\"), \"d\", \"NVIDIA RTX 5060 Laptop\", \"role\", \"gpu\"), \"d\", \"AMD Kria KV260 kit\", \"role\", \"kv\"), \"d\", \"Alveo U50 (RD-FAXID) ≈\", \"role\", \"fpga\"), \"o\", \"1\", \"role\", \"cpu\"), \"o\", \"2\", \"role\", \"gpu\"), \"o\", \"3\", \"role\", \"kv\"), \"o\", \"4\", \"role\", \"fpga\"), \"p\", \"00001\", \"batch\", \"1\"), \"b\", \"1\", \"batch\", \"1\"), \"p\", \"00010\", \"batch\", \"10\"), \"b\", \"10\", \"batch\", \"10\"), \"p\", \"00100\", \"batch\", \"100\"), \"b\", \"100\", \"batch\", \"100\"), \"p\", \"01000\", \"batch\", \"1000\"), \"b\", \"1,000\", \"batch\", \"1000\"), \"p\", \"10000\", \"batch\", \"10000\"), \"b\", \"10,000\", \"batch\", \"10000\"), \"k\", \"\", \"p\", \"o\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "k"
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "k": true
+            },
+            "indexByName": {
+              "b": 0,
+              "d": 1,
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4,
+              "Value #D": 5,
+              "Value #E": 6,
+              "Value #F": 7
+            },
+            "renameByName": {
+              "b": "Batch",
+              "d": "Device",
+              "Value #A": "Median call latency (ms)",
+              "Value #B": "Throughput (predictions/s)",
+              "Value #C": "Mean active power (W)",
+              "Value #D": "Total energy (µJ/prediction)",
+              "Value #E": "Energy efficiency (predictions/s/W)",
+              "Value #F": "Cost efficiency (predictions/s/US$)"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Median call latency (ms)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0.123144": {
+                        "text": "0.123144",
+                        "index": 0
+                      },
+                      "0.113382": {
+                        "text": "0.113382",
+                        "index": 1
+                      },
+                      "0.212219": {
+                        "text": "0.212219",
+                        "index": 2
+                      },
+                      "0.384765": {
+                        "text": "0.384765",
+                        "index": 3
+                      },
+                      "2.212879": {
+                        "text": "2.212879",
+                        "index": 4
+                      },
+                      "0.84837": {
+                        "text": "0.848370",
+                        "index": 5
+                      },
+                      "0.670039": {
+                        "text": "0.670039",
+                        "index": 6
+                      },
+                      "0.765747": {
+                        "text": "0.765747",
+                        "index": 7
+                      },
+                      "0.799574": {
+                        "text": "0.799574",
+                        "index": 8
+                      },
+                      "1.200941": {
+                        "text": "1.200941",
+                        "index": 9
+                      },
+                      "0.00139": {
+                        "text": "0.001390",
+                        "index": 10
+                      },
+                      "0.003011": {
+                        "text": "0.003011",
+                        "index": 11
+                      },
+                      "0.018401": {
+                        "text": "0.018401",
+                        "index": 12
+                      },
+                      "0.168803": {
+                        "text": "0.168803",
+                        "index": 13
+                      },
+                      "1.673652": {
+                        "text": "1.673652",
+                        "index": 14
+                      },
+                      "0.54": {
+                        "text": "≈0.54",
+                        "index": 15
+                      },
+                      "2.28": {
+                        "text": "≈2.28",
+                        "index": 16
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 190
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Throughput (predictions/s)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "8474": {
+                        "text": "8,474",
+                        "index": 0
+                      },
+                      "76503": {
+                        "text": "76,503",
+                        "index": 1
+                      },
+                      "465915": {
+                        "text": "465,915",
+                        "index": 2
+                      },
+                      "2414950": {
+                        "text": "2,414,950",
+                        "index": 3
+                      },
+                      "5072056": {
+                        "text": "5,072,056",
+                        "index": 4
+                      },
+                      "1421": {
+                        "text": "1,421",
+                        "index": 5
+                      },
+                      "13472": {
+                        "text": "13,472",
+                        "index": 6
+                      },
+                      "125904": {
+                        "text": "125,904",
+                        "index": 7
+                      },
+                      "1274383": {
+                        "text": "1,274,383",
+                        "index": 8
+                      },
+                      "7890020": {
+                        "text": "7,890,020",
+                        "index": 9
+                      },
+                      "419041": {
+                        "text": "419,041",
+                        "index": 10
+                      },
+                      "2468385": {
+                        "text": "2,468,385",
+                        "index": 11
+                      },
+                      "5209654": {
+                        "text": "5,209,654",
+                        "index": 12
+                      },
+                      "5899040": {
+                        "text": "5,899,040",
+                        "index": 13
+                      },
+                      "5978925": {
+                        "text": "5,978,925",
+                        "index": 14
+                      },
+                      "1850000": {
+                        "text": "≈1,850,000",
+                        "index": 15
+                      },
+                      "4390000": {
+                        "text": "≈4,390,000",
+                        "index": 16
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 200
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mean active power (W)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "37.698": {
+                        "text": "37.698",
+                        "index": 0
+                      },
+                      "37.099": {
+                        "text": "37.099",
+                        "index": 1
+                      },
+                      "39.076": {
+                        "text": "39.076",
+                        "index": 2
+                      },
+                      "57.887": {
+                        "text": "57.887",
+                        "index": 3
+                      },
+                      "73.464": {
+                        "text": "73.464",
+                        "index": 4
+                      },
+                      "21.029": {
+                        "text": "21.029",
+                        "index": 5
+                      },
+                      "20.275": {
+                        "text": "20.275",
+                        "index": 6
+                      },
+                      "20.492": {
+                        "text": "20.492",
+                        "index": 7
+                      },
+                      "21.488": {
+                        "text": "21.488",
+                        "index": 8
+                      },
+                      "28.263": {
+                        "text": "28.263",
+                        "index": 9
+                      },
+                      "3.225": {
+                        "text": "3.225",
+                        "index": 10
+                      },
+                      "3.438": {
+                        "text": "3.438",
+                        "index": 11
+                      },
+                      "3.478": {
+                        "text": "3.478",
+                        "index": 12
+                      },
+                      "3.518": {
+                        "text": "3.518",
+                        "index": 13
+                      },
+                      "3.524": {
+                        "text": "3.524",
+                        "index": 14
+                      },
+                      "14.3": {
+                        "text": "14.3",
+                        "index": 16
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 178
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Total energy (µJ/prediction)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "4452.1519": {
+                        "text": "4,452.1519",
+                        "index": 0
+                      },
+                      "484.9854": {
+                        "text": "484.9854",
+                        "index": 1
+                      },
+                      "83.8805": {
+                        "text": "83.8805",
+                        "index": 2
+                      },
+                      "23.9779": {
+                        "text": "23.9779",
+                        "index": 3
+                      },
+                      "14.4864": {
+                        "text": "14.4864",
+                        "index": 4
+                      },
+                      "14798.1735": {
+                        "text": "14,798.1735",
+                        "index": 5
+                      },
+                      "1508.6845": {
+                        "text": "1,508.6845",
+                        "index": 6
+                      },
+                      "162.8061": {
+                        "text": "162.8061",
+                        "index": 7
+                      },
+                      "16.89": {
+                        "text": "16.8900",
+                        "index": 8
+                      },
+                      "3.5817": {
+                        "text": "3.5817",
+                        "index": 9
+                      },
+                      "7.6955": {
+                        "text": "7.6955",
+                        "index": 10
+                      },
+                      "1.3981": {
+                        "text": "1.3981",
+                        "index": 11
+                      },
+                      "0.6675": {
+                        "text": "0.6675",
+                        "index": 12
+                      },
+                      "0.5963": {
+                        "text": "0.5963",
+                        "index": 13
+                      },
+                      "0.5893": {
+                        "text": "0.5893",
+                        "index": 14
+                      },
+                      "7.7": {
+                        "text": "≈7.7",
+                        "index": 15
+                      },
+                      "3.25": {
+                        "text": "≈3.25",
+                        "index": 16
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 205
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Energy efficiency (predictions/s/W)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "225": {
+                        "text": "225",
+                        "index": 0
+                      },
+                      "2062": {
+                        "text": "2,062",
+                        "index": 1
+                      },
+                      "11922": {
+                        "text": "11,922",
+                        "index": 2
+                      },
+                      "41705": {
+                        "text": "41,705",
+                        "index": 3
+                      },
+                      "69030": {
+                        "text": "69,030",
+                        "index": 4
+                      },
+                      "68": {
+                        "text": "68",
+                        "index": 5
+                      },
+                      "663": {
+                        "text": "663",
+                        "index": 6
+                      },
+                      "6142": {
+                        "text": "6,142",
+                        "index": 7
+                      },
+                      "59207": {
+                        "text": "59,207",
+                        "index": 8
+                      },
+                      "279196": {
+                        "text": "279,196",
+                        "index": 9
+                      },
+                      "129945": {
+                        "text": "129,945",
+                        "index": 10
+                      },
+                      "715239": {
+                        "text": "715,239",
+                        "index": 11
+                      },
+                      "1498098": {
+                        "text": "1,498,098",
+                        "index": 12
+                      },
+                      "1676953": {
+                        "text": "1,676,953",
+                        "index": 13
+                      },
+                      "1696845": {
+                        "text": "1,696,845",
+                        "index": 14
+                      },
+                      "129000": {
+                        "text": "≈129,000",
+                        "index": 15
+                      },
+                      "307000": {
+                        "text": "≈307,000",
+                        "index": 16
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 258
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cost efficiency (predictions/s/US$)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "21.18": {
+                        "text": "21.18",
+                        "index": 0
+                      },
+                      "191.26": {
+                        "text": "191.26",
+                        "index": 1
+                      },
+                      "1164.79": {
+                        "text": "1,164.79",
+                        "index": 2
+                      },
+                      "6037.38": {
+                        "text": "6,037.38",
+                        "index": 3
+                      },
+                      "12680.14": {
+                        "text": "12,680.14",
+                        "index": 4
+                      },
+                      "2.59": {
+                        "text": "2.59",
+                        "index": 5
+                      },
+                      "24.54": {
+                        "text": "24.54",
+                        "index": 6
+                      },
+                      "229.33": {
+                        "text": "229.33",
+                        "index": 7
+                      },
+                      "2321.28": {
+                        "text": "2,321.28",
+                        "index": 8
+                      },
+                      "14371.62": {
+                        "text": "14,371.62",
+                        "index": 9
+                      },
+                      "1682.89": {
+                        "text": "1,682.89",
+                        "index": 10
+                      },
+                      "9913.19": {
+                        "text": "9,913.19",
+                        "index": 11
+                      },
+                      "20922.31": {
+                        "text": "20,922.31",
+                        "index": 12
+                      },
+                      "23690.93": {
+                        "text": "23,690.93",
+                        "index": 13
+                      },
+                      "24011.75": {
+                        "text": "24,011.75",
+                        "index": 14
+                      },
+                      "630": {
+                        "text": "≈630",
+                        "index": 15
+                      },
+                      "1530": {
+                        "text": "≈1,530",
+                        "index": 16
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 256
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Device"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Intel Core 7 240H": {
+                        "color": "#27B3A6",
+                        "index": 0
+                      },
+                      "NVIDIA RTX 5060 Laptop": {
+                        "color": "#8B5CF6",
+                        "index": 1
+                      },
+                      "AMD Kria KV260 kit": {
+                        "color": "#E8930C",
+                        "index": 2
+                      },
+                      "Alveo U50 (RD-FAXID) ≈": {
+                        "color": "#FF3D7F",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Batch"
+            },
+            "properties": [
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 62
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        }
+      }
+    }
+  ]
+}

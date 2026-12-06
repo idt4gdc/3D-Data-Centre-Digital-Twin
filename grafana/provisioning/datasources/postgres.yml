@@ -1,0 +1,22 @@
+apiVersion: 1
+
+# Ortağın PostgreSQL'i (compose servisi partner-postgres), panolarının kullandığı uid ile. Bilgiler .env'den
+# Grafana'nın ortam değişkenleriyle gelir.
+datasources:
+  - name: iDT4GDC Postgres
+    uid: postgres-ops
+    type: postgres
+    access: proxy
+    url: partner-postgres:5432
+    user: $PARTNER_PG_USER
+    editable: false
+    secureJsonData:
+      password: $PARTNER_PG_PASSWORD
+    jsonData:
+      database: $PARTNER_PG_DB
+      sslmode: disable
+      postgresVersion: 1600
+      timescaledb: false
+      maxOpenConns: 20
+      maxIdleConns: 5
+      connMaxLifetime: 14400

@@ -1,0 +1,277 @@
+{
+  "servers": [
+    {
+      "name": "K1-U11",
+      "rack": "K1",
+      "U": 11.0,
+      "n": 4,
+      "idle": 350.0,
+      "pmax": 1410.0,
+      "model": "SYS-740GP-TNRT (4\u00d7 A100)",
+      "gm": "NVIDIA A100 80GB PCIe"
+    },
+    {
+      "name": "K1-U15",
+      "rack": "K1",
+      "U": 15.0,
+      "n": 4,
+      "idle": 350.0,
+      "pmax": 1410.0,
+      "model": "SYS-740GP-TNRT (4\u00d7 A100)",
+      "gm": "NVIDIA A100 80GB PCIe"
+    },
+    {
+      "name": "K2-U01",
+      "rack": "K2",
+      "U": 1.0,
+      "n": 2,
+      "idle": 250.0,
+      "pmax": 1034.0,
+      "model": "PowerEdge R760xa (2\u00d7 L40S)",
+      "gm": "NVIDIA L40S 48GB"
+    },
+    {
+      "name": "K2-U03",
+      "rack": "K2",
+      "U": 3.0,
+      "n": 2,
+      "idle": 250.0,
+      "pmax": 1034.0,
+      "model": "PowerEdge R760xa (2\u00d7 L40S)",
+      "gm": "NVIDIA L40S 48GB"
+    },
+    {
+      "name": "K2-U05",
+      "rack": "K2",
+      "U": 5.0,
+      "n": 4,
+      "idle": 214.0,
+      "pmax": 627.92,
+      "model": "PowerEdge R760 (4\u00d7 L4)",
+      "gm": "NVIDIA L4 24GB"
+    },
+    {
+      "name": "K2-U16",
+      "rack": "K2",
+      "U": 16.0,
+      "n": 2,
+      "idle": 250.0,
+      "pmax": 1034.0,
+      "model": "PowerEdge R760xa (2\u00d7 L40S)",
+      "gm": "NVIDIA L40S 48GB"
+    },
+    {
+      "name": "K2-U18",
+      "rack": "K2",
+      "U": 18.0,
+      "n": 4,
+      "idle": 214.0,
+      "pmax": 627.92,
+      "model": "PowerEdge R760 (4\u00d7 L4)",
+      "gm": "NVIDIA L4 24GB"
+    },
+    {
+      "name": "K3-U06",
+      "rack": "K3",
+      "U": 6.0,
+      "n": 2,
+      "idle": 280.0,
+      "pmax": 1175.0,
+      "model": "PowerEdge R760xa (2\u00d7 H100 NVL)",
+      "gm": "NVIDIA H100 NVL 94GB"
+    },
+    {
+      "name": "K3-U14",
+      "rack": "K3",
+      "U": 14.0,
+      "n": 2,
+      "idle": 250.0,
+      "pmax": 1034.0,
+      "model": "PowerEdge R760xa (2\u00d7 L40S)",
+      "gm": "NVIDIA L40S 48GB"
+    },
+    {
+      "name": "K4-U12",
+      "rack": "K4",
+      "U": 12.0,
+      "n": 4,
+      "idle": 350.0,
+      "pmax": 1410.0,
+      "model": "SYS-740GP-TNRT (4\u00d7 A100)",
+      "gm": "NVIDIA A100 80GB PCIe"
+    }
+  ],
+  "runs": {
+    "10": {
+      "base": {
+        "kw": 3.6632379999999993,
+        "servers_on": 10,
+        "gpus_alloc": 10,
+        "util": 29.999999999999993,
+        "per": [
+          { "p": 429.5, "on": true, "load": 0.3, "gpus": 1 },
+          { "p": 429.5, "on": true, "load": 0.3, "gpus": 1 },
+          { "p": 367.6, "on": true, "load": 0.3, "gpus": 1 },
+          { "p": 367.6, "on": true, "load": 0.3, "gpus": 1 },
+          { "p": 245.04399999999998, "on": true, "load": 0.3, "gpus": 1 },
+          { "p": 367.6, "on": true, "load": 0.3, "gpus": 1 },
+          { "p": 245.04399999999998, "on": true, "load": 0.3, "gpus": 1 },
+          { "p": 414.25, "on": true, "load": 0.3, "gpus": 1 },
+          { "p": 367.6, "on": true, "load": 0.3, "gpus": 1 },
+          { "p": 429.5, "on": true, "load": 0.3, "gpus": 1 }
+        ]
+      },
+      "off": {
+        "kw": 1.2553519999999998,
+        "servers_on": 3,
+        "gpus_alloc": 10,
+        "util": 30.0,
+        "per": [
+          { "p": 509.0, "on": true, "load": 0.6, "gpus": 2 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 338.176, "on": true, "load": 1.2, "gpus": 4 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 338.176, "on": true, "load": 1.2, "gpus": 4 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 }
+        ]
+      },
+      "ra": {
+        "kw": 0.61444,
+        "servers_on": 1,
+        "gpus_alloc": 3,
+        "util": 100.0,
+        "per": [
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 524.4399999999999, "on": true, "load": 3.0, "gpus": 3 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 }
+        ]
+      },
+      "jobs": 10,
+      "demand": 3.0,
+      "rt": {
+        "kw": 2.2352074444444443,
+        "servers_on": 5,
+        "gpus_alloc": 5,
+        "util": 59.999999999999986,
+        "slow": 0.078,
+        "alloc": {
+          "NVIDIA A100 80GB PCIe": 4,
+          "NVIDIA L40S 48GB": 3,
+          "NVIDIA L4 24GB": 2,
+          "NVIDIA H100 NVL 94GB": 1
+        },
+        "per": [
+          { "p": 668.0, "on": true, "load": 1.2, "gpus": 2 },
+          { "p": 10.0, "on": false, "load": 0.0, "gpus": 0 },
+          { "p": 602.8, "on": true, "load": 0.8999999999999999, "gpus": 1 },
+          { "p": 10.0, "on": false, "load": 0.0, "gpus": 0 },
+          { "p": 276.08799999999997, "on": true, "load": 0.6, "gpus": 1 },
+          { "p": 10.0, "on": false, "load": 0.0, "gpus": 0 },
+          { "p": 214.0, "on": true, "load": 0.0, "gpus": 0 },
+          { "p": 414.25, "on": true, "load": 0.3, "gpus": 1 },
+          { "p": 10.0, "on": false, "load": 0.0, "gpus": 0 },
+          { "p": 10.0, "on": false, "load": 0.0, "gpus": 0 }
+        ]
+      }
+    },
+    "20": {
+      "base": {
+        "kw": 4.389069999999999,
+        "servers_on": 10,
+        "gpus_alloc": 20,
+        "util": 29.999999999999993,
+        "per": [
+          { "p": 588.5, "on": true, "load": 0.8999999999999999, "gpus": 3 },
+          { "p": 588.5, "on": true, "load": 0.8999999999999999, "gpus": 3 },
+          { "p": 485.2, "on": true, "load": 0.6, "gpus": 2 },
+          { "p": 485.2, "on": true, "load": 0.6, "gpus": 2 },
+          {
+            "p": 307.13199999999995,
+            "on": true,
+            "load": 0.8999999999999999,
+            "gpus": 3
+          },
+          { "p": 367.6, "on": true, "load": 0.3, "gpus": 1 },
+          { "p": 276.08799999999997, "on": true, "load": 0.6, "gpus": 2 },
+          { "p": 414.25, "on": true, "load": 0.3, "gpus": 1 },
+          { "p": 367.6, "on": true, "load": 0.3, "gpus": 1 },
+          { "p": 509.0, "on": true, "load": 0.6, "gpus": 2 }
+        ]
+      },
+      "off": {
+        "kw": 2.730352,
+        "servers_on": 5,
+        "gpus_alloc": 20,
+        "util": 30.0,
+        "per": [
+          { "p": 668.0, "on": true, "load": 1.2, "gpus": 4 },
+          { "p": 668.0, "on": true, "load": 1.2, "gpus": 4 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 338.176, "on": true, "load": 1.2, "gpus": 4 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 338.176, "on": true, "load": 1.2, "gpus": 4 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 668.0, "on": true, "load": 1.2, "gpus": 4 }
+        ]
+      },
+      "ra": {
+        "kw": 1.1288799999999999,
+        "servers_on": 2,
+        "gpus_alloc": 6,
+        "util": 100.0,
+        "per": [
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 627.92, "on": true, "load": 4, "gpus": 4 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 420.96, "on": true, "load": 2.0, "gpus": 2 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 },
+          { "p": 10.0, "on": false, "load": 0, "gpus": 0 }
+        ]
+      },
+      "jobs": 20,
+      "demand": 6.0,
+      "rt": {
+        "kw": 3.015789444444444,
+        "servers_on": 5,
+        "gpus_alloc": 8,
+        "util": 75.0,
+        "slow": 0.078,
+        "alloc": {
+          "NVIDIA A100 80GB PCIe": 8,
+          "NVIDIA L40S 48GB": 5,
+          "NVIDIA L4 24GB": 5,
+          "NVIDIA H100 NVL 94GB": 2
+        },
+        "per": [
+          { "p": 986.0, "on": true, "load": 2.4, "gpus": 3 },
+          { "p": 10.0, "on": false, "load": 0.0, "gpus": 0 },
+          { "p": 838.0, "on": true, "load": 1.5, "gpus": 2 },
+          { "p": 10.0, "on": false, "load": 0.0, "gpus": 0 },
+          { "p": 369.21999999999997, "on": true, "load": 1.5, "gpus": 2 },
+          { "p": 10.0, "on": false, "load": 0.0, "gpus": 0 },
+          { "p": 214.0, "on": true, "load": 0.0, "gpus": 0 },
+          { "p": 548.5, "on": true, "load": 0.6, "gpus": 1 },
+          { "p": 10.0, "on": false, "load": 0.0, "gpus": 0 },
+          { "p": 10.0, "on": false, "load": 0.0, "gpus": 0 }
+        ]
+      }
+    }
+  }
+}

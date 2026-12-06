@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- bn-light: menü sayfaları her zaman açık tema, beyaz zemin (sistem koyu modda olsa da) -->
+<script>document.documentElement.setAttribute("data-theme","light")</script>
+<style>:root{--bg:#ffffff !important}html,body{background:#ffffff}</style>
+<!-- /bn-light -->
+<title>Forecasting</title>
+<link rel="icon" href="data:,">
+<style>
+/* Ortağın Grafana panosu (menüsüz kopya, uid idt4-forecasting-embed) kendi vekil sunucumuz üzerinden (../grafana/).
+   Yerleşim: üstte 64 px başlık şeridi (sağdaki TR düğmesi burada kalır), altta 64 px şerit (Home düğmesi burada kalır),
+   arada pano. Böylece iframe hiçbir düğmenin altına girmez. Kaynak: twin-grafana-export/web/src/grafanaPage.ts. */
+:root{color-scheme:light;--fg:#16201e;--mute:#5d6b68;--line:#e2e7e5;--accent:#0f8a7a;--err:#b42318;--errbg:#fef3f2}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;color:var(--fg);font:15px/1.4 system-ui,"Segoe UI",sans-serif;overflow:hidden}
+.gf-head{flex:0 0 64px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 96px 0 16px;
+ border-bottom:1px solid var(--line);min-width:0}
+.gf-head h1{margin:0;font-size:19px;font-weight:650;white-space:nowrap}
+.gf-head p{margin:0;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.gf-sites{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.gf-sites button{font:500 13px/1 system-ui,"Segoe UI",sans-serif;padding:7px 14px;border:0;border-radius:999px;background:transparent;color:var(--mute);cursor:pointer}
+.gf-sites button:hover{color:var(--fg)}
+.gf-sites button[aria-pressed="true"]{background:var(--accent);color:#ffffff}
+.gf-sites button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gf-main{position:relative;flex:1 1 auto;min-height:0}
+.gf-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#ffffff}
+.gf-frame[hidden]{display:none}
+.gf-state{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#ffffff}
+.gf-state[hidden]{display:none}
+.gf-load{display:flex;align-items:center;gap:12px;color:var(--mute)}
+.gf-spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:gf-spin 0.9s linear infinite}
+@keyframes gf-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.gf-spin{animation:none}}
+.gf-err{max-width:520px;border:1px solid #fecdca;background:var(--errbg);border-radius:10px;padding:18px 20px}
+.gf-err h2{margin:0 0 6px;font-size:16px;color:var(--err)}
+.gf-err p{margin:0 0 12px;color:var(--fg)}
+.gf-err code{font-size:13px;color:var(--mute)}
+.gf-err button{font:inherit;padding:6px 14px;border-radius:6px;border:1px solid var(--line);background:#ffffff;cursor:pointer}
+.gf-err button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gf-foot{flex:0 0 64px;box-sizing:border-box;display:flex;align-items:center;justify-content:flex-end;padding:0 16px 0 120px;
+ border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.gf-foot a{color:var(--accent)}
+</style>
+</head>
+<body data-uid="idt4-forecasting-embed" data-slug="solar-pv-forecasting" data-refresh="10s">
+<header class="gf-head">
+  <h1>Forecasting</h1>
+  <nav class="gf-sites" id="sites" aria-label="Location">
+    <button type="button" data-dc="London" data-site="london">London</button>
+    <button type="button" data-dc="Reading" data-site="reading">Reading</button>
+    <button type="button" data-dc="Edinburgh" data-site="edinburgh">Edinburgh</button>
+  </nav>
+</header>
+<main class="gf-main" id="content">
+  <iframe class="gf-frame" id="dashboard" title="Solar PV Forecasting dashboard" hidden></iframe>
+  <div class="gf-state" id="loading" role="status" aria-live="polite">
+    <div class="gf-load"><span class="gf-spin" aria-hidden="true"></span><span>Loading dashboard…</span></div>
+  </div>
+  <div class="gf-state" id="error" role="alert" hidden>
+    <div class="gf-err">
+      <h2>Dashboard unavailable</h2>
+      <p>Grafana could not be reached, so the Forecasting dashboard cannot be shown right now.</p>
+      <p><code id="error-detail"></code></p>
+      <button type="button" id="retry">Try again</button>
+    </div>
+  </div>
+</main>
+<footer class="gf-foot"><a id="open-new" href="#" target="_blank" rel="noopener">Open in Grafana</a></footer>
+<script>
+// Pano yükleyici (iki UK sayfasında aynı). Önce Grafana'ya hafif bir istek: pano kaydı gelmezse iframe hiç açılmaz,
+// sahte içerik yerine açık bir hata gösterilir. Yol her zaman göreli (../grafana/), alt yolda da çalışır.
+(function(){
+  var b=document.body.dataset, base="../grafana/";
+  var dashUrl=base+"d/"+b.uid+"/"+b.slug;
+  var frame=document.getElementById("dashboard"), loading=document.getElementById("loading");
+  var error=document.getElementById("error"), detail=document.getElementById("error-detail");
+  var timer=null;
+  // Konum düğmeleri: panonun data_centre değişkeni (kiosk modunda Grafana'nın değişken çubuğu gizli).
+  // Değer quote_literal(dc_name) olduğu için tırnaklı gider; solar_panel'i Grafana o konuma göre kendisi seçer.
+  var btns=[].slice.call(document.querySelectorAll("#sites button"));
+  var want=(new URLSearchParams(location.search).get("site")||"").toLowerCase();
+  var dc=(btns.filter(function(x){return x.dataset.site===want;})[0]||btns[1]).dataset.dc;
+  var embedUrl;
+  function updateBack(){ var a=document.querySelector(".bn-back"); if(a) a.href="../twin3d/hall.html?site="+dc.toLowerCase(); }
+  // bn-back bağlantısı bu betikten sonra geliyor: sayfa yüklenince de güncelle
+  document.addEventListener("DOMContentLoaded",updateBack);
+  function setSite(name){
+    dc=name;
+    var v="&var-data_centre="+encodeURIComponent("'"+dc+"'");
+    embedUrl=dashUrl+"?refresh="+b.refresh+"&kiosk&theme=light"+v;
+    document.getElementById("open-new").href=dashUrl.replace(b.uid, b.uid.replace(/-embed$/,""))+"?"+v.slice(1);
+    btns.forEach(function(x){ x.setAttribute("aria-pressed", String(x.dataset.dc===dc)); });
+    // Home düğmesi seçili konumun 3B salonuna döner
+    updateBack();
+    try{ var u=new URL(location.href); u.searchParams.set("site",dc.toLowerCase()); history.replaceState(null,"",u); }catch(e){}
+  }
+  btns.forEach(function(x){ x.addEventListener("click",function(){ if(x.dataset.dc!==dc){ setSite(x.dataset.dc); start(); } }); });
+  setSite(dc);
+  function fail(msg){
+    clearTimeout(timer); frame.hidden=true; frame.removeAttribute("src");
+    loading.hidden=true; detail.textContent=msg; error.hidden=false;
+  }
+  function start(){
+    clearTimeout(timer); error.hidden=true; loading.hidden=false; frame.hidden=true;
+    var ctl=("AbortController" in window)?new AbortController():null;
+    var t=setTimeout(function(){ if(ctl) ctl.abort(); },15000);
+    fetch(base+"api/dashboards/uid/"+encodeURIComponent(b.uid),{headers:{accept:"application/json"},cache:"no-store",signal:ctl?ctl.signal:undefined})
+      .then(function(r){
+        clearTimeout(t);
+        if(!r.ok) throw new Error(r.status===404?"Dashboard "+b.uid+" not found (HTTP 404)":"Grafana answered HTTP "+r.status);
+        return r.json();
+      })
+      .then(function(j){
+        if(!j||!j.dashboard) throw new Error("Unexpected answer from Grafana");
+        // Pano 30 s içinde yüklenmezse hata göster
+        timer=setTimeout(function(){ fail("No response from Grafana within 30 s"); },30000);
+        frame.onload=function(){ clearTimeout(timer); loading.hidden=true; frame.hidden=false; };
+        frame.src=embedUrl;
+        // iframe gizliyken bazı tarayıcılar yüklemeyi erteler; görünür ama yükleme katmanının altında tut
+        frame.hidden=false;
+      })
+      .catch(function(e){
+        clearTimeout(t);
+        fail(e&&e.name==="AbortError"?"No response from Grafana within 15 s":(e&&e.message)||"Network error");
+      });
+  }
+  document.getElementById("retry").addEventListener("click",start);
+  start();
+})();
+</script>
+<!-- bn-back -->
+<style>
+.bn-back{position:fixed;left:16px;bottom:16px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;
+ padding:8px 14px;border-radius:999px;border:1px solid #2b3a37;background:rgba(13,18,21,.88);color:#e3ece9;
+ font:500 14px/1 system-ui,"Segoe UI",sans-serif;text-decoration:none;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.bn-back:hover{border-color:#5ee0cf}.bn-back:focus-visible{outline:2px solid #5ee0cf;outline-offset:2px}
+</style>
+<a class="bn-back" href="../twin3d/hall.html?site=london" aria-label="Ana sayfa">&larr; Home</a>
+<!-- /bn-back -->
+<!-- bn-lang -->
+<style>
+.bn-lang{position:fixed;right:16px;top:16px;z-index:2147483000;display:inline-flex;align-items:center;
+ padding:8px 14px;border-radius:999px;border:1px solid #2b3a37;background:rgba(13,18,21,.88);color:#e3ece9;
+ font:600 14px/1 system-ui,"Segoe UI",sans-serif;letter-spacing:.04em;text-decoration:none;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+a.bn-lang:hover{border-color:#5ee0cf}a.bn-lang:focus-visible{outline:2px solid #5ee0cf;outline-offset:2px}
+.bn-lang.off{opacity:.4;box-shadow:none;cursor:default}
+</style>
+<span class="bn-lang off" lang="tr" aria-disabled="true" aria-label="Türkçe sürüm yok">TR</span>
+<!-- /bn-lang -->
+</body>
+</html>

@@ -1,0 +1,64 @@
+{
+  "data_centres": [
+    {
+      "key": "reading-dc",
+      "name": "Reading",
+      "location": "Reading, UK",
+      "ip_address": "10.20.11.10",
+      "source_type": "Prometheus Bridge",
+      "default_username": "ops_reading",
+      "default_password": "demo-pass",
+      "jwt_status": "Valid",
+      "stream_status": "Streaming telemetry",
+      "display_order": 1,
+      "user_visible": true,
+      "user_added": false,
+      "ss_ids": [3625]
+    },
+    {
+      "key": "london-dc",
+      "name": "London",
+      "location": "London, UK",
+      "ip_address": "10.20.13.10",
+      "source_type": "Local Telemetry Stream",
+      "default_username": "ops_london",
+      "default_password": "demo-pass",
+      "jwt_status": "Valid",
+      "stream_status": "Streaming telemetry",
+      "display_order": 2,
+      "user_visible": true,
+      "user_added": false,
+      "ss_ids": [22794]
+    },
+    {
+      "key": "edinburgh-dc",
+      "name": "Edinburgh",
+      "location": "Edinburgh, UK",
+      "ip_address": "10.20.14.10",
+      "source_type": "MQTT Edge Collector",
+      "default_username": "ops_edinburgh",
+      "default_password": "demo-pass",
+      "jwt_status": "Valid",
+      "stream_status": "Streaming telemetry",
+      "display_order": 3,
+      "user_visible": true,
+      "user_added": false,
+      "ss_ids": [27152]
+    },
+    {
+      "key": "cardiff-edge-lab",
+      "name": "Cardiff Edge Lab",
+      "location": "Cardiff, UK",
+      "ip_address": "10.20.15.10",
+      "source_type": "MQTT Edge Collector",
+      "default_username": "edge_ops",
+      "default_password": "demo-pass",
+      "jwt_status": "Valid",
+      "stream_status": "Awaiting activation",
+      "display_order": 4,
+      "user_visible": false,
+      "user_added": true,
+      "ss_ids": []
+    }
+  ]
+}

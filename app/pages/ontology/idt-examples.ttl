@@ -1,0 +1,556 @@
+#  IDT ontology — example data (v0.2)
+#  A few examples that show the patterns. Fixed values come from the data inventory (§ numbers in the comments).
+#  TELEMETRY OBSERVATION VALUES AND TIMES ARE ILLUSTRATIVE: the inventory holds no individual readings.
+#  Real instances should be generated from the data (NetBox, configuration, Prometheus), not written into the ontology by hand.
+
+@prefix idt:    <https://w3id.org/idt4gdc/ontology#> .
+@prefix op:     <https://w3id.org/idt4gdc/ontology/property/> .
+@prefix idtu:   <https://w3id.org/idt4gdc/vocab/unit/> .
+@prefix ref:    <https://w3id.org/idt4gdc/data/ref/> .
+@prefix proc:   <https://w3id.org/idt4gdc/data/procedure/> .
+@prefix doc:    <https://w3id.org/idt4gdc/doc/> .
+@prefix ev:     <https://w3id.org/idt4gdc/vocab/evidence/> .
+@prefix real:   <https://w3id.org/idt4gdc/vocab/realization/> .
+@prefix dstat:  <https://w3id.org/idt4gdc/vocab/deviceStatus/> .
+@prefix integ:  <https://w3id.org/idt4gdc/vocab/integrationRole/> .
+@prefix skind:  <https://w3id.org/idt4gdc/vocab/sensorKind/> .
+@prefix sev:    <https://w3id.org/idt4gdc/vocab/alertSeverity/> .
+@prefix cont:   <https://w3id.org/idt4gdc/vocab/containmentType/> .
+@prefix side:   <https://w3id.org/idt4gdc/vocab/feedSide/> .
+@prefix form:   <https://w3id.org/idt4gdc/vocab/formFactor/> .
+@prefix hl:     <https://w3id.org/idt4gdc/vocab/heightLevel/> .
+@prefix stat:   <https://w3id.org/idt4gdc/vocab/statistic/> .
+@prefix mb:     <https://w3id.org/idt4gdc/vocab/measurementBoundary/> .
+@prefix agg:    <https://w3id.org/idt4gdc/vocab/aggregation/> .
+@prefix pk:     <https://w3id.org/idt4gdc/vocab/processorKind/> .
+@prefix afmt:   <https://w3id.org/idt4gdc/vocab/artifactFormat/> .
+@prefix poolk:  <https://w3id.org/idt4gdc/vocab/poolKind/> .
+@prefix red:    <https://w3id.org/idt4gdc/vocab/redundancyScheme/> .
+@prefix mscope: <https://w3id.org/idt4gdc/vocab/meterScope/> .
+@prefix robj:   <https://w3id.org/idt4gdc/vocab/routingObjective/> .
+@prefix wstate: <https://w3id.org/idt4gdc/vocab/workloadState/> .
+@prefix d:      <https://w3id.org/idt4gdc/data/> .
+@prefix site:   <https://w3id.org/idt4gdc/data/site/> .
+@prefix room:   <https://w3id.org/idt4gdc/data/idt-bitnet/room/> .
+@prefix rack:   <https://w3id.org/idt4gdc/data/idt-bitnet/rack/> .
+@prefix dev:    <https://w3id.org/idt4gdc/data/idt-bitnet/device/> .
+@prefix feed:   <https://w3id.org/idt4gdc/data/idt-bitnet/feed/> .
+@prefix pdu:    <https://w3id.org/idt4gdc/data/idt-bitnet/pdu/> .
+@prefix grp:    <https://w3id.org/idt4gdc/data/idt-bitnet/group/> .
+@prefix pt:     <https://w3id.org/idt4gdc/data/idt-bitnet/point/> .
+@prefix obs:    <https://w3id.org/idt4gdc/data/idt-bitnet/observation/> .
+@prefix type:   <https://w3id.org/idt4gdc/data/device-type/> .
+@prefix org:    <https://w3id.org/idt4gdc/data/org/> .
+@prefix ef:     <https://w3id.org/idt4gdc/data/emission-factor/> .
+@prefix ml:     <https://w3id.org/idt4gdc/data/ml/> .
+@prefix cfg:    <https://w3id.org/idt4gdc/data/exec-config/> .
+@prefix gpuh:   <https://w3id.org/idt4gdc/data/gpu-hall/> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix sosa:   <http://www.w3.org/ns/sosa/> .
+@prefix qudt:   <http://qudt.org/schema/qudt/> .
+@prefix unit:   <http://qudt.org/vocab/unit/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix mls:    <http://www.w3.org/ns/mls#> .
+@prefix time:   <http://www.w3.org/2006/time#> .
+
+# =====================================================================================================
+# Organisations
+# =====================================================================================================
+
+org:bitnet a idt:Organization ; rdfs:label "Bitnet" .
+org:dell a idt:Manufacturer ; rdfs:label "Dell" .
+org:amd a idt:Manufacturer ; rdfs:label "AMD" .
+org:intel a idt:Manufacturer ; rdfs:label "Intel" .
+org:apc a idt:Manufacturer ; rdfs:label "APC" .
+
+# =====================================================================================================
+# Site, building, room, aisle (§4, §5)
+# =====================================================================================================
+
+site:idt-bitnet a idt:Site ;
+    idt:identifier "idt-bitnet" ;
+    rdfs:label "Bitnet odası"@tr , "Bitnet room"@en ;
+    idt:realizationKind real:physical ;
+    idt:operatedBy org:bitnet ;
+    idt:hasBuilding d:idt-bitnet\/building ;
+    idt:hasRoom room:bitnet-room ;
+    idt:timeZone "Europe/Istanbul" ;
+    idt:latitude  [ a qudt:QuantityValue ; qudt:numericValue 41.0 ; qudt:unit unit:DEG ;
+                    idt:evidenceKind ev:Assumed ; prov:wasDerivedFrom doc:assumptions ; idt:sourceLocator "D3.4 §3 Table 3" ] ;
+    idt:longitude [ a qudt:QuantityValue ; qudt:numericValue 29.0 ; qudt:unit unit:DEG ;
+                    idt:evidenceKind ev:Assumed ; prov:wasDerivedFrom doc:assumptions ; idt:sourceLocator "D3.4 §3 Table 3" ] ;
+    idt:distributionLossRatio [ a qudt:QuantityValue ; qudt:numericValue 0.10 ; qudt:unit unit:UNITLESS ;
+                    idt:evidenceKind ev:Assumed ; prov:wasDerivedFrom doc:assumptions ] ;
+    idt:hasEnergySystem d:idt-bitnet\/pv , d:idt-bitnet\/grid ;
+    idt:comparedAgainst site:reference-facility ;
+    rdfs:comment "timeZone değeri varsayımdır; şema taslağı §14 açık nokta 15."@tr ,
+        "The time zone is an assumption; see schema draft §14, open point 15."@en .
+
+d:idt-bitnet\/building a idt:Building ; rdfs:label "Bitnet binası"@tr , "Bitnet building"@en .
+
+room:bitnet-room a idt:Room ;
+    idt:identifier "bitnet-room" ;
+    rdfs:label "Küçük uç veri merkezi"@tr , "Small edge data centre"@en ;
+    idt:hasAisle room:hot-aisle ;
+    idt:supplyAirSetpoint [ a qudt:QuantityValue ; qudt:numericValue 21.0 ; qudt:unit unit:DEG_C ;
+                            idt:evidenceKind ev:Assumed ; prov:wasDerivedFrom doc:assumptions ] ;
+    idt:raisedFloorHeight [ a qudt:QuantityValue ; qudt:numericValue 0.40 ; qudt:unit unit:M ; idt:evidenceKind ev:Design ] ;
+    idt:wallHeight        [ a qudt:QuantityValue ; qudt:numericValue 3.0 ; qudt:unit unit:M ; idt:evidenceKind ev:Design ] .
+
+room:hot-aisle a idt:Aisle ;
+    idt:containmentType cont:hot ;
+    idt:width [ a qudt:QuantityValue ; qudt:numericValue 1.0 ; qudt:unit unit:M ; idt:evidenceKind ev:Design ] .
+
+site:reference-facility a idt:ReferenceFacility ;
+    idt:identifier "reference-facility" ;
+    idt:realizationKind real:hypothetical ;
+    idt:assumedCop [ a qudt:QuantityValue ; qudt:numericValue 2.2 ; qudt:unit unit:UNITLESS ;
+                     idt:evidenceKind ev:Assumed ; prov:wasDerivedFrom doc:assumptions ] ;
+    idt:boilerEfficiency [ a qudt:QuantityValue ; qudt:numericValue 0.9 ; qudt:unit unit:UNITLESS ;
+                     idt:evidenceKind ev:Assumed ; prov:wasDerivedFrom doc:assumptions ] .
+
+# =====================================================================================================
+# Rack row, racks, power feeds, power paths (§6, §16.3)
+# =====================================================================================================
+
+grp:row-1 a idt:RackRow ;
+    idt:hasMember rack:K1 , rack:K2 , dev:IRC-R1 , rack:K3 , rack:K4 .
+
+grp:path-A a idt:PowerPath ; rdfs:label "A yolu"@tr , "Path A"@en .
+grp:path-B a idt:PowerPath ; rdfs:label "B yolu"@tr , "Path B"@en .
+
+rack:K1 a idt:Rack ;
+    idt:identifier "K1" ;
+    idt:locatedIn room:bitnet-room ;
+    idt:inRow grp:row-1 ; idt:rowIndex 1 ;
+    idt:rackUnits 42 ;
+    idt:powerCapacity [ a qudt:QuantityValue ; qudt:numericValue 8.0 ; qudt:unit unit:KiloW ;
+                        idt:evidenceKind ev:Assumed ; prov:wasDerivedFrom doc:assumptions ] ;
+    idt:hasPowerFeed feed:K1-A , feed:K1-B ;
+    idt:hasPoint pt:K1-inlet-top .
+
+rack:K2 a idt:Rack ; idt:identifier "K2" ; idt:inRow grp:row-1 ; idt:rowIndex 2 .
+rack:K3 a idt:Rack ; idt:identifier "K3" ; idt:inRow grp:row-1 ; idt:rowIndex 4 .
+
+rack:K4 a idt:Rack ;
+    idt:identifier "K4" ;
+    idt:locatedIn room:bitnet-room ;
+    idt:inRow grp:row-1 ; idt:rowIndex 5 ;
+    idt:rackUnits 42 ;
+    idt:hasPowerFeed feed:K4-A , feed:K4-B .
+
+feed:K1-A a idt:PowerFeed ; idt:identifier "K1-A" ; idt:feedSide side:A ; idt:onPath grp:path-A ; idt:feeds pdu:K1-PDU-A ;
+    idt:powerCapacity [ a qudt:QuantityValue ; qudt:numericValue 8.87 ; qudt:unit unit:KiloW ;
+                        idt:evidenceKind ev:Assumed ; prov:wasDerivedFrom doc:assumptions ] .
+feed:K1-B a idt:PowerFeed ; idt:identifier "K1-B" ; idt:feedSide side:B ; idt:onPath grp:path-B ; idt:feeds pdu:K1-PDU-B .
+feed:K4-A a idt:PowerFeed ; idt:identifier "K4-A" ; idt:feedSide side:A ; idt:onPath grp:path-A ; idt:feeds pdu:K4-PDU-A .
+feed:K4-B a idt:PowerFeed ; idt:identifier "K4-B" ; idt:feedSide side:B ; idt:onPath grp:path-B ; idt:feeds pdu:K4-PDU-B .
+
+pdu:K1-PDU-A a idt:Pdu ; idt:identifier "K1-PDU-A" ; idt:installedIn rack:K1 ; idt:onPath grp:path-A .
+pdu:K1-PDU-B a idt:Pdu ; idt:identifier "K1-PDU-B" ; idt:installedIn rack:K1 ; idt:onPath grp:path-B .
+pdu:K4-PDU-A a idt:Pdu ; idt:identifier "K4-PDU-A" ; idt:installedIn rack:K4 ; idt:onPath grp:path-A ;
+    idt:feeds dev:K4-U25-PSU1 .
+pdu:K4-PDU-B a idt:Pdu ; idt:identifier "K4-PDU-B" ; idt:installedIn rack:K4 ; idt:onPath grp:path-B ;
+    idt:feeds dev:K4-U25-PSU2 .
+
+dev:UPS a idt:Ups ;
+    idt:identifier "UPS (20 kVA)" ;
+    idt:locatedIn room:bitnet-room ;
+    idt:ratedApparentPower [ a qudt:QuantityValue ; qudt:numericValue 20 ; qudt:unit unit:KiloV-A ;
+                             idt:evidenceKind ev:Assumed ; prov:wasDerivedFrom doc:assumptions ] ;
+    rdfs:comment "UPS → pano → besleme bağı envanterde açık değil; doğrulanana kadar feeds yazılmadı (§14 açık nokta 4, 12)."@tr ,
+        "The UPS → panel → feed link is not stated in the inventory, so no feeds triples are written until it is confirmed (§14, open points 4 and 12)."@en .
+
+# =====================================================================================================
+# Cooling unit and redundancy (§8, §16.3)
+# =====================================================================================================
+
+type:apc-acrd100 a idt:DeviceType ;
+    idt:modelName "APC InRow RD ACRD100" ;
+    idt:madeBy org:apc .
+
+dev:IRC-R1 a idt:CoolingUnit ;
+    idt:identifier "IRC-R1" ;
+    idt:hasType type:apc-acrd100 ;
+    idt:locatedIn room:bitnet-room ;
+    idt:inRow grp:row-1 ; idt:rowIndex 3 ;
+    idt:serves room:bitnet-room ;
+    idt:formFactor form:in_row ;
+    idt:coolingCapacity [ a qudt:QuantityValue ; qudt:numericValue 18 ; qudt:unit unit:KiloW ;
+                          idt:evidenceKind ev:Assumed ; prov:wasDerivedFrom doc:assumptions ] ;
+    idt:maxAirflow [ a qudt:QuantityValue ; qudt:numericValue 0.811 ; qudt:unit unit:M3-PER-SEC ;
+                     idt:evidenceKind ev:Measured ; prov:wasDerivedFrom doc:room-2022 ] ;
+    idt:assumedCop [ a qudt:QuantityValue ; qudt:numericValue 2.3 ; qudt:unit unit:UNITLESS ;
+                     idt:evidenceKind ev:Assumed ; prov:wasDerivedFrom doc:assumptions ] .
+
+grp:cooling-redundancy a idt:RedundancyGroup ;
+    idt:redundancyScheme red:N ;
+    idt:hasMember dev:IRC-R1 ;
+    rdfs:comment "Tek soğutucu: yedek soğutma yok."@tr , "Single cooling unit: no cooling redundancy."@en .
+
+# =====================================================================================================
+# Alveo server K4-U25 (§7, §9.5)
+# =====================================================================================================
+
+type:amd-alveo-u50 a idt:DeviceType ;
+    idt:modelName "AMD Alveo U50" ; idt:madeBy org:amd ;
+    idt:ratedPowerLimit [ a qudt:QuantityValue ; qudt:numericValue 75 ; qudt:unit unit:W ;
+                          idt:evidenceKind ev:Datasheet ; prov:wasDerivedFrom doc:alveo-u50-ds ; idt:sourceLocator "datasheet" ] .
+
+type:intel-xeon-gold-6230 a idt:DeviceType ;
+    idt:modelName "Intel Xeon Gold 6230" ; idt:madeBy org:intel .
+
+type:dell-r740-alveo-u50 a idt:DeviceType ;
+    idt:modelName "Dell PowerEdge R740 + AMD Alveo U50" ;
+    idt:madeBy org:dell ;
+    idt:uHeight 2 ;
+    idt:cpuSocketCount 2 ; idt:cpuCoreCount 40 ; idt:psuCount 2 ;
+    idt:hasComponentType type:intel-xeon-gold-6230 , type:amd-alveo-u50 ;
+    idt:idlePower [ a qudt:QuantityValue ; qudt:numericValue 198 ; qudt:unit unit:W ; idt:evidenceKind ev:Modelled ] ;
+    idt:maxPower  [ a qudt:QuantityValue ; qudt:numericValue 595 ; qudt:unit unit:W ; idt:evidenceKind ev:Modelled ] ;
+    idt:psuRating [ a qudt:QuantityValue ; qudt:numericValue 750 ; qudt:unit unit:W ;
+                    idt:evidenceKind ev:Assumed ; prov:wasDerivedFrom doc:assumptions ] ;
+    idt:memoryCapacity [ a qudt:QuantityValue ; qudt:numericValue 192 ; qudt:unit unit:GigaBYTE ;
+                         idt:evidenceKind ev:Assumed ; prov:wasDerivedFrom doc:assumptions ] ;
+    idt:storageDescription "2× 960 GB SATA SSD" ;
+    idt:networkDescription "2× 10 GbE SFP+" .
+
+dev:K4-U25 a idt:Device ;
+    idt:identifier "K4-U25" ;
+    idt:deviceStatus dstat:active ;
+    idt:integrationRole integ:fpga-host ;
+    idt:hasType type:dell-r740-alveo-u50 ;
+    idt:hasMounting dev:K4-U25-mounting ;
+    idt:hasComponent dev:K4-U25-CPU1 , dev:K4-U25-PSU1 , dev:K4-U25-PSU2 , dev:K4-U25-alveo ;
+    idt:hasBmc dev:K4-U25-bmc ;
+    idt:cabledTo dev:station-notebook .
+
+dev:K4-U25-mounting a idt:Mounting ; idt:inRack rack:K4 ; idt:uPosition 25 .
+
+dev:K4-U25-CPU1 a idt:Cpu ; idt:identifier "CPU1" ; idt:hasType type:intel-xeon-gold-6230 .
+dev:K4-U25-PSU1 a idt:PowerSupplyUnit ; idt:identifier "PSU1" ; idt:onPath grp:path-A .
+dev:K4-U25-PSU2 a idt:PowerSupplyUnit ; idt:identifier "PSU2" ; idt:onPath grp:path-B .
+dev:K4-U25-alveo a idt:AcceleratorCard ; idt:identifier "Alveo U50" ; idt:hasType type:amd-alveo-u50 .
+
+grp:K4-U25-psu a idt:RedundancyGroup ;
+    idt:redundancyScheme red:N-plus-1 ;
+    idt:hasMember dev:K4-U25-PSU1 , dev:K4-U25-PSU2 ;
+    rdfs:comment "PSU'lar farklı güç yollarında: yol düzeyinde de yedekli."@tr ,
+        "The PSUs sit on different power paths, so the device is also redundant at path level."@en .
+
+dev:K4-U25-bmc a idt:Bmc ;
+    sosa:hosts dev:K4-U25-CPU1-temp .
+
+dev:K4-U25-CPU1-temp a idt:BmcSensor ;
+    idt:identifier "CPU1 Temp" ;
+    idt:sensorKind skind:temperature ;
+    idt:monitorsComponent dev:K4-U25-CPU1 ;
+    sosa:observes op:ComponentTemperature ;
+    idt:upperNonCritical [ a qudt:QuantityValue ; qudt:numericValue 90 ; qudt:unit unit:DEG_C ;
+                           idt:evidenceKind ev:Assumed ; prov:wasDerivedFrom doc:assumptions ] ;
+    idt:upperCritical    [ a qudt:QuantityValue ; qudt:numericValue 100 ; qudt:unit unit:DEG_C ;
+                           idt:evidenceKind ev:Assumed ; prov:wasDerivedFrom doc:assumptions ] .
+
+# =====================================================================================================
+# Timeseries point and observations (§2.5, §16.1) — values are illustrative
+# =====================================================================================================
+
+pt:K1-inlet-top a idt:TimeseriesPoint ;
+    idt:isPointOf rack:K1 ;
+    sosa:observedProperty op:InletAirTemperature ;
+    idt:heightLevel hl:top ;
+    qudt:unit unit:DEG_C ;
+    idt:samplingInterval "PT5S"^^xsd:duration ;
+    idt:pointProducedBy proc:room-thermal-model ;
+    idt:evidenceKind ev:Modelled ;
+    idt:timeseriesReference [ a idt:TimeseriesReference ; idt:storeId "prometheus-idt" ; idt:seriesId "K1-inlet-top" ] .
+
+obs:K1-inlet-top-1 a idt:Observation ;
+    idt:fromPoint pt:K1-inlet-top ;
+    sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 27.4 ; qudt:unit unit:DEG_C ] ;
+    sosa:resultTime "2026-11-27T10:00:05Z"^^xsd:dateTime .
+
+obs:K4-U25-cpu1-temp-1 a idt:Observation ;
+    sosa:hasFeatureOfInterest dev:K4-U25-CPU1 ;
+    sosa:observedProperty op:ComponentTemperature ;
+    sosa:madeBySensor dev:K4-U25-CPU1-temp ;
+    sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 61.5 ; qudt:unit unit:DEG_C ] ;
+    sosa:resultTime "2026-11-27T10:00:05Z"^^xsd:dateTime ;
+    idt:evidenceKind ev:Modelled .
+
+# 24-hour PUE: from meter differences, with the actual window (§16.2)
+dev:meter-facility a idt:EnergyMeter ;
+    idt:identifier "meter-facility" ;
+    idt:meterScope mscope:facility ;
+    idt:realizationKind real:simulated ;
+    idt:meters site:idt-bitnet .
+
+obs:pue-24h-1 a idt:Observation ;
+    sosa:hasFeatureOfInterest site:idt-bitnet ;
+    sosa:observedProperty op:PowerUsageEffectiveness ;
+    idt:timeWindow "PT24H"^^xsd:duration ;
+    idt:aggregation agg:energy-ratio ;
+    sosa:phenomenonTime [ a time:Interval ;
+        time:hasBeginning [ a time:Instant ; time:inXSDDateTimeStamp "2026-11-26T18:30:00Z"^^xsd:dateTimeStamp ] ;
+        time:hasEnd       [ a time:Instant ; time:inXSDDateTimeStamp "2026-11-27T10:00:00Z"^^xsd:dateTimeStamp ] ] ;
+    sosa:usedProcedure proc:kpi-model ;
+    sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 1.45 ; qudt:unit unit:UNITLESS ] ;
+    sosa:resultTime "2026-11-27T10:00:00Z"^^xsd:dateTime ;
+    idt:evidenceKind ev:Modelled ;
+    rdfs:comment "Simülatör 18:30'da yeniden başladığı için pencere 24 saatten kısadır (envanter açık nokta 2)."@tr ,
+        "The simulator restarted at 18:30, so the window is shorter than 24 hours (inventory open point 2)."@en .
+
+# =====================================================================================================
+# Alert rule and alert (§10)
+# =====================================================================================================
+
+d:alert-rule\/inlet_top_temperature a idt:AlertRule ;
+    idt:identifier "inlet_top_temperature" ;
+    idt:ruleProperty op:InletAirTemperature ;
+    idt:aggregation agg:min-over-window ;
+    idt:evaluationWindow "PT1M"^^xsd:duration ;
+    idt:warningThreshold  [ a qudt:QuantityValue ; qudt:numericValue 27 ; qudt:unit unit:DEG_C ; idt:evidenceKind ev:Configuration ] ;
+    idt:criticalThreshold [ a qudt:QuantityValue ; qudt:numericValue 30 ; qudt:unit unit:DEG_C ; idt:evidenceKind ev:Configuration ] .
+
+d:alert\/K1-inlet-1 a idt:Alert ;
+    idt:triggeredByRule d:alert-rule\/inlet_top_temperature ;
+    idt:raisedFor rack:K1 ;
+    idt:severity sev:warning ;
+    idt:observedValue [ a qudt:QuantityValue ; qudt:numericValue 27.4 ; qudt:unit unit:DEG_C ; idt:evidenceKind ev:Derived ] ;
+    idt:basedOnObservation obs:K1-inlet-top-1 ;
+    prov:generatedAtTime "2026-11-27T10:00:05Z"^^xsd:dateTime ;
+    idt:evidenceKind ev:Derived .
+
+# =====================================================================================================
+# Energy systems and emission factors (§9)
+# =====================================================================================================
+
+ef:etkb-2022 a idt:EmissionFactor ;
+    idt:emissionFactorValue [ a qudt:QuantityValue ; qudt:numericValue 0.474 ; qudt:unit unit:KiloGM-PER-KiloW-HR ;
+                              idt:evidenceKind ev:Reference ; prov:wasDerivedFrom doc:etkb-2022 ;
+                              idt:sourceLocator "electricity consumption emission factor" ] ;
+    idt:referenceYear "2022"^^xsd:gYear ;
+    idt:scopeDescription "Turkish grid, electricity consumption" .
+
+ef:d34-grid a idt:EmissionFactor ;
+    idt:emissionFactorValue [ a qudt:QuantityValue ; qudt:numericValue 0.431 ; qudt:unit unit:KiloGM-PER-KiloW-HR ;
+                              idt:evidenceKind ev:Reference ; prov:wasDerivedFrom doc:d34 ; idt:sourceLocator "§3 Table 3" ] .
+
+d:idt-bitnet\/grid a idt:GridConnection ;
+    idt:identifier "grid" ;
+    idt:usesEmissionFactor ef:etkb-2022 ;
+    idt:renewableShare [ a qudt:QuantityValue ; qudt:numericValue 0 ; qudt:unit unit:UNITLESS ;
+                         idt:evidenceKind ev:Assumed ; prov:wasDerivedFrom doc:assumptions ] .
+
+d:idt-bitnet\/pv a idt:PvSystem ;
+    idt:identifier "pv" ;
+    idt:realizationKind real:hypothetical ;
+    idt:peakPower [ a qudt:QuantityValue ; qudt:numericValue 20 ; qudt:unit unit:KiloW ;
+                    idt:evidenceKind ev:Assumed ; prov:wasDerivedFrom doc:assumptions ] ;
+    idt:specificYield [ a qudt:QuantityValue ; qudt:numericValue 1350 ; qudt:unit idtu:KiloW-HR-PER-KiloWp-YR ;
+                        idt:evidenceKind ev:Assumed ; prov:wasDerivedFrom doc:assumptions ] ;
+    rdfs:comment "hypothetical: GES'in fiziksel varlığı doğrulanmadı (§14 açık nokta 3)."@tr ,
+        "Hypothetical: the PV system's physical existence is not confirmed (§14, open point 3)."@en .
+
+# =====================================================================================================
+# FPGA station and model (§14) — values from the inventory
+# =====================================================================================================
+
+dev:station-notebook a idt:Notebook , idt:ComputePlatform ;
+    idt:identifier "station-notebook" ;
+    idt:cabledTo dev:station-kv260 .
+
+dev:station-kv260 a idt:FpgaBoard , idt:ComputePlatform ;
+    idt:identifier "station-kv260" ;
+    idt:hasProcessor dev:station-kv260-fpga .
+
+dev:station-kv260-fpga a idt:Processor ; idt:identifier "K26 FPGA" ; idt:processorKind pk:fpga .
+
+ml:xgb112-station a idt:Model ;
+    rdfs:label "XGBoost-112 (istasyon)"@tr , "XGBoost-112 (station)"@en ;
+    idt:basedOnAlgorithm ref:XGBoost ;
+    idt:addressesTask ref:fraud-detection ;
+    idt:hasHyperParameterSetting
+        [ a idt:HyperParameterSetting ; mls:specifiedBy ref:tree_count ; mls:hasValue 150 ] ,
+        [ a idt:HyperParameterSetting ; mls:specifiedBy ref:max_depth ; mls:hasValue 4 ] ;
+    idt:hasArtifact ml:fraud112-bitstream .
+
+ml:fraud112-bitstream a idt:ModelArtifact ;
+    idt:artifactFormat afmt:fpga-bitstream ;
+    idt:deployedOn dev:station-kv260 .
+
+ml:station-test a idt:Dataset ;
+    rdfs:label "İstasyon test kümesi"@tr , "Station test set"@en ;
+    idt:rowCount 6141 ; idt:featureCount 112 ;
+    rdfs:comment "RD-FAXID test kümesiyle ilişkisi doğrulanmalı (§14 açık nokta 8)."@tr ,
+        "Its relation to the RD-FAXID test set is still to be confirmed (§14, open point 8)."@en .
+
+ml:eval-xgb112-accuracy a idt:ModelEvaluation ;
+    idt:evaluatesModel ml:xgb112-station ;
+    mls:specifiedBy ref:accuracy ;
+    mls:hasValue 0.9308 ;
+    idt:onDataset ml:station-test ;
+    idt:evidenceKind ev:Measured ;
+    prov:wasDerivedFrom doc:fpga-package .
+
+ml:eval-xgb112-f1 a idt:ModelEvaluation ;
+    idt:evaluatesModel ml:xgb112-station ;
+    mls:specifiedBy ref:f1 ;
+    mls:hasValue 0.8681 ;
+    idt:onDataset ml:station-test ;
+    idt:evidenceKind ev:Measured ;
+    prov:wasDerivedFrom doc:fpga-package .
+
+# =====================================================================================================
+# D3.6: execution configuration and performance measurement (§15.2, §15.4)
+# =====================================================================================================
+
+dev:d36-kv260 a idt:FpgaBoard , idt:ComputePlatform ;
+    idt:identifier "d36-kv260" ;
+    idt:hasProcessor dev:d36-kv260-fpga .
+dev:d36-kv260-fpga a idt:Processor ; idt:identifier "KV260 FPGA (D3.6)" ; idt:processorKind pk:fpga .
+
+d:call-scenario\/c a idt:CallScenario ;
+    idt:identifier "c" ;
+    idt:addedLatency [ a qudt:QuantityValue ; qudt:numericValue 0.012 ; qudt:unit unit:MilliSEC ;
+                       idt:evidenceKind ev:Reference ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17a" ] .
+
+cfg:kv260-c a idt:ExecutionConfiguration ;
+    idt:identifier "KV260, C driver" ;
+    idt:onProcessor dev:d36-kv260-fpga ;
+    idt:viaCallPath d:call-scenario\/c .
+
+ml:xgb200-kv260 a idt:Model ;
+    rdfs:label "XGBoost-200 (KV260)"@tr , "XGBoost-200 (KV260)"@en ;
+    idt:basedOnAlgorithm ref:XGBoost ;
+    idt:addressesTask ref:fraud-detection ;
+    idt:hasHyperParameterSetting [ a idt:HyperParameterSetting ; mls:specifiedBy ref:tree_count ; mls:hasValue 200 ] .
+
+obs:d36-xgb200-latency a idt:PerformanceMeasurement ;
+    sosa:hasFeatureOfInterest cfg:kv260-c ;
+    idt:forModel ml:xgb200-kv260 ;
+    sosa:observedProperty op:Latency ;
+    idt:statistic stat:single ;
+    idt:batchSize 1 ;
+    sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 1.24 ; qudt:unit unit:MicroSEC ] ;
+    sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ;
+    idt:evidenceKind ev:RtlSimulation ;
+    prov:wasDerivedFrom doc:d36 ;
+    idt:sourceLocator "Table 17f" ;
+    rdfs:comment "resultTime olarak D3.6 V1.8 belge tarihi kullanıldı."@tr ,
+        "The D3.6 V1.8 document date is used as resultTime."@en .
+
+# -----------------------------------------------------------------------------------------------------
+# D3.6 Table 17b — like-for-like batch comparison (30-feature XGBoost model)
+# Latency = duration of one call; energy = per prediction. CPU and GPU: measured Python calls on the
+# same host (energy = measured package / board power × call time). KV260: post-route accelerator
+# schedule plus the host call time of each scenario (12 µs C driver; 0.40 ms PYNQ; 0.80 ms PYNQ+DMA).
+# -----------------------------------------------------------------------------------------------------
+
+dev:d36-laptop a idt:ComputePlatform ;
+    idt:identifier "d36-host" ;
+    idt:hasProcessor dev:d36-cpu , dev:d36-gpu .
+dev:d36-cpu a idt:Processor ; idt:identifier "AMD Ryzen 9 7940HS" ; idt:processorKind pk:cpu .
+dev:d36-gpu a idt:Processor ; idt:identifier "NVIDIA RTX 4070 Laptop" ; idt:processorKind pk:gpu .
+
+d:call-scenario\/pynq a idt:CallScenario ;
+    idt:identifier "pynq" ;
+    idt:addedLatency [ a qudt:QuantityValue ; qudt:numericValue 0.40 ; qudt:unit unit:MilliSEC ;
+                       idt:evidenceKind ev:Literature ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17a" ] .
+d:call-scenario\/pynq_dma a idt:CallScenario ;
+    idt:identifier "pynq_dma" ;
+    idt:addedLatency [ a qudt:QuantityValue ; qudt:numericValue 0.80 ; qudt:unit unit:MilliSEC ;
+                       idt:evidenceKind ev:Literature ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17a" ] .
+
+cfg:cpu a idt:ExecutionConfiguration ; idt:identifier "CPU (XGBoost, 15 threads)" ; idt:onProcessor dev:d36-cpu .
+cfg:gpu a idt:ExecutionConfiguration ; idt:identifier "RTX 4070" ; idt:onProcessor dev:d36-gpu .
+cfg:kv260-pynq a idt:ExecutionConfiguration ; idt:identifier "KV260, PYNQ 0.40 ms" ;
+    idt:onProcessor dev:d36-kv260-fpga ; idt:viaCallPath d:call-scenario\/pynq .
+cfg:kv260-pynq_dma a idt:ExecutionConfiguration ; idt:identifier "KV260, PYNQ+DMA 0.80 ms" ;
+    idt:onProcessor dev:d36-kv260-fpga ; idt:viaCallPath d:call-scenario\/pynq_dma .
+
+ml:xgb30-d36 a idt:Model ;
+    rdfs:label "XGBoost-100, 30 features (D3.6)"@en ;
+    idt:basedOnAlgorithm ref:XGBoost ;
+    idt:addressesTask ref:fraud-detection ;
+    idt:hasHyperParameterSetting [ a idt:HyperParameterSetting ; mls:specifiedBy ref:tree_count ; mls:hasValue 100 ] ,
+                                 [ a idt:HyperParameterSetting ; mls:specifiedBy ref:max_depth ; mls:hasValue 5 ] .
+
+# CPU — latency measured, energy derived from measured package power
+obs:t17b-cpu-1-lat     a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:cpu ; idt:forModel ml:xgb30-d36 ; idt:batchSize 1 ; sosa:observedProperty op:Latency ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 0.091 ; qudt:unit unit:MilliSEC ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Measured ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-cpu-100-lat   a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:cpu ; idt:forModel ml:xgb30-d36 ; idt:batchSize 100 ; sosa:observedProperty op:Latency ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 0.141 ; qudt:unit unit:MilliSEC ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Measured ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-cpu-10000-lat a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:cpu ; idt:forModel ml:xgb30-d36 ; idt:batchSize 10000 ; sosa:observedProperty op:Latency ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 0.93 ; qudt:unit unit:MilliSEC ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Measured ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-cpu-1-en      a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:cpu ; idt:forModel ml:xgb30-d36 ; idt:batchSize 1 ; sosa:observedProperty op:EnergyPerInference ; idt:measurementBoundary mb:host ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 1292 ; qudt:unit unit:MicroJ ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Derived ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-cpu-100-en    a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:cpu ; idt:forModel ml:xgb30-d36 ; idt:batchSize 100 ; sosa:observedProperty op:EnergyPerInference ; idt:measurementBoundary mb:host ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 20.0 ; qudt:unit unit:MicroJ ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Derived ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-cpu-10000-en  a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:cpu ; idt:forModel ml:xgb30-d36 ; idt:batchSize 10000 ; sosa:observedProperty op:EnergyPerInference ; idt:measurementBoundary mb:host ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 1.32 ; qudt:unit unit:MicroJ ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Derived ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+
+# RTX 4070 — latency measured (includes host-to-device copies), energy derived from measured board power
+obs:t17b-gpu-1-lat     a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:gpu ; idt:forModel ml:xgb30-d36 ; idt:batchSize 1 ; sosa:observedProperty op:Latency ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 0.346 ; qudt:unit unit:MilliSEC ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Measured ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-gpu-100-lat   a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:gpu ; idt:forModel ml:xgb30-d36 ; idt:batchSize 100 ; sosa:observedProperty op:Latency ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 0.353 ; qudt:unit unit:MilliSEC ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Measured ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-gpu-10000-lat a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:gpu ; idt:forModel ml:xgb30-d36 ; idt:batchSize 10000 ; sosa:observedProperty op:Latency ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 0.45 ; qudt:unit unit:MilliSEC ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Measured ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-gpu-1-en      a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:gpu ; idt:forModel ml:xgb30-d36 ; idt:batchSize 1 ; sosa:observedProperty op:EnergyPerInference ; idt:measurementBoundary mb:gpu-board ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 7300 ; qudt:unit unit:MicroJ ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Derived ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-gpu-100-en    a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:gpu ; idt:forModel ml:xgb30-d36 ; idt:batchSize 100 ; sosa:observedProperty op:EnergyPerInference ; idt:measurementBoundary mb:gpu-board ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 76.6 ; qudt:unit unit:MicroJ ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Derived ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-gpu-10000-en  a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:gpu ; idt:forModel ml:xgb30-d36 ; idt:batchSize 10000 ; sosa:observedProperty op:EnergyPerInference ; idt:measurementBoundary mb:gpu-board ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 1.23 ; qudt:unit unit:MicroJ ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Derived ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+
+# KV260 — accelerator schedule (post-route) plus host call time: modelled
+obs:t17b-kv260c-1-lat     a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:kv260-c ; idt:forModel ml:xgb30-d36 ; idt:batchSize 1 ; sosa:observedProperty op:Latency ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 0.013 ; qudt:unit unit:MilliSEC ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Modelled ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-kv260c-100-lat   a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:kv260-c ; idt:forModel ml:xgb30-d36 ; idt:batchSize 100 ; sosa:observedProperty op:Latency ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 0.052 ; qudt:unit unit:MilliSEC ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Modelled ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-kv260c-10000-lat a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:kv260-c ; idt:forModel ml:xgb30-d36 ; idt:batchSize 10000 ; sosa:observedProperty op:Latency ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 4.01 ; qudt:unit unit:MilliSEC ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Modelled ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-kv260c-1-en      a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:kv260-c ; idt:forModel ml:xgb30-d36 ; idt:batchSize 1 ; sosa:observedProperty op:EnergyPerInference ; idt:measurementBoundary mb:whole-chip ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 35 ; qudt:unit unit:MicroJ ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Modelled ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-kv260c-100-en    a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:kv260-c ; idt:forModel ml:xgb30-d36 ; idt:batchSize 100 ; sosa:observedProperty op:EnergyPerInference ; idt:measurementBoundary mb:whole-chip ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 1.44 ; qudt:unit unit:MicroJ ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Modelled ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-kv260c-10000-en  a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:kv260-c ; idt:forModel ml:xgb30-d36 ; idt:batchSize 10000 ; sosa:observedProperty op:EnergyPerInference ; idt:measurementBoundary mb:whole-chip ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 1.11 ; qudt:unit unit:MicroJ ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Modelled ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-kv260p-1-lat     a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:kv260-pynq ; idt:forModel ml:xgb30-d36 ; idt:batchSize 1 ; sosa:observedProperty op:Latency ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 0.40 ; qudt:unit unit:MilliSEC ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Modelled ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-kv260p-100-lat   a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:kv260-pynq ; idt:forModel ml:xgb30-d36 ; idt:batchSize 100 ; sosa:observedProperty op:Latency ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 0.44 ; qudt:unit unit:MilliSEC ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Modelled ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-kv260p-10000-lat a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:kv260-pynq ; idt:forModel ml:xgb30-d36 ; idt:batchSize 10000 ; sosa:observedProperty op:Latency ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 4.40 ; qudt:unit unit:MilliSEC ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Modelled ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-kv260p-1-en      a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:kv260-pynq ; idt:forModel ml:xgb30-d36 ; idt:batchSize 1 ; sosa:observedProperty op:EnergyPerInference ; idt:measurementBoundary mb:whole-chip ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 1106 ; qudt:unit unit:MicroJ ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Modelled ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-kv260p-100-en    a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:kv260-pynq ; idt:forModel ml:xgb30-d36 ; idt:batchSize 100 ; sosa:observedProperty op:EnergyPerInference ; idt:measurementBoundary mb:whole-chip ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 12.2 ; qudt:unit unit:MicroJ ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Modelled ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-kv260p-10000-en  a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:kv260-pynq ; idt:forModel ml:xgb30-d36 ; idt:batchSize 10000 ; sosa:observedProperty op:EnergyPerInference ; idt:measurementBoundary mb:whole-chip ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 1.22 ; qudt:unit unit:MicroJ ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Modelled ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-kv260d-1-lat     a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:kv260-pynq_dma ; idt:forModel ml:xgb30-d36 ; idt:batchSize 1 ; sosa:observedProperty op:Latency ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 0.80 ; qudt:unit unit:MilliSEC ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Modelled ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-kv260d-100-lat   a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:kv260-pynq_dma ; idt:forModel ml:xgb30-d36 ; idt:batchSize 100 ; sosa:observedProperty op:Latency ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 0.84 ; qudt:unit unit:MilliSEC ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Modelled ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-kv260d-10000-lat a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:kv260-pynq_dma ; idt:forModel ml:xgb30-d36 ; idt:batchSize 10000 ; sosa:observedProperty op:Latency ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 4.80 ; qudt:unit unit:MilliSEC ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Modelled ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-kv260d-1-en      a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:kv260-pynq_dma ; idt:forModel ml:xgb30-d36 ; idt:batchSize 1 ; sosa:observedProperty op:EnergyPerInference ; idt:measurementBoundary mb:whole-chip ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 2211 ; qudt:unit unit:MicroJ ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Modelled ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-kv260d-100-en    a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:kv260-pynq_dma ; idt:forModel ml:xgb30-d36 ; idt:batchSize 100 ; sosa:observedProperty op:EnergyPerInference ; idt:measurementBoundary mb:whole-chip ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 23.2 ; qudt:unit unit:MicroJ ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Modelled ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+obs:t17b-kv260d-10000-en  a idt:PerformanceMeasurement ; sosa:hasFeatureOfInterest cfg:kv260-pynq_dma ; idt:forModel ml:xgb30-d36 ; idt:batchSize 10000 ; sosa:observedProperty op:EnergyPerInference ; idt:measurementBoundary mb:whole-chip ; sosa:hasResult [ a qudt:QuantityValue ; qudt:numericValue 1.33 ; qudt:unit unit:MicroJ ] ; sosa:resultTime "2026-09-27T00:00:00Z"^^xsd:dateTime ; idt:evidenceKind ev:Modelled ; prov:wasDerivedFrom doc:d36 ; idt:sourceLocator "Table 17b" .
+
+d:routing-policy\/router-v1 a idt:RoutingPolicy ;
+    idt:routingObjective robj:weighted-latency-queue ;
+    idt:latencyWeight 0.8 ; idt:queueWeight 0.2 ; idt:energyWeight 0.0 ;
+    idt:energyUsed false .
+
+# =====================================================================================================
+# Run:ai GPU hall: pool and job allocation (§15.5, §16.4–16.5) — times are illustrative
+# =====================================================================================================
+
+site:gpu-hall a idt:Site ;
+    idt:identifier "gpu-hall" ;
+    idt:realizationKind real:simulated ;
+    idt:hasPool gpuh:pool ;
+    rdfs:comment "Ayrı simüle site mi, çalışma içi senaryo varlığı mı: §14 açık nokta 6."@tr ,
+        "Whether this is a separate simulated site or a scenario entity inside the study is open (§14, open point 6)."@en .
+
+gpuh:pool a idt:ComputePool ; idt:poolKind poolk:gpu ; idt:hasMember gpuh:G1-U01 .
+
+type:sys-740gp-tnrt a idt:DeviceType ;
+    idt:modelName "SYS-740GP-TNRT (4× A100)" ;
+    idt:gpuCount 4 ;
+    idt:idlePower    [ a qudt:QuantityValue ; qudt:numericValue 350 ; qudt:unit unit:W ; idt:evidenceKind ev:Assumed ; prov:wasDerivedFrom doc:assumptions ] ;
+    idt:standbyPower [ a qudt:QuantityValue ; qudt:numericValue 21 ; qudt:unit unit:W ; idt:evidenceKind ev:Assumed ; prov:wasDerivedFrom doc:assumptions ] .
+
+gpuh:G1-U01 a idt:Device ;
+    idt:identifier "G1-U01" ;
+    idt:realizationKind real:simulated ;
+    idt:hasType type:sys-740gp-tnrt ;
+    idt:hasComponent gpuh:G1-U01-gpu0 .
+
+gpuh:G1-U01-gpu0 a idt:Gpu ; idt:identifier "GPU0" .
+
+gpuh:job-1 a idt:BatchJob ;
+    idt:identifier "job-1" ;
+    idt:workloadState wstate:completed ;
+    idt:runsInPool gpuh:pool ;
+    idt:startTime "2026-11-27T09:00:00Z"^^xsd:dateTime ;
+    idt:endTime   "2026-11-27T09:30:00Z"^^xsd:dateTime ;
+    idt:hasAllocation [ a idt:GpuAssignment ;
+        idt:toGpu gpuh:G1-U01-gpu0 ;
+        idt:fraction [ a qudt:QuantityValue ; qudt:numericValue 0.5 ; qudt:unit unit:UNITLESS ; idt:evidenceKind ev:Simulation ] ] .

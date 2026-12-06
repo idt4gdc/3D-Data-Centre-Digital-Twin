@@ -1,0 +1,50 @@
+{
+ "source": "aisolutions (github.com/oguzhanherkiloglu/aisolutions) — kayıtlı sonuçlar; bu sayfada yeniden çalıştırılmadı",
+ "source_en": "aisolutions (github.com/oguzhanherkiloglu/aisolutions) — recorded results; not re-run on this page",
+ "kind": "recorded",
+ "energy_study": {
+  "title": "AI algoritmalarının enerji tüketimi (kalan ömür tahmini)",
+  "title_en": "Energy consumption of AI algorithms (remaining useful life)",
+  "task": "Yakıt hücresi kalan ömür (RUL) tahmini — gerilim (Utot) regresyonu",
+  "task_en": "Fuel cell remaining useful life (RUL) prediction — voltage (Utot) regression",
+  "dataset": "IEEE PHM 2014 Data Challenge (yakıt hücresi FC1, 1020 sa ölçüm)",
+  "dataset_en": "IEEE PHM 2014 Data Challenge (fuel cell FC1, 1,020 h of measurements)",
+  "meter": "perun (Intel RAPL): eğitim + tahminin toplam enerjisi; işlemci modeli belirtilmemiş",
+  "meter_en": "perun (Intel RAPL): total energy of training + prediction; CPU model not stated",
+  "accuracy_note": "Doğruluk çalışmanın kendi ölçüsü: 100 − MAPE",
+  "accuracy_note_en": "Accuracy is the study's own measure: 100 − MAPE",
+  "from": "Energy_Efficient_AI_Solutions: 1CoreResults / 2CoresResult / 4CoresResult grafikleri; CPU çevrimleri sunumun 15. slaytı",
+  "from_en": "Energy_Efficient_AI_Solutions: the 1CoreResults / 2CoresResult / 4CoresResult charts; CPU cycles from slide 15",
+  "cores": [1, 2, 4],
+  "algorithms": [
+   {"id": "xgboost", "name": "XGBoost",
+    "runs": [{"cores": 1, "energy_j": 1245, "accuracy_pct": 97.83, "cpu_cycles": 603094170},
+             {"cores": 2, "energy_j": 481, "accuracy_pct": 98.43, "cpu_cycles": 480407293},
+             {"cores": 4, "energy_j": 322, "accuracy_pct": 97.27, "cpu_cycles": 336727234}]},
+   {"id": "random-forest", "name": "Random Forest",
+    "runs": [{"cores": 1, "energy_j": 2103, "accuracy_pct": 97.45, "cpu_cycles": 158326919618},
+             {"cores": 2, "energy_j": 1166, "accuracy_pct": 97.76, "cpu_cycles": 133045281006},
+             {"cores": 4, "energy_j": 623, "accuracy_pct": 94.39, "cpu_cycles": 124923715136}]},
+   {"id": "lstm", "name": "LSTM",
+    "runs": [{"cores": 1, "energy_j": 6223, "accuracy_pct": 96.9, "cpu_cycles": 560548821013},
+             {"cores": 2, "energy_j": 6108, "accuracy_pct": 96.5, "cpu_cycles": 415872660315},
+             {"cores": 4, "energy_j": 6002, "accuracy_pct": 96.61, "cpu_cycles": 362287058454}]}
+  ]
+ },
+ "battery_soh": {
+  "title": "Batarya sağlık durumu (SoH) tahmini",
+  "title_en": "Battery state of health (SoH) prediction",
+  "dataset": "Elektrikli araçların yoldaki şarj verisi (github.com/TengMichael/battery-charging-data-of-on-road-electric-vehicles), araç başına günlük ortalama",
+  "dataset_en": "On-road electric vehicle charging data (github.com/TengMichael/battery-charging-data-of-on-road-electric-vehicles), daily average per vehicle",
+  "from": "Not defterlerinin test kümesi çıktıları; tahmin süreleri README tablosundan",
+  "from_en": "The notebooks' test-set outputs; prediction times from the README table",
+  "models": [
+   {"id": "xgboost", "name": "XGBoost", "vehicle": "#10", "rmse": 0.459, "mae": 0.164, "r2": 0.9966,
+    "predict_s": 0.002, "plot": "ai/soh-xgboost.png"},
+   {"id": "random-forest", "name": "Random Forest", "vehicle": "#8", "rmse": 1.096, "mae": 0.879, "r2": 0.991,
+    "predict_s": 0.0108, "plot": "ai/soh-random-forest.png"},
+   {"id": "lstm", "name": "LSTM", "vehicle": "#15", "rmse": 9.21, "mae": null, "r2": null,
+    "predict_s": 1.1674, "plot": "ai/soh-lstm.png"}
+  ]
+ }
+}

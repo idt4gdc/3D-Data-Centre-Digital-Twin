@@ -1,0 +1,16 @@
+# Gizli ayarlar ve iç envanter
+.env
+netbox/backup/
+
+netbox/*.sql.gz
+
+# Üçüncü taraf veri seti (ECO-Qube Bitnet room IPMI); sahibinin onayı olmadan dağıtılmaz
+simulations/datasets/
+
+# Python / üretilen ara dosyalar
+__pycache__/
+*.pyc
+simulations/placement/*.pkl
+
+# pytest
+.pytest_cache/

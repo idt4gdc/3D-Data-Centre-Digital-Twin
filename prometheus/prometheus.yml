@@ -1,0 +1,35 @@
+# Bitnet'in kayıtlı sonuçları (soğutma XGBoost, GPU paylaşımı, D3.6, RD-FAXID, aisolutions, D3.4); `evidence` ve `source`
+# etiketleriyle. Değerler çalışmalar yeniden üretilene kadar sabittir, bu yüzden yavaş tarama yeter.
+global:
+  scrape_interval: 15s
+
+rule_files:
+  - "rules.yml"
+
+scrape_configs:
+  - job_name: "bitnet-results"
+    scrape_interval: 60s
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["results_exporter:8300"]
+
+  # Bitnet odasının canlı sayıları (NetBox): IT yükü, tesis gücü, soğutma, sunucu durumları, kabin ve cihaz gücü.
+  - job_name: "bitnet-room"
+    scrape_interval: 15s
+    metrics_path: /room-metrics
+    static_configs:
+      - targets: ["results_exporter:8300"]
+
+  # Bitnet odasının canlı sıcaklık modeli: cihaz giriş/çıkış, kabin en sıcak girişi ve delta-T, soğutucu üfleme.
+  - job_name: "bitnet-thermal"
+    scrape_interval: 15s
+    metrics_path: /thermal-metrics
+    static_configs:
+      - targets: ["results_exporter:8300"]
+
+  # UK ikizleri (London, Reading, Edinburgh): bağlı mı, IT gücü.
+  - job_name: "idt-locations"
+    scrape_interval: 15s
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["twin_mqtt:8200"]

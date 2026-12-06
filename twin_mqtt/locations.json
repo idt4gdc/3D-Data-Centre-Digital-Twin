@@ -1,0 +1,5 @@
+[
+  {"id": "london",    "name": "London",    "system": "london",    "gpu_cdus": 4, "cpu_nodes": 1971, "gpu_nodes": 96},
+  {"id": "reading",   "name": "Reading",   "system": "reading",   "gpu_cdus": 6, "cpu_nodes": 2731, "gpu_nodes": 144},
+  {"id": "edinburgh", "name": "Edinburgh", "system": "edinburgh", "gpu_cdus": 2, "cpu_nodes": 908,  "gpu_nodes": 48}
+]

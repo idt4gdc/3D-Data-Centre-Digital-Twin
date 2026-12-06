@@ -1,0 +1,341 @@
+# The demo page's "Cihaz seçimi / Where to run" tab: what iDT4GDC D3.6 (V1.8, 27 Sep 2026) reports on
+# choosing CPU, GPU or FPGA for an inference, shown as three cases (a single transaction, a batch,
+# efficiency), D3.6 Table 28, the like-for-like RD-FAXID comparison and the two Transformer experiments
+# (transformer.html).
+#
+# Every number the page shows is printed in D3.6 (a table or the text) or in the RD-FAXID paper (a table or
+# the text), with its evidence class. Values that exist only as bar heights or screenshot panels are not
+# used on the page. The API derives only IOPS = n / latency. If D3.6 is updated, only this file changes.
+#
+# Evidence classes (labels in `evidence`): what kind of number a value is. D3.6 keeps them apart and so
+# does the page: a measured CPU value and a post-route FPGA estimate are never presented as one kind.
+
+evidence:
+  measured: {tr: ölçülmüş, en: measured}
+  post_route: {tr: post-route tahmini, en: post-route estimate}
+  post_route_driver: {tr: post-route + 12 µs sürücü tahmini, en: post-route + 12 µs driver estimate}
+  literature: {tr: literatür, en: literature}
+  sil: {tr: SIL simülasyonu, en: SIL simulation}
+  rtl_sim: {tr: RTL simülasyonu, en: RTL simulation}
+  cpp_sim: {tr: C++ simülasyonu, en: C++ simulation}
+  text: {tr: belge metni, en: document text}
+  derived: {tr: türetilmiş (aritmetik), en: derived (arithmetic)}
+  datasheet: {tr: üretici veri sayfası, en: manufacturer data sheet}
+
+source: {tr: "iDT4GDC D3.6 V1.8 (27 Eylül 2026), Bölüm 6, 7 ve 10", en: "iDT4GDC D3.6 V1.8 (27 September 2026), Sections 6, 7 and 10"}
+
+# The D3.6 benchmark targets of the 30-feature ULB credit-card model (100 trees). Prices are D3.6's
+# illustrative ones ("used only for normalisation"); assumption register: device-prices.
+devices:
+  cpu: {name: AMD Ryzen 9 7940HS, kind: cpu, price_usd: 400}
+  gpu: {name: NVIDIA RTX 4070 Laptop, kind: gpu, price_usd: 549}
+  kv260: {name: AMD Kria KV260, kind: fpga, price_usd: 249}
+
+# Table 17a: the ARM-side call time added to the KV260 accelerator.
+call_scenarios:
+  - id: c
+    added_ms: 0.012
+    label: {tr: C/C++ sürücüsü, en: C/C++ driver}
+    evidence: post_route_driver
+    note: {tr: "Yönlendiricinin hesabında kullanılan mühendislik tahmini", en: "Engineering estimate used for router accounting"}
+  - id: pynq
+    added_ms: 0.40
+    label: {tr: PYNQ (Python), en: PYNQ (Python)}
+    evidence: literature
+    note: {tr: "Synetgy [10]: denetim yazmacının tek okunuşu 400 µs (Ultra96, ZU3EG)", en: "Synetgy [10]: one read of the control register took 400 µs (Ultra96, ZU3EG)"}
+  - id: pynq_dma
+    added_ms: 0.80
+    label: {tr: PYNQ + DMA, en: PYNQ with DMA}
+    evidence: literature
+    note: {tr: "fSEAD [11]: sistem yükü 800 µs, çoğu Linux/PYNQ yazılımından (ZCU111)", en: "fSEAD [11]: system overhead 800 µs, mostly from the Linux/PYNQ software (ZCU111)"}
+
+# Table 17b: like-for-like service calls (latency ms; energy µJ per prediction). CPU used 15 threads.
+calls:
+  source: {tr: D3.6 Tablo 17b, en: D3.6 Table 17b}
+  rows:
+    - n: 1
+      cpu: [0.091, 1292]
+      gpu: [0.346, 7300]
+      kv260: {c: [0.013, 35], pynq: [0.40, 1106], pynq_dma: [0.80, 2211]}
+    - n: 100
+      cpu: [0.141, 20.0]
+      gpu: [0.353, 76.6]
+      kv260: {c: [0.052, 1.44], pynq: [0.44, 12.2], pynq_dma: [0.84, 23.2]}
+    - n: 10000
+      cpu: [0.93, 1.32]
+      gpu: [0.45, 1.23]
+      kv260: {c: [4.01, 1.11], pynq: [4.40, 1.22], pynq_dma: [4.80, 1.33]}
+
+# The router rule D3.6 §7 describes: drop targets that miss the deadline, then the lowest energy. The
+# 4 ms limit is the one of the Table 17c simulation.
+router:
+  deadline_ms: 4
+  objective: {tr: "son süreye yetişenler arasında en az enerji / tahmin", en: "least energy per prediction among the targets that meet the deadline"}
+
+# Table 17c: energy-aware router simulation (SIL), 700 requests/s, 4 ms limit; only the FPGA call time varies.
+sil:
+  source: {tr: D3.6 Tablo 17c, en: D3.6 Table 17c}
+  rate_per_s: 700
+  limit_ms: 4
+  rows:
+    - {scenario: c, p99_ms: 0.46, over_limit_percent: 0.00, energy_nj: 1657, split: {fpga: 100, cpu: 0},
+       note: {tr: "CPU'ya göre 15× daha az enerji", en: "15× less energy than CPU-only"}}
+    - {scenario: pynq, p99_ms: 1.00, over_limit_percent: 0.16, energy_nj: 22778, split: {fpga: 51, cpu: 48},
+       note: {tr: "CPU'ya göre 1,1× daha az", en: "1.1× less than CPU-only"}}
+    - {scenario: pynq_dma, p99_ms: 1.17, over_limit_percent: 0.27, energy_nj: 24170, split: {fpga: 0, cpu: 98},
+       note: {tr: "yalnız CPU ile aynı", en: "same as CPU-only"}}
+
+# Table 16: consolidated results (single latency µs; batch throughput M/s; power W; energy nJ / prediction).
+consolidated:
+  source: {tr: D3.6 Tablo 16, en: D3.6 Table 16}
+  rows:
+    - {id: cpu1, kind: cpu, name: {tr: "XGBoost CPU, 1 iş parçacığı", en: "XGBoost CPU, 1 thread"}, single_us: 71, throughput_m: 1.6, power_w: 24.1, energy_nj: 15200, evidence: measured}
+    - {id: cpu16, kind: cpu, name: {tr: "XGBoost CPU, 16 iş parçacığı", en: "XGBoost CPU, 16 threads"}, single_us: 88, throughput_m: 3.9, power_w: 14.2, energy_nj: 3600, evidence: measured}
+    - {id: onnx, kind: cpu, name: {tr: ONNX Runtime CPU, en: ONNX Runtime CPU}, single_us: 8.8, throughput_m: 0.7, power_w: 25.2, energy_nj: 35500, evidence: measured}
+    - {id: gpu, kind: gpu, name: {tr: XGBoost CUDA RTX 4070, en: XGBoost CUDA RTX 4070}, single_us: 303, throughput_m: 102, power_w: 42.9, energy_nj: 421, evidence: measured}
+    - {id: kv260, kind: fpga, name: {tr: "KV260 ağaç topluluğu (gerçekleşmiş)", en: "KV260 tree ensemble (as built)"}, single_us: 0.52, throughput_m: 2.5, power_w: 2.76, energy_nj: 1105, evidence: post_route}
+
+# Table 17: the KV260 (as built) against each host engine, as printed.
+ratios:
+  source: {tr: D3.6 Tablo 17, en: D3.6 Table 17}
+  rows:
+    - {comparison: {tr: "FPGA ↔ CPU XGBoost 1 iş parçacığı", en: "FPGA vs CPU XGBoost 1T"}, latency: {tr: "137× daha düşük hızlandırıcı gecikmesi", en: "137× lower accelerator latency"}, throughput: {tr: "1,6× daha yüksek", en: "1.6× higher"}, reading: {tr: "FPGA hızlandırıcısı tekrarlanan etkileşimli puanlamaya uygun; ana makine çağrı süresi ayrıca ele alınır", en: "FPGA accelerator suits repeated interactive scoring; host call time is considered separately"}}
+    - {comparison: {tr: "FPGA ↔ CPU XGBoost 16 iş parçacığı", en: "FPGA vs CPU XGBoost 16T"}, latency: {tr: "169× daha düşük hızlandırıcı gecikmesi", en: "169× lower accelerator latency"}, throughput: {tr: "0,64×", en: "0.64×"}, reading: {tr: "CPU batch'i gerçekleşmiş FPGA hızını geçiyor", en: "CPU batching overtakes the as-built FPGA rate"}}
+    - {comparison: {tr: "FPGA ↔ CPU ONNX", en: "FPGA vs CPU ONNX"}, latency: {tr: "17× daha düşük hızlandırıcı gecikmesi", en: "17× lower accelerator latency"}, throughput: {tr: "3,5× daha yüksek", en: "3.5× higher"}, reading: {tr: "ONNX CPU ölçülmüş en iyi CPU gecikmesine sahip", en: "ONNX CPU has the best measured CPU latency"}}
+    - {comparison: {tr: "FPGA ↔ RTX 4070", en: "FPGA vs RTX 4070"}, latency: {tr: "~580× daha düşük hızlandırıcı gecikmesi", en: "About 580× lower accelerator latency"}, throughput: {tr: "0,025×", en: "0.025×"}, reading: {tr: "Batch hızında GPU önde; tek istek yolu çok farklı", en: "GPU leads batch rate; very different single-request path"}}
+
+# §6.3 text beside Figures 14c/14d: IOPS (M/s) and IOPS per watt (Kio/s per W) at 1,000 / 10,000 samples.
+# The KV260's "about 2.5 M" holds at both sizes (input wrapper: one feature per cycle).
+batch_text:
+  source: {tr: "D3.6 §6.3", en: "D3.6 §6.3"}
+  iops_m: {"1000": {cpu: 4.4, gpu: 2.7, kv260: 2.5}, "10000": {cpu: 10.8, gpu: 22.5, kv260: 2.5}}
+  iops_per_watt_k: {"1000": {cpu: 307, gpu: 113, kv260: 879}, "10000": {cpu: 758, gpu: 812, kv260: 902}}
+  call_energy_w_ms_1000: {cpu: 3.3, gpu: 8.8, kv260: 1.1}
+  note: {tr: "CPU hesabı önceki tam yük paket gücü 14,2 W ile yapılmıştır.", en: "The CPU calculation uses the earlier full-load package reading of 14.2 W."}
+
+# Table 18: energy per prediction of each baseline against the KV260 (as built), FPGA saving, predictions
+# per joule and the FPGA's performance-per-watt gain, as printed.
+energy_saving:
+  source: {tr: D3.6 Tablo 18, en: D3.6 Table 18}
+  rows:
+    - {id: cpu1, kind: cpu, name: {tr: "XGBoost, 1 iş parçacığı", en: "XGBoost, 1 thread"}, energy_nj: 15200, saving: {tr: "%92,7", en: "92.7%"}, per_joule_m: 0.066, ppw_gain: {tr: "~13,8×", en: "about 13.8×"}, evidence: measured}
+    - {id: cpu16, kind: cpu, name: {tr: "XGBoost, 16 iş parçacığı", en: "XGBoost, 16 threads"}, energy_nj: 3600, saving: {tr: "%69,3", en: "69.3%"}, per_joule_m: 0.278, ppw_gain: {tr: "~3,3×", en: "about 3.3×"}, evidence: measured}
+    - {id: onnx, kind: cpu, name: {tr: ONNX Runtime, en: ONNX Runtime}, energy_nj: 35500, saving: {tr: "%96,9", en: "96.9%"}, per_joule_m: 0.028, ppw_gain: {tr: "~32×", en: "about 32×"}, evidence: measured}
+    - {id: gpu, kind: gpu, name: {tr: RTX 4070, en: RTX 4070}, energy_nj: 421, saving: {tr: "−%162 (GPU daha düşük)", en: "−162% (GPU lower)"}, per_joule_m: 2.38, ppw_gain: {tr: "~0,38×", en: "about 0.38×"}, evidence: measured}
+    - {id: kv260, kind: fpga, name: {tr: "KV260 (gerçekleşmiş)", en: "KV260 (as built)"}, energy_nj: 1105, saving: {tr: referans, en: reference}, per_joule_m: 0.905, ppw_gain: {tr: referans, en: reference}, evidence: post_route}
+
+# Table 17f: the 112-feature INT8 Transformer and the 200-tree XGBoost, both on the KV260 (Fig. 14g–i).
+transformer_kv260:
+  source: {tr: "D3.6 Tablo 17f, Şekil 14g–i", en: "D3.6 Table 17f, Fig. 14g–i"}
+  model: {tr: "112 öznitelik = 16 token × 7; gömme 32, 1 kodlayıcı katmanı, 4 dikkat başı, ileri besleme 128; INT8 (Brevitas), Brainsmith/FINN; kodlayıcı programlanabilir mantıkta, gömme ve sınıflandırıcı ARM'da", en: "112 features = 16 tokens × 7; embedding 32, 1 encoder layer, 4 attention heads, feed-forward 128; INT8 (Brevitas), Brainsmith/FINN; encoder in programmable logic, embedding and classifier on the ARM"}
+  # Every row of Table 17f, in the table's order.
+  rows:
+    - {metric: {tr: "Doğruluk / F1 / AP (tam test seti)", en: "Accuracy / F1 / AP (full test set)"}, transformer: {tr: "%93,11 / 0,867 / 0,941", en: "93.11% / 0.867 / 0.941"}, xgboost: {tr: "%93,44 / 0,874 / 0,948", en: "93.44% / 0.874 / 0.948"}, evidence: cpp_sim, accuracy_percent: [93.11, 93.44]}
+    - {metric: {tr: "Donanım modeli doğruluğu (1.000 satır)", en: "Hardware-model accuracy (1,000 rows)"}, transformer: {tr: "%94,0; 256 satırda kararlar nicemlenmiş modelle aynı", en: "94.0%; decisions identical to the quantised model on 256 rows"}, xgboost: "-", evidence: cpp_sim}
+    - {metric: {tr: "Tek çağrı gecikmesi (hızlandırıcı)", en: "Latency of one call (accelerator)"}, transformer: {tr: "39,2 µs (200 MHz'te 7.834 döngü)", en: "39.2 µs (7,834 cycles at 200 MHz)"}, xgboost: {tr: "1,24 µs (100 MHz'te 124 döngü)", en: "1.24 µs (124 cycles at 100 MHz)"}, evidence: rtl_sim, latency_us: [39.2, 1.24]}
+    - {metric: {tr: "Boru hattı throughput'u", en: "Pipelined throughput"}, transformer: {tr: "~98.000/s", en: "about 98,000/s"}, xgboost: {tr: "~810.000/s", en: "about 810,000/s"}, evidence: rtl_sim, throughput: [98000, 810000]}
+    - {metric: {tr: "LUT / FF", en: "LUT / FF"}, transformer: {tr: "77.370 (%66) / 43.016", en: "77,370 (66%) / 43,016"}, xgboost: {tr: "40.741 (%35) / 17.798", en: "40,741 (35%) / 17,798"}, evidence: post_route}
+    - {metric: {tr: "BRAM / DSP", en: "BRAM tiles / DSP"}, transformer: "44 / 174", xgboost: "2 / 0", evidence: post_route}
+    - {metric: {tr: "Zamanlama", en: "Timing"}, transformer: {tr: "200 MHz'te karşılandı (+0,19 ns)", en: "met at 200 MHz (+0.19 ns)"}, xgboost: {tr: "100 MHz'te karşılandı (+2,12 ns)", en: "met at 100 MHz (+2.12 ns)"}, evidence: post_route}
+    - {metric: {tr: "Güç, tüm çip (Vivado)", en: "Power, whole chip (Vivado)"}, transformer: {tr: "~3,64 W (1,22 W mantık + 2,42 W ARM)", en: "about 3.64 W (1.22 W logic + 2.42 W ARM)"}, xgboost: {tr: "2,81 W", en: "2.81 W"}, evidence: post_route, power_w: [3.64, 2.81]}
+    - {metric: {tr: "Enerji / tahmin (boru hattı)", en: "Energy per prediction (pipelined)"}, transformer: {tr: "~37 µJ", en: "about 37 µJ"}, xgboost: {tr: "~3,5 µJ", en: "about 3.5 µJ"}, evidence: post_route, energy_uj: [37, 3.5]}
+    - {metric: {tr: "Tek işlem enerjisi (12 µs C sürücüsü)", en: "Energy for one transaction (12 µs C-driver call)"}, transformer: {tr: "~186 µJ", en: "about 186 µJ"}, xgboost: {tr: "~38 µJ", en: "about 38 µJ"}, evidence: post_route_driver, transaction_uj: [186, 38]}
+  # §6.3 text under Table 17f: the Transformer against XGBoost on the KV260, as printed.
+  ratios_text: {latency_x: 30, throughput_share: {tr: dörtte bir, en: one quarter}, energy_x: 10, verdict: {tr: "Bu tablo verisinde XGBoost daha güçlü dağıtım seçimi.", en: "XGBoost is the stronger deployment choice on this tabular dataset."}}
+  conclusion: {tr: "Bu tablo verisinde Transformer yaklaşık 30 kat gecikme, boru hattı throughput'unun dörtte biri, kabaca iki kat mantık, 174 ek DSP bloğu ve tahmin başına yaklaşık on kat enerji gerektirir. XGBoost daha güçlü dağıtım seçimidir. 112 öznitelikli INT8 tasarım KV260'a sığar ve 200 MHz'te zamanlamayı karşılar.", en: "On this tabular dataset, the Transformer has about 30 times the latency, one quarter of the pipelined throughput, roughly twice the logic, 174 additional DSP blocks and about ten times the energy per prediction. XGBoost is the stronger deployment choice. The 112-feature INT8 design fits the KV260 and meets timing at 200 MHz."}
+  u50: {tr: "Alveo U50'de Transformer sonucu yok (veri yok).", en: "No Transformer result on the Alveo U50 (no data)."}
+  # The structure the "same board, two models" animation draws (D3.6 §6, Fig. 14g).
+  structure: {features: 112, tokens: 16, features_per_token: 7, embedding: 32, layers: 1, heads: 4, trees: 200}
+  # Table 17f "LUT / FF" and "BRAM tiles / DSP" rows, post-route. The device totals are the K26 SOM's
+  # (AMD DS987): 77,370 / 117,120 = 66 % and 40,741 / 117,120 = 35 %, as Table 17f prints.
+  resources:
+    evidence: post_route
+    device: {lut: 117120, dsp: 1248, bram: 144, evidence: datasheet, source: {tr: "AMD Kria K26 SOM veri sayfası (DS987)", en: "AMD Kria K26 SOM data sheet (DS987)"}}
+    transformer: {lut: 77370, lut_pct: 66, dsp: 174, bram: 44}
+    xgboost: {lut: 40741, lut_pct: 35, dsp: 0, bram: 2}
+
+# Section 10: the five-token ONNX Transformer, CPU and GPU only (Tables 23–27). A different model and
+# a different machine from everything above; D3.6: "its results remain separate".
+transformer_onnx:
+  source: {tr: "D3.6 Tablo 23–27", en: "D3.6 Tables 23–27"}
+  model: {tr: "5 token (1 işyeri kategorisi + 4 sayısal: yurt dışı işlem, konum uyuşmazlığı, cihaz güven puanı, son 24 sa hızı); boyut 32, 4 dikkat başı, 2 kodlayıcı katmanı, ileri besleme 64, dropout 0,1; sınıflandırıcı LayerNorm, Linear 32→16, ReLU, Dropout, Linear 16→1; kayıp sınıf ağırlıklı BCEWithLogitsLoss; eşik 0,93 (Tablo 23)", en: "5 tokens (1 merchant category + 4 numerical: foreign transaction, location mismatch, device trust score, velocity last 24 h); dimension 32, 4 attention heads, 2 encoder layers, feed-forward 64, dropout 0.1; classifier LayerNorm, Linear 32→16, ReLU, Dropout, Linear 16→1; loss BCEWithLogitsLoss with class weighting; threshold 0.93 (Table 23)"}
+  # Table 26, every row as printed.
+  platform:
+    - {item: {tr: Ana işletim sistemi, en: Host operating system}, value: Windows 11}
+    - {item: {tr: Linux ortamı, en: Linux environment}, value: {tr: WSL2 altında Ubuntu 22.04, en: Ubuntu 22.04 under WSL2}}
+    - {item: {tr: İşlemci, en: Processor}, value: {tr: "Intel Core 7 240H, 2,50 GHz", en: "Intel Core 7 240H at 2.50 GHz"}}
+    - {item: {tr: Bellek, en: Memory}, value: 32 GB RAM}
+    - {item: {tr: GPU, en: GPU}, value: NVIDIA GeForce RTX 5060 Laptop GPU}
+    - {item: {tr: PyTorch ortamı, en: PyTorch environment}, value: {tr: "PyTorch 2.14.0+cu130; CUDA 13.0 mevcut", en: "PyTorch 2.14.0+cu130; CUDA 13.0 available"}}
+    - {item: {tr: ONNX, en: ONNX}, value: 1.22.0}
+    - {item: {tr: ONNX Runtime, en: ONNX Runtime}, value: 1.30.0}
+    - {item: {tr: Yürütme sağlayıcıları, en: Execution providers}, value: CPUExecutionProvider and CUDAExecutionProvider}
+    - {item: {tr: Kıyas test boyutu, en: Benchmark test size}, value: {tr: 1.500 işlem, en: "1,500 transactions"}}
+  test: {accuracy: 0.9760, precision: 0.3158, recall: 0.5455, f1: 0.4000, roc_auc: 0.9783, average_precision: 0.4125, threshold: 0.93}
+  parity: {tr: "PyTorch ↔ ONNX (Tablo 25): en büyük olasılık farkı 4,172e-7, ortalama 7,1e-9, kararların %100,00'ü aynı, ROC-AUC 0,978272 / 0,978272, AP 0,412463 / 0,412463", en: "PyTorch vs ONNX (Table 25): maximum probability difference 4.172e-7, mean 7.1e-9, 100.00% prediction agreement, ROC-AUC 0.978272 / 0.978272, AP 0.412463 / 0.412463"}
+  # §10.5 text under Table 27, as printed.
+  comparisons:
+    single: {tr: "Tek işlemde ONNX CPU, PyTorch CPU'ya göre medyan gecikmeyi %75,5, P99'u %84,1 düşürür. GPU'da bellek kopyası düğümleri ve CPU'ya atanan işlemler tek işlemde CPU'yu öne geçirir.", en: "For one transaction, ONNX CPU reduces median latency by 75.5% and P99 latency by 84.1% compared with PyTorch CPU. Memory-copy nodes and CPU-assigned operations on the GPU path explain why ONNX CPU wins a single transaction."}
+    batch: {tr: "1.500'lük batch'te ONNX GPU 853.732 çıkarım/s: PyTorch GPU'nun 1,68×, PyTorch CPU'nun 2,01×, ONNX CPU'nun 5,82× katı.", en: "For the 1,500-transaction batch, ONNX GPU reaches 853,732 inferences/s: 1.68 times PyTorch GPU, 2.01 times PyTorch CPU and 5.82 times ONNX CPU."}
+  # Table 27, measured. Single latency µs (median, P99); batch of 1,500: median ms and throughput /s.
+  runtimes:
+    - {id: pt_cpu, kind: cpu, name: PyTorch CPU, single_us: 235.66, p99_us: 682.74, batch_ms: 3.533, throughput: 424533, file_kb: 83.95}
+    - {id: onnx_cpu, kind: cpu, name: ONNX CPU, single_us: 57.75, p99_us: 108.54, batch_ms: 10.222, throughput: 146744, file_kb: 135.72}
+    - {id: pt_gpu, kind: gpu, name: PyTorch GPU, single_us: 1389.41, p99_us: 3529.46, batch_ms: 2.959, throughput: 506902, file_kb: 83.95}
+    - {id: onnx_gpu, kind: gpu, name: ONNX GPU, single_us: 1970.04, p99_us: 6504.34, batch_ms: 1.757, throughput: 853732, file_kb: 135.72}
+  batch: 1500
+  # §10.1: one categorical token and four numerical tokens, in the model's input order.
+  tokens:
+    - {tr: işyeri kategorisi, en: merchant category}
+    - {tr: yurt dışı işlem, en: foreign transaction}
+    - {tr: konum uyuşmazlığı, en: location mismatch}
+    - {tr: cihaz güven puanı, en: device trust score}
+    - {tr: son 24 sa hızı, en: velocity last 24 h}
+  structure: {dimension: 32, layers: 2, heads: 4, threshold: 0.93, cpu: Intel Core 7 240H, gpu: NVIDIA GeForce RTX 5060 Laptop GPU}
+  energy_note: {tr: "Bu platformda eş zamanlı güç izi toplanmadı; enerji / tahmin ve performans / watt boş kalır (D3.6 §10.4). Başka model ya da makinenin enerji değeri bu modele aktarılmaz.", en: "No synchronised power trace was collected on this platform, so energy per prediction and performance per watt stay blank (D3.6 §10.4). No energy value of another model or machine is carried over."}
+
+# The 30-feature XGBoost model and its KV260 design (D3.6 §4–5): Tables 11, 13, 14 and 15, every row as
+# printed. Each table: a header and rows of cells; a cell is the same in both languages or {tr, en}.
+kv260_design:
+  - id: t11
+    title: {tr: "Kıyas tanımı", en: "Final benchmark definition"}
+    source: {tr: D3.6 Tablo 11, en: D3.6 Table 11}
+    evidence: text
+    head: [{tr: Kalem, en: Item}, {tr: Son kıyas tanımı, en: Final benchmark definition}]
+    rows:
+      - [{tr: Veri seti, en: Dataset}, {tr: "ULB/MLG kredi kartı işlemleri: 284.807 satır, 492 sahte işlem, 30 öznitelik", en: "ULB/MLG credit-card transactions: 284,807 rows, 492 fraud cases, 30 features"}]
+      - [{tr: Bölme, en: Split}, {tr: "Zaman sıralı 70/30: 199.364 eğitim satırı ve 85.443 test satırı", en: "Time-ordered 70/30: 199,364 training rows and 85,443 test rows"}]
+      - [{tr: Model, en: Model}, {tr: "XGBoost ikili sınıflandırıcı; 100 ağaç; en büyük derinlik 5; öğrenme oranı 0,1", en: "XGBoost binary classifier; 100 trees; maximum depth 5; learning rate 0.1"}]
+      - [{tr: Kalite ölçütü, en: Quality metric}, {tr: "Average Precision, çünkü sahte işlemler tüm satırların yaklaşık %0,17'si", en: "Average Precision because fraud is approximately 0.17% of all rows"}]
+      - [{tr: Kayan noktalı AP, en: Floating-point AP}, {tr: "Ayrılmış test setinde 0,6642", en: "0.6642 on the held-out test set"}]
+      - [{tr: FPGA hassasiyeti, en: FPGA precision}, {tr: "Toplam 16 bit, 6'sı tam sayı biti", en: "16 total bits with 6 integer bits"}]
+      - [{tr: Eşlik, en: Parity}, {tr: "Bit düzeyinde doğru simülasyonda ikili kararların %100'ü aynı", en: "100% binary-decision agreement in bit-accurate simulation"}]
+      - [{tr: Hedefler, en: Targets}, "Ryzen 9 7940HS; RTX 4070 Laptop; Kria KV260"]
+  - id: t13
+    title: {tr: "Sabit noktalı hassasiyet taraması", en: "Fixed-point precision sweep"}
+    source: {tr: D3.6 Tablo 13, en: D3.6 Table 13}
+    evidence: cpp_sim
+    head: [{tr: Biçim, en: Format}, {tr: Karar uyumu, en: Decision agreement}, {tr: Sabit noktalı AP, en: Fixed-point AP}, {tr: Sonuç, en: Conclusion}]
+    rows:
+      - ["12/4", {tr: "%10", en: "10%"}, {tr: "0,010", en: "0.010"}, {tr: "Bozuk; hemen tam sayı taşması", en: "Broken; immediate integer overflow"}]
+      - ["12/5", {tr: "Yaklaşık %99,9", en: "About 99.9%"}, {tr: "0,15-0,45", en: "0.15-0.45"}, {tr: "Gerçek skor aralığında çöker", en: "Collapses on real score range"}]
+      - ["14/5", {tr: "Yaklaşık %99,9", en: "About 99.9%"}, {tr: "0,15-0,45", en: "0.15-0.45"}, {tr: "Sentetik veriyle yapılan seçim reddedildi", en: "Synthetic-data choice rejected"}]
+      - ["16/6", {tr: "%100", en: "100%"}, {tr: "0,677", en: "0.677"}, {tr: "Seçildi; her kayan noktalı kararı aynen üretir", en: "Selected; reproduces every floating-point decision"}]
+      - ["18/7", {tr: "Yaklaşık %99,9", en: "About 99.9%"}, {tr: "0,667", en: "0.667"}, {tr: "Daha geniş tam sayı kısmı kesir hassasiyetini azaltır", en: "Wider integer part reduces fractional precision"}]
+      - ["20/8", {tr: "Yaklaşık %99,9", en: "About 99.9%"}, {tr: "0,56-0,67", en: "0.56-0.67"}, {tr: "Kalite avantajı yok", en: "No quality advantage"}]
+  - id: t14
+    title: {tr: "Ağaç sayısı ve doğruluk taraması", en: "Tree-count and accuracy sweep"}
+    source: {tr: D3.6 Tablo 14, en: D3.6 Table 14}
+    evidence: cpp_sim
+    head: [{tr: Ağaç, en: Trees}, {tr: Kayan noktalı AP, en: Float AP}, 16/6 AP, {tr: Karar uyumu, en: Decision agreement}]
+    rows:
+      - ["40", {tr: "0,6442", en: "0.6442"}, {tr: "0,668", en: "0.668"}, {tr: "%100", en: "100%"}]
+      - ["50", {tr: "0,6414", en: "0.6414"}, {tr: "0,669", en: "0.669"}, {tr: "%100", en: "100%"}]
+      - ["60", {tr: "0,6448", en: "0.6448"}, {tr: "0,670", en: "0.670"}, {tr: "%100", en: "100%"}]
+      - ["70", {tr: "0,6500", en: "0.6500"}, "-", {tr: "%100", en: "100%"}]
+      - ["80", {tr: "0,6559", en: "0.6559"}, "-", {tr: "%100", en: "100%"}]
+      - ["100", {tr: "0,6642", en: "0.6642"}, {tr: "0,677", en: "0.677"}, {tr: "%100", en: "100%"}]
+  - id: t15
+    title: {tr: "HLS ve post-route uygulama sonuçları", en: "HLS and post-route implementation results"}
+    source: {tr: D3.6 Tablo 15, en: D3.6 Table 15}
+    evidence: post_route
+    head: [{tr: Ölçüt, en: Metric}, {tr: HLS tahmini ya da hedef, en: HLS estimate or target}, {tr: Son post-route sonucu, en: Final post-route result}]
+    rows:
+      - [LUTs, {tr: "Çekirdek için 106.658", en: "106,658 for core"}, {tr: "Toplam 18.354; %15,7", en: "18,354 total; 15.7%"}]
+      - [{tr: Flip-flop, en: Flip-flops}, {tr: "Çekirdek için 7.364", en: "7,364 for core"}, {tr: "Toplam 7.914; %3,4", en: "7,914 total; 3.4%"}]
+      - [Block RAM, {tr: "6 (tahmin)", en: "6 estimated"}, {tr: "Toplam 2; %1,4", en: "2 total; 1.4%"}]
+      - [{tr: DSP blokları, en: DSP blocks}, "0", "0"]
+      - [{tr: Başlatma aralığı, en: Initiation interval}, {tr: "1 (ağaç çekirdeği)", en: "1 (tree core)"}, {tr: "Ağaç çekirdeği için 1; gerçekleşmiş sarmalayıcıda tahmin başına 40 döngü", en: "1 for the tree core; 40 cycles per prediction for the as-built wrapper"}]
+      - [{tr: Çekirdek gecikmesi, en: Core latency}, {tr: "200 MHz HLS hedefinde 4 döngü", en: "4 cycles at 200 MHz HLS target"}, {tr: "Çekirdek için 4 döngü (40 ns); sarmalayıcıyla tahmin başına 52 döngü (0,52 µs)", en: "4 cycles (40 ns) for the core; 52 cycles (0.52 µs) per prediction through the wrapper"}]
+      - [{tr: Kurulum payı (setup slack), en: Setup slack}, {tr: "Zamanlama kapanışı gerekli", en: "Timing closure required"}, {tr: "100 MHz'te +3,06 ns", en: "+3.06 ns at 100 MHz"}]
+      - [{tr: "Çip üstü güç (PS + PL)", en: "On-chip power (PS + PL)"}, {tr: "HLS'te yok", en: "Not available in HLS"}, {tr: "2,76 W routed tahmini (PS 2,42 W, PL yaklaşık 0,35 W); orta güven", en: "2.76 W routed estimate (PS 2.42 W, PL about 0.35 W); medium confidence"}]
+
+# Table 28: model-aware device selection (D3.6's own choices).
+router_table:
+  - workload: {tr: XGBoost sürekli akış, en: XGBoost continuous scoring}
+    eligible: {tr: "CPU, GPU, eşleşen overlay'li KV260", en: "CPU, GPU, a KV260 with the matching overlay"}
+    target: {tr: "KV260 (C sürücüsü)", en: "KV260 (C driver)"}
+    kind: fpga
+    why: {tr: "Hızlandırıcı 0,52 µs; 12 µs sürücüyle bir çağrı ~35 µJ, 1.105 nJ / tahmin", en: "Accelerator 0.52 µs; with the 12 µs driver one call ~35 µJ, 1,105 nJ per prediction"}
+    evidence: post_route_driver
+  - workload: {tr: XGBoost büyük düzenli batch, en: XGBoost large regular batch}
+    eligible: {tr: "CPU, GPU, eşleşen overlay'li KV260", en: "CPU, GPU, a KV260 with the matching overlay"}
+    target: {tr: RTX 4070 GPU, en: RTX 4070 GPU}
+    kind: gpu
+    why: {tr: "102 M tahmin/s ve 421 nJ / tahmin; büyük batch başlatma ve aktarım maliyetini yayar", en: "102 M predictions/s and 421 nJ per prediction; a large batch spreads launch and transfer cost"}
+    evidence: measured
+  - workload: {tr: "5 token Transformer, tek işlem", en: "Five-token Transformer, one transaction"}
+    eligible: {tr: "Bu modelin CPU ve GPU profilleri", en: "CPU and GPU profiles for this model"}
+    target: {tr: "ONNX Runtime, Intel Core 7 CPU", en: "ONNX Runtime, Intel Core 7 CPU"}
+    kind: cpu
+    why: {tr: "Medyan 57,75 µs, P99 108,54 µs", en: "Median 57.75 µs, P99 108.54 µs"}
+    evidence: measured
+  - workload: {tr: "5 token Transformer, 1.500'lük batch", en: "Five-token Transformer, batch of 1,500"}
+    eligible: {tr: "Bu modelin CPU ve GPU profilleri", en: "CPU and GPU profiles for this model"}
+    target: {tr: "ONNX Runtime, RTX 5060 CUDA", en: "ONNX Runtime, RTX 5060 CUDA"}
+    kind: gpu
+    why: {tr: "1,757 ms, 853.732 çıkarım/s", en: "1.757 ms, 853,732 inferences/s"}
+    evidence: measured
+  - workload: {tr: "5 token Transformer, karışık trafik", en: "Five-token Transformer, mixed traffic"}
+    eligible: {tr: "Bu modelin CPU ve GPU profilleri", en: "CPU and GPU profiles for this model"}
+    target: {tr: "Tek istek ONNX CPU, büyük batch ONNX GPU", en: "ONNX CPU for single requests, ONNX GPU for large batches"}
+    kind: mixed
+    why: {tr: "Batch boyutu, ölçülmüş gecikme / throughput, kuyruk ve son süreye göre", en: "By batch size, measured latency / throughput, queueing and deadline"}
+    evidence: measured
+  - workload: {tr: Hızlandırıcı kullanılamıyor, en: Accelerator unavailable}
+    eligible: {tr: "Aynı model paketini destekleyen sağlıklı hedefler", en: "Remaining healthy targets that support the same model package"}
+    target: {tr: "Son süreye yetişen en hızlı uyumlu hedef", en: "The fastest compatible target predicted to meet the deadline"}
+    kind: mixed
+    why: {tr: "Sağlık değişince kuyruk ve bitiş süresi yeniden hesaplanır, geri dönüş kaydedilir", en: "After a health change, queueing and completion time are recalculated and the fallback recorded"}
+    evidence: text
+
+# Device Selection (Grafana GPU-FPGA Acceleration page and the two Device Selection pages): the report
+# "XGBoost energy and cost efficiency" v3 (30 Nov 2026), summary table "Summary of results for batches 1 to 10000",
+# copied as printed. Same 200-tree XGBoost (depth 3, 112 features, Kaggle Fraud Detection Bank data).
+# Per batch: [median call latency ms, throughput predictions/s, mean active power W, total energy µJ/prediction,
+#             energy efficiency predictions/s/W, cost efficiency predictions/s/US$].
+# Alveo U50: RD-FAXID (Gajjar et al., ACM TRETS 17(4), 2024), the report's rows read from the paper's figures (≈),
+# batches 1,000 / 10,000 only; price ≈ US$2,900 implied by the paper's own IOPS/Cost. Since 2026-11-30 D3.6
+# results and RD-FAXID's CPU / GPU (Xeon, T4) are no longer used here (user's decision).
+rdfaxid:
+  source: "XGBoost energy and cost efficiency report v3, summary table"
+  paper_source: "RD-FAXID (Gajjar et al., ACM TRETS 17(4), 2024), Fig. 13, 15 and Sec. 6.3, as in the report"
+  devices:
+    cpu: {name: "Intel Core 7 240H", scope: package, price_usd: 400, evidence: measured, runs: {
+      "1": [0.123144, 8474, 37.698, 4452.1519, 225, 21.18], "10": [0.113382, 76503, 37.099, 484.9854, 2062, 191.26],
+      "100": [0.212219, 465915, 39.076, 83.8805, 11922, 1164.79], "1000": [0.384765, 2414950, 57.887, 23.9779, 41705, 6037.38],
+      "10000": [2.212879, 5072056, 73.464, 14.4864, 69030, 12680.14]}}
+    gpu: {name: "NVIDIA RTX 5060 Laptop", scope: package, price_usd: 549, evidence: measured, runs: {
+      "1": [0.848370, 1421, 21.029, 14798.1735, 68, 2.59], "10": [0.670039, 13472, 20.275, 1508.6845, 663, 24.54],
+      "100": [0.765747, 125904, 20.492, 162.8061, 6142, 229.33], "1000": [0.799574, 1274383, 21.488, 16.8900, 59207, 2321.28],
+      "10000": [1.200941, 7890020, 28.263, 3.5817, 279196, 14371.62]}}
+    kv: {name: "AMD Kria KV260 kit", scope: U14 rail, price_usd: 249, evidence: measured, runs: {
+      "1": [0.001390, 419041, 3.225, 7.6955, 129945, 1682.89], "10": [0.003011, 2468385, 3.438, 1.3981, 715239, 9913.19],
+      "100": [0.018401, 5209654, 3.478, 0.6675, 1498098, 20922.31], "1000": [0.168803, 5899040, 3.518, 0.5963, 1676953, 23690.93],
+      "10000": [1.673652, 5978925, 3.524, 0.5893, 1696845, 24011.75]}}
+    fpga: {name: "AMD Alveo U50", scope: RD-FAXID, price_usd: 2900, evidence: literature, runs: {
+      "1000": [0.54, 1850000, 14.3, 7.7, 129000, 630], "10000": [2.28, 4390000, 14.3, 3.25, 307000, 1530]}}
+
+# D3.6 §10.8, the text under Figure 22 (an operational monitoring window), as printed. Used only by the
+# Grafana results export (Project KPIs); evidence "operational" is the document's own label.
+figure22_text:
+  source: "D3.6 §10.8, text under Figure 22"
+  kpis:
+    - {kpi: energy, label: Energy per inference, value: 0.0113, unit: mJ}
+    - {kpi: efficiency, label: Energy efficiency, value: 89, unit: "k inferences / J"}
+    - {kpi: rate, label: Requests per second, value: 0.083, unit: req/s}
+    - {kpi: p95, label: "Latency p95, end to end", value: 246, unit: ms}
+    - {kpi: pareto, label: Pareto front, value: 9, unit: candidates}
+
+# Transformer sayfası (bitnet_transformer_v2.html) ile aynı sayılar: Mariem, report_Section_10_5_Transformer_Benchmark.docx,
+# "Benchmark Results" tablosu. CPU = Intel Core 7 240H, GPU = RTX 5060 Laptop. one = tek işlem (medyan / p99 µs, brüt µJ),
+# big = 1.500'lük toplu iş (medyan ms, tahmin/s, brüt µJ). Rapor W ve fiyat vermiyor.
+transformer_benchmark:
+  source: "Five-token Transformer CPU and GPU benchmark (Section 10.5 report)"
+  batch: 1500
+  test: {accuracy: 0.976, roc_auc: 0.978}
+  setups:
+    - {id: pc, device: cpu, runtime: PyTorch, name: "CPU · PyTorch", one: {median_us: 235.66, p99_us: 682.74, energy_uj: 11554.33}, big: {median_ms: 3.533, per_second: 424533, energy_uj: 156.39}}
+    - {id: oc, device: cpu, runtime: ONNX, name: "CPU · ONNX", one: {median_us: 57.75, p99_us: 108.54, energy_uj: 1355.96}, big: {median_ms: 10.222, per_second: 146744, energy_uj: 164.24}}
+    - {id: pg, device: gpu, runtime: PyTorch, name: "GPU · PyTorch", one: {median_us: 1389.41, p99_us: 3529.46, energy_uj: 16616.74}, big: {median_ms: 2.959, per_second: 506902, energy_uj: 78.40}}
+    - {id: og, device: gpu, runtime: ONNX, name: "GPU · ONNX", one: {median_us: 1970.04, p99_us: 6504.34, energy_uj: 22303.78}, big: {median_ms: 1.757, per_second: 853732, energy_uj: 33.44}}

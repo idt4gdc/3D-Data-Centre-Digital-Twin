@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- bn-light: menü sayfaları her zaman açık tema, beyaz zemin (sistem koyu modda olsa da) -->
+<script>document.documentElement.setAttribute("data-theme","light")</script>
+<style>:root{--bg:#ffffff !important}html,body{background:#ffffff}</style>
+<!-- /bn-light -->
+<title>Device Selection</title>
+<style>
+/* Yerleşim ve görünüm bitnet_200core.html ile aynı: üstte başlık, solda 3B sahne, sağda sonuçlar (400 px), altta notlar.
+   Sağ panel ve sahne seçili batch'i gösterir (1 … 10.000); All numbers tablosu raporun özet tablosunun aynısıdır.
+   Kaynak: "XGBoost energy and cost efficiency" raporu (v3, 30 Kas 2026) + RD-FAXID'in yalnızca Alveo U50 satırları.
+   Cihaz renkleri: CPU mavi, GPU turuncu, FPGA yeşil (sahne ve tablolarda aynı). */
+:root{--bg:#f4f1ea;--panel:#fffdf8;--fg:#1b1a17;--mute:#6f6a5d;--line:#d9d3c4;--ext:#0f8a6a;--tint:#eef5f1;
+  --cpu:#2f6fb0;--gpu:#d9541e;--fpga:#0f8a6a}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px/1.3 "Space Grotesk",system-ui,sans-serif;padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ttl{max-width:1280px;margin:0 auto 12px;font:700 22px "Space Grotesk",system-ui,sans-serif;letter-spacing:-.01em}
+.wrap{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative;height:68vh;min-height:360px;border:1px solid var(--line);border-radius:10px;background:radial-gradient(120% 90% at 50% 0%,var(--panel),var(--bg));overflow:hidden;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+.nogl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--mute)}
+.hint{position:absolute;left:10px;right:10px;bottom:8px;font-size:12px;color:var(--mute);pointer-events:none}
+.tgl{all:unset;position:absolute;left:10px;top:10px;cursor:pointer;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:13px}
+.tgl:focus-visible{outline:2px solid var(--ext);outline-offset:2px}
+.lbl{font:600 12px "JetBrains Mono",ui-monospace,monospace;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--line);padding:3px 7px;border-radius:5px;white-space:nowrap;pointer-events:none}
+.lbl span{display:block;font-weight:500;color:var(--mute)}
+.lbl span b{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.lbl.lap{border-left-color:var(--cpu)} .lbl.fp{border-left-color:var(--fpga)}
+.lbl.sel{background:var(--tint);border-color:var(--ext)}
+.lbl.flash{animation:flash .9s ease-out}
+@keyframes flash{0%{background:#bfeedb;border-color:var(--ext)}100%{background:var(--panel)}}
+#cmp td{background-repeat:no-repeat}
+.side{min-width:0;display:flex;flex-direction:column;gap:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg.five{grid-template-columns:repeat(5,1fr)}
+.seg button{all:unset;cursor:pointer;text-align:center;padding:12px 8px;font-weight:600;color:var(--mute);background:var(--panel)}
+.seg button:focus-visible{outline:2px solid var(--ext);outline-offset:-2px}
+.segc{margin-bottom:-4px;border:0;border-radius:0;border-bottom:1px solid var(--line);background:transparent}
+.segc button{background:transparent;font-size:15px;padding:10px 4px}
+.seg button[aria-pressed=true]{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ext)}
+.segc.five button{font-size:13px}
+.big{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+.big b{font:700 34px "JetBrains Mono",ui-monospace,monospace;letter-spacing:-.02em;color:var(--ext);white-space:nowrap}
+.big span{color:var(--mute);font-size:13px;flex:1 1 140px;text-align:right}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:9px 10px;text-align:right;font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+th{font:600 11px "Space Grotesk",system-ui;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;font-family:"Space Grotesk",system-ui}
+tr+tr td{border-top:1px solid var(--line)}
+td.e{color:var(--ext);font-weight:700}
+td.win{animation:flash .9s ease-out}
+tr.hl td{background-color:var(--tint)}
+tr.pick{cursor:pointer}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
+.dot.cpu,b.cpu{background:var(--cpu)} .dot.gpu,b.gpu{background:var(--gpu)} .dot.fpga,b.fpga{background:var(--fpga)}
+.cap{color:var(--mute);font:600 12px "JetBrains Mono",ui-monospace,monospace;line-height:1.5}
+/* Alttaki notlar ve bölümler */
+.note{max-width:1280px;margin:18px auto 8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 22px}
+.note h2{margin:0 0 10px;font:700 13px "Space Grotesk",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.note p{margin:0 0 10px;font-size:15px;line-height:1.55;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.note p:last-child{margin-bottom:0}
+.note a{color:var(--ext)}
+.note .small{font-size:13px;color:var(--mute)}
+.srcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.src{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--bg)}
+.src b{display:block;font-size:14px;margin-bottom:6px}
+.src ul{list-style:none;padding:0;margin:0;font-size:13px;line-height:1.5}
+.src li span{color:var(--mute)}
+@media(max-width:760px){.srcs{grid-template-columns:1fr}}
+.tablewrap{overflow-x:auto}
+#all td,#all th{font-size:13px}
+#all th{white-space:normal;vertical-align:bottom;line-height:1.35;text-transform:none;letter-spacing:0;font-size:12px}
+#all tr.bh td{background:var(--bg);font:700 11px "Space Grotesk",system-ui;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+#all td.dv{text-align:left;font-family:"Space Grotesk",system-ui}
+td.px{color:var(--fg);font-weight:700}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+</head>
+<body>
+<h1 class="ttl">Device Selection (CPU/GPU/FPGA)</h1>
+<div class="wrap">
+ <div id="stage" role="img" aria-label="Test desk: the laptop (Core 7 240H CPU, RTX 5060 GPU) and the KV260 FPGA board, shown open">
+  <div class="nogl" id="nogl">3D view is not available in this browser. The results on the right show the same numbers.</div>
+  <button class="tgl" id="tgl" hidden>Hide inside</button>
+  <div class="hint">Drag to rotate · scroll to zoom · click the CPU, the GPU or the FPGA</div>
+ </div>
+ <div class="side">
+  <div class="seg segc five" id="metric" role="tablist" aria-label="Metric">
+   <button role="tab" data-m="tput" aria-pressed="true">Throughput</button>
+   <button role="tab" data-m="time" aria-pressed="false">Latency</button>
+   <button role="tab" data-m="energy" aria-pressed="false">Energy</button>
+   <button role="tab" data-m="ppw" aria-pressed="false">Energy eff.</button>
+   <button role="tab" data-m="cost" aria-pressed="false">Cost eff.</button>
+  </div>
+  <div class="seg five" id="batch" role="group" aria-label="Batch size">
+   <button data-b="1" aria-pressed="true">1</button>
+   <button data-b="10" aria-pressed="false">10</button>
+   <button data-b="100" aria-pressed="false">100</button>
+   <button data-b="1000" aria-pressed="false">1,000</button>
+   <button data-b="10000" aria-pressed="false">10,000</button>
+  </div>
+  <table id="cmp"><thead><tr><th id="cmpB"></th><th>Price</th><th id="cmpH"></th></tr></thead><tbody></tbody></table>
+  <table id="acc"><tbody><tr><td>Accuracy, 6,141 test transactions</td><td class="e">93.10%</td></tr></tbody></table>
+  <div class="cap" id="capNote"></div>
+ </div>
+</div>
+
+<section class="note">
+ <h2>About</h2>
+ <p>We ran the same fraud-detection model on a CPU, GPU and FPGA to compare how each device handles different workloads. The model is an XGBoost classifier with 200 trees, trained on a public
+  <a href="https://www.kaggle.com/datasets/volodymyrgavrysh/fraud-detection-bank-dataset-20k-records-binary" target="_blank" rel="noopener">bank fraud dataset</a>
+  with 112 features (tree depth 3). All three devices were measured on the board or package power sensors; the published RD-FAXID Alveo U50, which used the same dataset, is added for comparison.</p>
+ <p class="small">Batch size is the number of predictions sent to the device in one call. Pick a batch above the results; All numbers lists every batch.</p>
+ <div class="srcs" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+  <div class="src"><b>Measurement</b><ul>
+   <li>CPU <span>· Intel Core 7 240H, 12 threads · $400</span></li>
+   <li>GPU <span>· NVIDIA RTX 5060 Laptop · $549</span></li>
+   <li>FPGA <span>· AMD Kria KV260 kit, 100 MHz · $249</span></li></ul></div>
+  <div class="src"><b>RD-FAXID</b><ul>
+   <li>FPGA <span>· AMD Alveo U50, 12 compute units, 344 MHz</span></li>
+   <li>Published paper <span>· ACM TRETS 17(4), 2024</span></li>
+   <li><a href="https://doi.org/10.1145/3688396" target="_blank" rel="noopener">Read the paper ↗</a></li></ul></div>
+ </div>
+</section>
+
+<section class="note">
+ <h2>All numbers</h2>
+ <div class="tablewrap"><table id="all"></table></div>
+ <!-- Kaynak ve yöntem notları (sunumda kalabalık durduğu için sayfadan kaldırıldı, kullanıcı kararı 2026-11-30): script içindeki DATA yorumunda. -->
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script>
+// Kaynak: "XGBoost energy and cost efficiency" raporu v3 (30 Kas 2026), son özet tablosu ("Summary of results for batches 1 to 10000").
+// Her batch: [medyan çağrı süresi ms, sürekli tahmin/s, ortalama aktif güç W, toplam enerji µJ/tahmin, tahmin/s/W, tahmin/s/US$]
+// Değerler rapordan aynen alınır (yeniden hesaplanmaz; ör. tahmin/s/W = 10⁶ ÷ ortalama enerji, raporun kendi yuvarlamasıyla).
+// Süre ile tahmin/s ayrı deneylerden gelir (rapor böyle tutar): tahmin/s ≠ batch ÷ süre.
+// U50: RD-FAXID'in yayımlanmış şekillerinden okunmuş (≈), yalnızca batch 1.000 / 10.000; fiyat ≈2.900 $ makalenin IOPS/Cost'undan çıkar.
+// Yöntem (eskiden sayfanın altındaki not): süre = 30 çağrının medyanı (CPU host çağrısı; GPU host↔cihaz kopyaları dahil; KV260 C çağrısı).
+// Tahmin/s, güç, enerji = sürekli çalışma, üç boşta/aktif çiftinin ortalaması; enerji boşta gücü içerir. Güç kapsamları farklı:
+// CPU paketi, GPU paketi, KV260 U14 rayı (ARM + bellek dahil). Batch 10.000 test setinin 6.141 satırını tekrarlar.
+// U50: süre Şekil 13a/d, enerji Şekil 15c/f (14,3 W × süre), tahmin/s = batch ÷ süre, W ve US$ başına = Şekil 15 ÷ 2 (tahmin başına iki IOPS).
+// Fiyatlar raporun varsayım fiyatlarıdır (CPU/GPU bileşen, KV260 kit); tahmin başı maliyet ya da toplam sistem maliyeti değildir.
+const DATA = [
+  { src: "Measurement", rows: [
+    { dev: "Core 7 240H (12 threads)", k: "cpu", scope: "package", price: 400,
+      1: [0.123144, 8474, 37.698, 4452.1519, 225, 21.18], 10: [0.113382, 76503, 37.099, 484.9854, 2062, 191.26],
+      100: [0.212219, 465915, 39.076, 83.8805, 11922, 1164.79], 1000: [0.384765, 2414950, 57.887, 23.9779, 41705, 6037.38],
+      10000: [2.212879, 5072056, 73.464, 14.4864, 69030, 12680.14] },
+    { dev: "RTX 5060 Laptop", k: "gpu", scope: "package", price: 549,
+      1: [0.848370, 1421, 21.029, 14798.1735, 68, 2.59], 10: [0.670039, 13472, 20.275, 1508.6845, 663, 24.54],
+      100: [0.765747, 125904, 20.492, 162.8061, 6142, 229.33], 1000: [0.799574, 1274383, 21.488, 16.8900, 59207, 2321.28],
+      10000: [1.200941, 7890020, 28.263, 3.5817, 279196, 14371.62] },
+    { dev: "KV260 kit", k: "fpga", scope: "U14 rail", price: 249,
+      1: [0.001390, 419041, 3.225, 7.6955, 129945, 1682.89], 10: [0.003011, 2468385, 3.438, 1.3981, 715239, 9913.19],
+      100: [0.018401, 5209654, 3.478, 0.6675, 1498098, 20922.31], 1000: [0.168803, 5899040, 3.518, 0.5963, 1676953, 23690.93],
+      10000: [1.673652, 5978925, 3.524, 0.5893, 1696845, 24011.75] } ] },
+  { src: "RD-FAXID paper", rows: [
+    { dev: "Alveo U50", k: "fpga", scope: "card", pricePx: 2900, approx: true,
+      1000: [0.54, 1850000, 14.3, 7.7, 129000, 630], 10000: [2.28, 4390000, 14.3, 3.25, 307000, 1530] } ] },
+];
+const BATCHES = [1, 10, 100, 1000, 10000];
+
+const cell = (r, b, i) => (r[b] ? r[b][i] : null);
+// up: true → büyük olan iyi (kazanan seçimi için)
+const METRICS = {
+  tput:   { get: (r, b) => cell(r, b, 1), fmt: v => fmtCount(v) + "/s", head: "Throughput", up: true,
+            note: "Predictions per second. Longer bar = faster." },
+  time:   { get: (r, b) => cell(r, b, 0), fmt: v => fmtMs(v), head: "Median call latency", up: false,
+            note: "Median time of one call (30 calls). GPU includes the copies to and from the host; KV260 is the C call to the accelerator. Shorter bar = faster." },
+  energy: { get: (r, b) => cell(r, b, 3), fmt: v => fmtNum(v) + " µJ", head: "Total energy", up: false,
+            note: "Energy per prediction, idle power included. Shorter bar = less energy. Scopes differ: CPU package, GPU package, KV260 U14 rail." },
+  ppw:    { get: (r, b) => cell(r, b, 4), fmt: v => fmtCount(v) + "/s/W", head: "Energy efficiency", up: true,
+            note: "Predictions per second per watt (= 10⁶ ÷ µJ per prediction). Longer bar = more efficient." },
+  cost:   { get: (r, b) => cell(r, b, 5), fmt: v => fmtNum(v) + "/s/$", head: "Cost efficiency", up: true,
+            note: "Predictions per second per US dollar of the report's assumed hardware price (CPU $400, GPU $549, KV260 kit $249). Longer bar = more per dollar." },
+};
+const KINDS = [["cpu", "CPU"], ["gpu", "GPU"], ["fpga", "FPGA"]];
+const TINT = { cpu: "rgba(47,111,176,.16)", gpu: "rgba(217,84,30,.16)", fpga: "rgba(15,138,106,.16)" };   // tablo çubukları (cihaz rengi, açık)
+const COL = { cpu: "#2f6fb0", gpu: "#d9541e", fpga: "#0f8a6a" };
+const NEW = DATA[0].rows;   // masadaki cihazlar: ölçüm (CPU, GPU, FPGA)
+
+let batch = 1;                                                     // panel ve sahne: seçili batch
+let metric = "tput", selected = null;   // selected: null | "cpu" | "gpu" | "fpga"
+
+function fmtNum(v) { return v >= 100 ? Math.round(v).toLocaleString("en-US") : v >= 10 ? v.toFixed(1) : v.toFixed(2); }
+function fmtCount(v) {
+  if (v >= 1e6) return (v / 1e6).toFixed(2) + " M";
+  if (v >= 1e3) return Math.round(v).toLocaleString("en-US");
+  return Math.round(v).toString();
+}
+// 1 ms altı µs olarak (KV260 batch 1: 0,00139 ms → 1.39 µs)
+function fmtMs(v) { return v >= 1000 ? (v / 1000).toFixed(2) + " s" : v >= 1 ? fmtNum(v) + " ms" : fmtNum(v * 1000) + " µs"; }
+const usd = v => "$" + Math.round(v).toLocaleString("en-US");
+const bLabel = b => "batch " + b.toLocaleString("en-US");
+// Seçili metrikte bir satırın metni ("—" kaynakta yoksa, "≈" şekilden okunduysa)
+function show(r, b) {
+  const m = METRICS[metric], v = m.get(r, b);
+  return v === null ? "—" : (r.approx ? "≈" : "") + m.fmt(v);
+}
+// Masadaki cihazlardan seçili metrik ve batch'te en iyisi (0 CPU, 1 GPU, 2 FPGA)
+function winner() {
+  const m = METRICS[metric]; let w = 0;
+  NEW.forEach((r, i) => { const v = m.get(r, batch), b = m.get(NEW[w], batch); if (m.up ? v > b : v < b) w = i; });
+  return w;
+}
+
+// Sağdaki sonuç tablosu: seçili metrik ve batch, masadaki cihazlar; en iyi değer yeşil
+function renderCmp(flashWin) {
+  const m = METRICS[metric], w = winner(), max = Math.max(...NEW.map(r => m.get(r, batch)));   // çubuk = değer ÷ en büyük (doğrusal)
+  document.getElementById("cmpH").textContent = m.head;
+  document.getElementById("cmpB").textContent = bLabel(batch);
+  document.querySelector("#cmp tbody").innerHTML = KINDS.map(([k, name], i) => {
+    const r = NEW[i], v = m.get(r, batch), p = Math.max(2, v / max * 100).toFixed(1);
+    return `<tr class="pick" data-k="${k}"><td><i class="dot ${k}"></i>${name} · ${r.dev.replace(" (12 threads)", "")}</td><td class="px">${usd(r.price)}</td>` +
+      `<td class="${i === w ? "e" + (flashWin ? " win" : "") : ""}" style="background-image:linear-gradient(90deg,${TINT[k]} ${p}%,transparent ${p}%)">${show(r, batch)}</td></tr>`;
+  }).join("");
+  document.getElementById("capNote").textContent = m.note;
+  applySelection();
+}
+document.querySelector("#cmp tbody").addEventListener("click", e => {
+  const tr = e.target.closest("tr"); if (!tr) return;
+  setSelected(tr.dataset.k === selected ? null : tr.dataset.k);
+});
+
+function render(flashWin) {
+  renderCmp(flashWin);
+  if (window.DESK) DESK.setValues();
+}
+// All numbers: raporun özet tablosu, aynı sütunlar ve aynı basamaklar
+function renderTable() {
+  const full = (v, d) => v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const exact = (v, d) => v.toLocaleString("en-US", { maximumFractionDigits: d });
+  const head = `<tr><th>Device (power scope)</th><th>Median call latency (ms)</th><th>Throughput (predictions/s)</th><th>Mean active power (W)</th><th>Total energy (µJ/prediction)</th>
+    <th>Energy efficiency (predictions/s/W)</th><th>Cost efficiency (predictions/s/US$)</th><th>Price (US$)</th></tr>`;
+  const body = BATCHES.map(b => `<tr class="bh"><td colspan="8">${bLabel(b)}</td></tr>` +
+    DATA.flatMap(g => g.rows.map(r => {
+      const name = `<td class="dv"><i class="dot ${r.k}"></i>${r.dev} <span style="color:var(--mute)">(${g.src === "Measurement" ? r.scope : "RD-FAXID"})</span></td>`;
+      if (!r[b]) return `<tr data-k="${r.k}">${name}<td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`;
+      const ap = r.approx ? "≈" : "", [ms, pps, w, uj, ppw, pd] = r[b], price = r.price || r.pricePx;
+      return `<tr data-k="${r.k}">${name}<td>${ap}${r.approx ? exact(ms, 2) : full(ms, 6)}</td><td>${ap}${exact(pps, 0)}</td><td>${exact(w, 3)}</td>
+      <td>${ap}${r.approx ? exact(uj, 2) : full(uj, 4)}</td><td>${ap}${exact(ppw, 0)}</td><td>${ap}${r.approx ? exact(pd, 0) : full(pd, 2)}</td>
+      <td class="px">${(r.price ? "" : "≈") + usd(price)}</td></tr>`;
+    })).join("")).join("");
+  document.getElementById("all").innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
+}
+
+// Seçim (sahne, sağ tablo): CPU, GPU ya da FPGA; yeni ölçümdeki satırı her yerde vurgulanır
+function applySelection() {
+  document.querySelectorAll("#cmp tbody tr").forEach(el => el.classList.toggle("hl", el.dataset.k === selected));
+}
+function setSelected(v) { selected = v; applySelection(); if (window.DESK) DESK.showSelection(); }
+
+function wireSeg(id, attr, set) {
+  document.getElementById(id).addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    set(b.dataset[attr]);
+  });
+}
+// Kazanan değişince tablo hücresi ve sahnedeki cihaz kısa bir yeşil parlama alır
+function change(fn) {
+  const before = winner(); fn();
+  const w = winner(), moved = w !== before;
+  render(moved);
+  if (moved && window.DESK) DESK.flash(NEW[w].k);
+}
+wireSeg("metric", "m", v => change(() => { metric = v; }));
+wireSeg("batch", "b", v => change(() => { batch = Number(v); }));
+
+// ---------------------------------------------------------------- 3B masa sahnesi
+// Görünüm 200core sahnesiyle aynı: saydam çizim (zemin sayfanın gradyanı), soluk ızgara, aynı ışıklar.
+// Ölçüler 3B odadaki FPGA masasından (twin3d/js/room.js): masa 1,6 × 0,75 m; laptop ve KV260 kullanıcı tarafında.
+// Laptopun üst gövdesi (klavye + kapak) ve KV260'ın soğutucusu kalkar: CPU, GPU ve FPGA yongaları görünür (Transformer sayfasıyla aynı laptop).
+(function () {
+  const st = document.getElementById("stage"), nogl = document.getElementById("nogl");
+  let rd;
+  try { rd = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (err) { nogl.style.display = "flex"; window.DESK = null; return; }
+  rd.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  rd.shadowMap.enabled = true;
+  st.insertBefore(rd.domElement, st.firstChild);
+  const l2 = new THREE.CSS2DRenderer();
+  l2.domElement.style.cssText = "position:absolute;inset:0;pointer-events:none";
+  st.appendChild(l2.domElement);
+
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(38, 1, 0.02, 40);
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const TOP = 0.75, LX = -0.275, LZ = 0.13, FX = 0.27, FZ = 0.135, LIFT = 0.15, SINK_LIFT = 0.06;
+  // Kamera durakları: genel görünüm ve her yongaya yakın bakış (kalkan gövdenin altından)
+  const VIEWS = {
+    home: { pos: V3(0.7, 1.5, 1.85), tgt: V3(-0.02, 0.82, 0.08) },
+    cpu: { pos: V3(LX - 0.07, 0.93, 0.45), tgt: V3(LX - 0.05, 0.76, LZ - 0.05) },
+    gpu: { pos: V3(LX + 0.08, 0.93, 0.45), tgt: V3(LX + 0.055, 0.76, LZ - 0.05) },
+    fpga: { pos: V3(0.45, 0.98, 0.5), tgt: V3(FX + 0.01, 0.77, FZ) },
+  };
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  cam.position.set(2.6, 2.9, 4.6);                                   // açılışta uzaktan, sonra masaya yaklaşır
+  const ctl = new THREE.OrbitControls(cam, rd.domElement);
+  ctl.target.copy(VIEWS.home.tgt); ctl.enableDamping = true; ctl.maxPolarAngle = 1.5; ctl.minDistance = 0.18; ctl.maxDistance = 6;
+  let fly = null;
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  function flyTo(v, ms) {
+    if (reduceMotion) { cam.position.copy(v.pos); ctl.target.copy(v.tgt); return; }
+    fly = { t0: performance.now(), ms, fp: cam.position.clone(), ft: ctl.target.clone(), v };
+  }
+  ctl.addEventListener("start", () => { fly = null; });             // kullanıcı sürüklerse uçuş durur
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x555555, 0.9));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.8);
+  dl.position.set(1.6, 3.4, 2.4); dl.castShadow = true; dl.shadow.mapSize.set(1024, 1024);
+  Object.assign(dl.shadow.camera, { left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: 0.5, far: 9 });
+  scene.add(dl);
+  const grid = new THREE.GridHelper(6, 24, 0x888888, 0x888888); grid.material.transparent = true; grid.material.opacity = 0.25; scene.add(grid);
+  const shadowFloor = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.ShadowMaterial({ opacity: 0.16 }));
+  shadowFloor.rotation.x = -Math.PI / 2; shadowFloor.position.y = 0.001; shadowFloor.receiveShadow = true; scene.add(shadowFloor);
+
+  const mat = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.7, metalness: 0.05 }, o || {}));
+  const M = { wood: mat(0xb58a5c, { roughness: 0.8 }), leg: mat(0x3b4147, { roughness: 0.6, metalness: 0.3 }),
+    alu: mat(0xc3c9cf, { roughness: 0.4, metalness: 0.6 }), aluIn: mat(0x9aa1a8, { roughness: 0.5, metalness: 0.5 }),
+    black: mat(0x16191c, { roughness: 0.5 }), pcb: mat(0x1e5a3d, { roughness: 0.6 }), som: mat(0x174a31, { roughness: 0.6 }),
+    board: mat(0x163a2c, { roughness: 0.6 }), sub: mat(0x2f6a4a, { roughness: 0.5 }), die: mat(0x2b3036, { roughness: 0.22, metalness: 0.85 }),
+    chip: mat(0x15171a, { roughness: 0.45 }), batt: mat(0x30343a, { roughness: 0.6 }), fan: mat(0x1d2024, { roughness: 0.6, side: THREE.DoubleSide }) };
+  const box = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; return o; };
+
+  // Masa
+  const desk = new THREE.Group();
+  desk.add(box(1.6, 0.03, 0.75, M.wood, 0, TOP - 0.015, 0));
+  [[-0.76, -0.335], [0.71, -0.335], [-0.76, 0.335], [0.71, 0.335]].forEach(([x, z]) => desk.add(box(0.05, TOP - 0.03, 0.05, M.leg, x + 0.025, (TOP - 0.03) / 2, z)));
+  desk.add(box(1.42, 0.3, 0.02, M.leg, 0, 0.55, -0.33));
+  scene.add(desk);
+
+  // ---- Laptop alt gövdesi (açık kasa) ve içi. Yerel eksen: +z kullanıcı tarafı, −z menteşe.
+  const laptop = new THREE.Group(); laptop.position.set(LX, TOP, LZ); scene.add(laptop);
+  laptop.add(box(0.35, 0.003, 0.25, M.alu, 0, 0.0015, 0));
+  [-0.123, 0.123].forEach(z => laptop.add(box(0.35, 0.012, 0.004, M.alu, 0, 0.009, z)));
+  [-0.173, 0.173].forEach(x => laptop.add(box(0.004, 0.012, 0.242, M.alu, x, 0.009, 0)));
+  laptop.add(box(0.27, 0.007, 0.082, M.batt, 0, 0.0065, 0.07));                 // batarya
+  laptop.add(box(0.33, 0.0016, 0.135, M.board, 0, 0.0038, -0.047));             // anakart
+  laptop.add(box(0.075, 0.0025, 0.022, M.chip, 0.0, 0.0058, 0.0));              // SSD
+  const CPU = { x: -0.05, z: -0.05 }, GPU = { x: 0.055, z: -0.05 };
+  const cpuG = new THREE.Group(); laptop.add(cpuG);
+  cpuG.add(box(0.04, 0.0018, 0.032, M.sub, CPU.x, 0.0055, CPU.z));
+  cpuG.add(box(0.026, 0.0012, 0.017, M.die, CPU.x, 0.0070, CPU.z));
+  const gpuG = new THREE.Group(); laptop.add(gpuG);
+  gpuG.add(box(0.044, 0.0018, 0.044, M.sub, GPU.x, 0.0055, GPU.z));
+  gpuG.add(box(0.022, 0.0012, 0.022, M.die, GPU.x, 0.0070, GPU.z));
+  [[-0.034, -0.013], [-0.034, 0.013], [0.034, -0.013], [0.034, 0.013]].forEach(([dx, dz]) => gpuG.add(box(0.012, 0.0014, 0.011, M.chip, GPU.x + dx, 0.0053, GPU.z + dz)));
+  function makeFan(parent, x, y, z, r) {
+    const g = new THREE.Group(); g.position.set(x, y, z);
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.009, 28, 1, true), M.fan));
+    const rot = new THREE.Group(); g.add(rot);
+    rot.add(new THREE.Mesh(new THREE.CylinderGeometry(r * 0.3, r * 0.3, 0.006, 16), M.fan));
+    for (let k = 0; k < 9; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(r * 0.65, 0.0007, r * 0.22), mat(0x3a3f45)); b.position.x = r * 0.58;
+      const p = new THREE.Group(); p.rotation.y = k * Math.PI * 2 / 9; b.rotation.x = 0.35; p.add(b); rot.add(p); }
+    parent.add(g); return rot;
+  }
+  const fanCpu = makeFan(cpuG, -0.135, 0.009, -0.083, 0.031), fanGpu = makeFan(gpuG, 0.135, 0.009, -0.083, 0.031);
+  const pipeMat = { cpu: mat(0xb87333, { metalness: 0.8, roughness: 0.35 }), gpu: mat(0xb87333, { metalness: 0.8, roughness: 0.35 }) };
+  function pipe(parent, pts, m) { const c = new THREE.CatmullRomCurve3(pts.map(p => V3(p[0], 0.0095, p[1])));
+    const o = new THREE.Mesh(new THREE.TubeGeometry(c, 40, 0.0024, 8), m); o.castShadow = true; parent.add(o); }
+  [-0.005, 0.005].forEach(o => {
+    pipe(cpuG, [[CPU.x + 0.012, CPU.z + o], [CPU.x - 0.03, CPU.z + o - 0.01], [-0.1, -0.083 + o], [-0.118, -0.083 + o]], pipeMat.cpu);
+    pipe(gpuG, [[GPU.x - 0.010, GPU.z + o], [GPU.x + 0.03, GPU.z + o - 0.012], [0.1, -0.083 + o], [0.118, -0.083 + o]], pipeMat.gpu);
+  });
+  // Yonga parıltısı (cihaz rengi; bitince yeşil) ve hafif renkli ışık
+  function glow(parent, x, y, z, s, color) {
+    const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+    const g = new THREE.Mesh(new THREE.PlaneGeometry(s, s), m); g.rotation.x = -Math.PI / 2; g.position.set(x, y, z); parent.add(g);
+    const l = new THREE.PointLight(color, 0, 0.18, 2); l.position.set(x, y + 0.03, z); parent.add(l);
+    return { m, l, base: new THREE.Color(color) };
+  }
+  const GL = { cpu: glow(laptop, CPU.x, 0.0085, CPU.z, 0.07, 0x4f97ff), gpu: glow(laptop, GPU.x, 0.0085, GPU.z, 0.08, 0xff7a3a) };
+
+  // Üst gövde: klavye tablası + kapak (ekran); birlikte yukarı kalkar
+  const upper = new THREE.Group(); laptop.add(upper);
+  const kb = document.createElement("canvas"); kb.width = 512; kb.height = 360;
+  (function () {
+    const g = kb.getContext("2d"); g.fillStyle = "#2a2e33"; g.fillRect(0, 0, 512, 360); g.fillStyle = "#15181b";
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 14; c++) g.fillRect(12 + c * 35.5, 14 + r * 30, 31, 26);
+    g.fillRect(150, 168, 210, 26); g.fillStyle = "#3a4046"; g.fillRect(190, 270, 132, 72);
+  })();
+  const keyMat = new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(kb), roughness: 0.5, metalness: 0.4 });
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.004, 0.25), [M.alu, M.alu, keyMat, M.aluIn, M.alu, M.alu]);
+  deck.position.y = 0.014; deck.castShadow = true; upper.add(deck);
+  const sc = document.createElement("canvas"); sc.width = 640; sc.height = 420;
+  const screenTex = new THREE.CanvasTexture(sc);
+  const lid = new THREE.Group(); lid.position.set(0, 0.016, -0.125); lid.rotation.x = -0.28;
+  const lidMesh = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.23, 0.006), [M.alu, M.alu, M.alu, M.alu, new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }), M.alu]);
+  lidMesh.position.set(0, 0.115, -0.003); lidMesh.castShadow = true; lid.add(lidMesh); upper.add(lid);
+  // Kalkan parçaların köşelerinden inen kesik çizgiler
+  const guideMat = new THREE.LineDashedMaterial({ color: 0x6f6a5d, dashSize: 0.008, gapSize: 0.006, transparent: true, opacity: 0 });
+  function guides(parent, corners, y0, h) {
+    corners.forEach(([x, z]) => { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(x, y0, z), V3(x, y0 + h, z)]), guideMat); l.computeLineDistances(); parent.add(l); });
+  }
+  guides(laptop, [[-0.175, -0.125], [0.175, -0.125], [-0.175, 0.125], [0.175, 0.125]], 0.015, LIFT);
+
+  // ---- KV260: ayaklar, kart, K26 modülü ve üstünde FPGA yongası; soğutucu + fan ayrı parça olarak kalkar; üç LED
+  const fpga = new THREE.Group(); fpga.position.set(FX, TOP, FZ);
+  [[-0.064, -0.054], [0.064, -0.054], [-0.064, 0.054], [0.064, 0.054]].forEach(([x, z]) => {
+    const f = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.008, 8), M.alu); f.position.set(x, 0.004, z); fpga.add(f);
+  });
+  fpga.add(box(0.14, 0.0016, 0.12, M.pcb, 0, 0.0088, 0));
+  fpga.add(box(0.076, 0.0064, 0.06, M.som, 0.01, 0.0128, 0));
+  fpga.add(box(0.03, 0.0012, 0.03, M.die, 0.01, 0.0166, 0));                    // FPGA yongası (Zynq UltraScale+)
+  const sink = new THREE.Group(); fpga.add(sink);
+  sink.add(box(0.068, 0.014, 0.056, M.black, 0.01, 0.0238, 0));
+  const fan = new THREE.Group(); fan.position.set(0.01, 0.0312, 0);
+  for (let k = 0; k < 3; k++) { const bl = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.0008, 0.008), mat(0x666666)); bl.rotation.y = k * Math.PI / 3; fan.add(bl); }
+  sink.add(fan);
+  guides(fpga, [[-0.024, -0.028], [0.044, -0.028], [-0.024, 0.028], [0.044, 0.028]], 0.017, SINK_LIFT);
+  const leds = [0, 1, 2].map(i => { const m = new THREE.MeshBasicMaterial({ color: 0x2a6b3a, toneMapped: false });
+    const l = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.0012, 0.004), m); l.position.set(-0.058 + i * 0.008, 0.0108, -0.052); fpga.add(l); return m; });
+  GL.fpga = glow(fpga, 0.01, 0.0175, 0, 0.06, 0x35ff6a);
+  scene.add(fpga);
+  // Kablo: laptoptan karta; yavaş çekimde boyunca veri atımları gider
+  const cable = new THREE.CatmullRomCurve3([V3(FX - 0.07, TOP + 0.011, FZ + 0.005), V3(0.08, TOP + 0.002, 0.2),
+    V3(-0.04, TOP + 0.002, 0.18), V3(LX + 0.175, TOP + 0.01, LZ + 0.02)]);
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(cable, 40, 0.0022, 8), M.leg));
+  const pulseMat = new THREE.MeshBasicMaterial({ color: 0x35ff6a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const pulses = [0, 1, 2, 3, 4].map(() => { const p = new THREE.Mesh(new THREE.SphereGeometry(0.005, 10, 8), pulseMat); scene.add(p); return p; });
+
+  // Seçili yonganın çerçevesi
+  const outline = (parent, w, h, d, x, y, z) => { const l = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d)), new THREE.LineBasicMaterial({ color: 0x0f8a6a }));
+    l.position.set(x, y, z); l.visible = false; parent.add(l); return l; };
+  const OUT = { cpu: outline(laptop, 0.06, 0.016, 0.05, CPU.x, 0.009, CPU.z), gpu: outline(laptop, 0.1, 0.016, 0.06, GPU.x, 0.009, GPU.z),
+    fpga: outline(fpga, 0.16, 0.03, 0.14, 0, 0.015, 0) };
+
+  // Etiketler: 3B odadaki masa etiketleriyle aynı başlıklar, altında seçili metriğin değerleri
+  function label(cls, parent, x, y, z, n) {
+    const d = document.createElement("div"); d.className = "lbl " + cls;
+    const b = document.createElement("div"); d.appendChild(b);
+    const sp = Array.from({ length: n }, () => d.appendChild(document.createElement("span")));
+    const o = new THREE.CSS2DObject(d); o.position.set(x, y, z); parent.add(o);
+    return { d, b, sp };
+  }
+  const LB = { laptop: label("lap", upper, 0, 0.27, -0.14, 2), fpga: label("fp", fpga, 0, 0.16, 0, 1) };
+  LB.laptop.b.textContent = "Laptop (Core 7 240H & RTX5060)";
+  LB.fpga.b.textContent = "FPGA (KV260)";
+  function setLines() {
+    LB.laptop.sp[0].innerHTML = `<b class="cpu"></b>CPU · ${show(NEW[0], batch)}`;
+    LB.laptop.sp[1].innerHTML = `<b class="gpu"></b>GPU · ${show(NEW[1], batch)}`;
+    LB.fpga.sp[0].textContent = show(NEW[2], batch);
+  }
+
+  // ---- Laptop ekranı: XGBoost modelinin akışı (yazı yok, yalnızca şekil ve renk).
+  // Soldan sağa: 112 özellik (ince çizgiler) → 200 ağaç (20 × 10; her ağaçta kökten bir yaprağa giden yol yanar)
+  // → ağaçların puanı toplanır (dikey çubuk) → karar (yeşil normal, kırmızı şüpheli).
+  const rnd = (s) => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const GX = 92, GY = 34, CW = 22, RH = 34;
+  function drawFlow(t, race) {
+    const W = 640, H = 420, g = sc.getContext("2d");
+    const T = 3.0;                                                   // bir işlemin akışı (s)
+    const c = Math.floor(t / T), p = (t % T) / T, fraud = c % 12 === 7;
+    g.fillStyle = "#10161c"; g.fillRect(0, 0, W, H);
+    // üst şerit: seçili ölçütte en iyi cihaz (CPU, GPU, FPGA üçte birer)
+    g.fillStyle = "#1d2a36"; g.fillRect(0, 0, W, 12);
+    ["cpu", "gpu", "fpga"].forEach((k, i) => { if (race && race[k]) { g.fillStyle = COL[k]; g.fillRect(i * W / 3, 0, W / 3, 12); } });
+    // özellikler
+    const a0 = clamp(p / 0.12);
+    for (let i = 0; i < 112; i++) {
+      const y = 34 + i * 3.05, w = 8 + 40 * rnd(c * 113 + i);
+      g.fillStyle = a0 > i / 112 ? "rgba(95,200,180,.85)" : "#22303b"; g.fillRect(22, y, w, 2);
+    }
+    // ağaçlar
+    let lit = 0, score = 0;
+    for (let n = 0; n < 200; n++) {
+      const cx = GX + (n % 20) * CW + CW / 2, y = GY + Math.floor(n / 20) * RH;
+      const on = p > 0.12 + 0.58 * (n / 200), leaf = Math.floor(rnd(c * 211 + n) * 4);
+      const L1 = [cx - 5, cx + 5], L2 = [cx - 7.5, cx - 2.5, cx + 2.5, cx + 7.5];
+      g.lineWidth = 1; g.strokeStyle = "#2a3846";
+      g.beginPath(); L1.forEach((x, i) => { g.moveTo(cx, y + 4); g.lineTo(x, y + 13); g.moveTo(x, y + 13); g.lineTo(L2[i * 2], y + 22); g.moveTo(x, y + 13); g.lineTo(L2[i * 2 + 1], y + 22); }); g.stroke();
+      if (on) {
+        lit++;
+        const v = (rnd(c * 977 + n) - (fraud ? 0.3 : 0.7));                    // yaprak değeri: işaret karara katkı
+        score += v;
+        g.strokeStyle = "#8fc2ff"; g.lineWidth = 1.6; g.beginPath();
+        g.moveTo(cx, y + 4); g.lineTo(L1[leaf >> 1], y + 13); g.lineTo(L2[leaf], y + 22); g.stroke();
+        g.fillStyle = v > 0 ? "#ff6a5a" : "#3fd38a"; g.fillRect(L2[leaf] - 1.5, y + 21, 3, 3);
+      }
+      g.fillStyle = on ? "#cfe3ff" : "#3a4a5a"; g.fillRect(cx - 1.5, y + 2.5, 3, 3);
+    }
+    // toplam puan çubuğu (sıfır ortada; yukarı şüpheli, aşağı normal)
+    const BX = 548, mid = 210;
+    g.fillStyle = "#1d2a36"; g.fillRect(BX, 40, 16, 340);
+    g.fillStyle = "#3a4a5a"; g.fillRect(BX - 3, mid, 22, 1);
+    const hgt = Math.max(-165, Math.min(165, score * 3.2));
+    g.fillStyle = hgt > 0 ? "#ff6a5a" : "#3fd38a"; g.fillRect(BX, hgt > 0 ? mid - hgt : mid, 16, Math.abs(hgt));
+    // karar
+    const a4 = clamp((p - 0.74) / 0.08), col = fraud ? "255,90,74" : "54,208,122";
+    g.fillStyle = a4 > 0 ? `rgba(${col},${a4})` : "#23303b"; g.beginPath(); g.arc(605, mid, 22, 0, Math.PI * 2); g.fill();
+    if (p > 0.84) { const r = (p - 0.84) / 0.16; g.strokeStyle = `rgba(${col},${1 - r})`; g.lineWidth = 3; g.beginPath(); g.arc(605, mid, 22 + 10 * r, 0, Math.PI * 2); g.stroke(); }
+    screenTex.needsUpdate = true;
+  }
+
+  // ---- Durum
+  let openK = 0, openTo = 0, blink = -1;
+  const busy = { cpu: false, gpu: false, fpga: false }, heat = { cpu: 0, gpu: 0, fpga: 0 }, flashAt = { cpu: -1e9, gpu: -1e9, fpga: -1e9 };
+  const tgl = document.getElementById("tgl"); tgl.hidden = false;
+  const setOpen = (o) => { openTo = o ? 1 : 0; tgl.textContent = o ? "Hide inside" : "Show inside"; };
+  tgl.addEventListener("click", () => setOpen(openTo === 0));
+  function flash(k) {
+    flashAt[k] = performance.now();
+    const d = (k === "fpga" ? LB.fpga : LB.laptop).d;
+    d.classList.remove("flash"); void d.offsetWidth; d.classList.add("flash");
+  }
+
+  window.DESK = {
+    setValues() {
+      setLines();
+      const k = NEW[winner()].k; busy.cpu = k === "cpu"; busy.gpu = k === "gpu"; busy.fpga = k === "fpga";   // en iyi cihaz çalışır
+    },
+    flash,
+    showSelection() {
+      Object.keys(OUT).forEach(k => { OUT[k].visible = selected === k; });
+      LB.laptop.d.classList.toggle("sel", selected === "cpu" || selected === "gpu"); LB.fpga.d.classList.toggle("sel", selected === "fpga");
+      if (selected && openTo === 0) setOpen(true);
+      flyTo(VIEWS[selected || "home"], 900);
+    },
+  };
+
+  // Tıklama (sürükleme değil): CPU, GPU ya da FPGA seçilir; boşluğa tıklayınca seçim kalkar
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  let down = null;
+  const pick = (e) => {
+    const r = rd.domElement.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, cam);
+    const hit = ray.intersectObjects([laptop, fpga], true)[0];
+    if (!hit) return null;
+    for (let o = hit.object; o; o = o.parent) {
+      if (o === upper) return null;                                     // klavye/kapak: yonga değil
+      if (o === cpuG) return "cpu"; if (o === gpuG) return "gpu"; if (o === fpga) return "fpga";
+    }
+    return null;
+  };
+  rd.domElement.addEventListener("pointerdown", e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  rd.domElement.addEventListener("pointerup", e => {
+    if (!down) return;
+    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), ms = performance.now() - down.t; down = null;
+    if (moved < 5 && ms < 500) { const v = pick(e); setSelected(v && v !== selected ? v : null); }
+  });
+  rd.domElement.addEventListener("pointermove", e => { if (!down) rd.domElement.style.cursor = pick(e) ? "pointer" : ""; });
+  window.addEventListener("keydown", e => { if (e.key === "Escape" && selected) setSelected(null); });
+
+  const resize = () => {
+    const w = st.clientWidth, h = st.clientHeight; if (!w || !h) return;
+    rd.setSize(w, h, false); rd.domElement.style.width = "100%"; rd.domElement.style.height = "100%";
+    l2.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix();
+  };
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(st); else window.addEventListener("resize", resize);
+  const GREEN = new THREE.Color(0x35ff6a), tmp = new THREE.Color();
+  let last = 0, frame = 0;
+  (function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+    // laptop gövdesi ve KV260 soğutucusu birlikte kalkar
+    if (openK !== openTo) {
+      openK = reduceMotion ? openTo : Math.max(0, Math.min(1, openK + Math.sign(openTo - openK) * dt / 0.9));
+      const e = ease(openK); upper.position.y = LIFT * e; upper.position.z = -0.01 * e; sink.position.y = SINK_LIFT * e; guideMat.opacity = 0.7 * e;
+    }
+    KINDS.forEach(([k]) => {
+      heat[k] += ((busy[k] ? 1 : 0) - heat[k]) * Math.min(1, dt * (busy[k] ? 2.5 : 0.8));
+      if (pipeMat[k]) pipeMat[k].emissive.setRGB(0.55 * heat[k], 0.12 * heat[k], 0);
+      const fl = Math.max(0, 1 - (now - flashAt[k]) / 800), G = GL[k];
+      const pulse = busy[k] ? 0.32 + 0.12 * Math.sin(now / 110) : 0.06;
+      tmp.copy(G.base).lerp(GREEN, fl); G.m.color.copy(tmp); G.l.color.copy(tmp);
+      G.m.opacity = Math.min(1, pulse + 0.6 * fl); G.l.intensity = (busy[k] ? 0.5 : 0) + 0.8 * fl;
+    });
+    if (!reduceMotion) {
+      fanCpu.rotation.y += dt * (2 + 30 * heat.cpu); fanGpu.rotation.y += dt * (2 + 30 * heat.gpu); fan.rotation.y += dt * (2 + 30 * heat.fpga);
+    }
+    // KV260 LED'leri: kart çalışırken yanıp söner, boştayken sönük
+    const on = busy.fpga ? (Math.sin(now / 90) > 0 ? 1 : 0.25) : 0.35;
+    if (on !== blink) { blink = on; leds.forEach(m => m.color.setRGB(0.2 * on, 1.0 * on, 0.42 * on)); }
+    // kablodan veri atımları (FPGA çalışırken, laptoptan karta)
+    pulseMat.opacity = busy.fpga ? 0.9 : Math.max(0, pulseMat.opacity - dt * 2);
+    if (pulseMat.opacity > 0) pulses.forEach((s, i) => s.position.copy(cable.getPointAt(1 - ((now / 900 + i / pulses.length) % 1))));
+    if (++frame % 2 === 0) drawFlow(reduceMotion ? 2.5 : now / 1000, { cpu: busy.cpu, gpu: busy.gpu, fpga: busy.fpga });
+    if (fly) {
+      const k = Math.min(1, (now - fly.t0) / fly.ms), e = ease(k);
+      cam.position.lerpVectors(fly.fp, fly.v.pos, e); ctl.target.lerpVectors(fly.ft, fly.v.tgt, e);
+      if (k >= 1) fly = null;
+    }
+    ctl.update();
+    rd.render(scene, cam); l2.render(scene, cam);
+  })(0);
+  resize();
+  window.DESK.setValues();
+  flyTo(VIEWS.home, 1500);                                           // açılış: uzaktan masaya
+  setTimeout(() => { if (openTo === 0 && openK === 0) setOpen(true); }, reduceMotion ? 0 : 1300);   // sonra içleri açılır
+})();
+
+render(); renderTable();
+</script>
+<!-- bn-back -->
+<style>
+.bn-back{position:fixed;left:16px;bottom:16px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;
+ padding:8px 14px;border-radius:999px;border:1px solid #2b3a37;background:rgba(13,18,21,.88);color:#e3ece9;
+ font:500 14px/1 system-ui,"Segoe UI",sans-serif;text-decoration:none;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.bn-back:hover{border-color:#5ee0cf}.bn-back:focus-visible{outline:2px solid #5ee0cf;outline-offset:2px}
+</style>
+<a class="bn-back" href="../twin3d/" aria-label="Ana sayfa">&larr; Home</a>
+<!-- /bn-back -->
+<!-- bn-lang -->
+<style>
+.bn-lang{position:fixed;right:16px;top:16px;z-index:2147483000;display:inline-flex;align-items:center;
+ padding:8px 14px;border-radius:999px;border:1px solid #2b3a37;background:rgba(13,18,21,.88);color:#e3ece9;
+ font:600 14px/1 system-ui,"Segoe UI",sans-serif;letter-spacing:.04em;text-decoration:none;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+a.bn-lang:hover{border-color:#5ee0cf}a.bn-lang:focus-visible{outline:2px solid #5ee0cf;outline-offset:2px}
+.bn-lang.off{opacity:.4;box-shadow:none;cursor:default}
+</style>
+<span class="bn-lang off" lang="tr" aria-disabled="true" aria-label="Türkçe sürüm yok">TR</span>
+<!-- /bn-lang -->
+</body>
+</html>

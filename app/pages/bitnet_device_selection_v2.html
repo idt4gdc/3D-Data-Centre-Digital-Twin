@@ -1,0 +1,581 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<!-- bn-light: menü sayfaları her zaman açık tema, beyaz zemin (sistem koyu modda olsa da) -->
+<script>document.documentElement.setAttribute("data-theme","light")</script>
+<style>:root{--bg:#ffffff !important}html,body{background:#ffffff}</style>
+<!-- /bn-light -->
+</head><body>
+<title>Device Selection (CPU/GPU/FPGA)</title>
+<style>
+/* Layout: full-bleed 3D Bitnet room, icon-only controls bottom-right, no text on screen.
+   Data: RD-FAXID (Gajjar et al., ACM TRETS 17(4) art. 56, 2024), Fraud Detection, 112 features, 200 trees. */
+:root{--bg1:#ffffff;--bg2:#e6ebf1;--fg:#16191d;--mute:#69717b;--panel:rgba(255,255,255,.74);--line:rgba(22,25,29,.12);--cpu:#27b3a6;--gpu:#8b5cf6;--fpga:#ff3d7f;--kv:#e8930c;--focus:#27b3a6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#222a33;--bg2:#0b0e11;--fg:#eef1f4;--mute:#97a0aa;--panel:rgba(24,29,35,.72);--line:rgba(238,241,244,.14);color-scheme:dark}}
+:root[data-theme="dark"]{--bg1:#222a33;--bg2:#0b0e11;--fg:#eef1f4;--mute:#97a0aa;--panel:rgba(24,29,35,.72);--line:rgba(238,241,244,.14);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:radial-gradient(120% 100% at 50% 0%,var(--bg1),var(--bg2));color:var(--fg);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%}
+.ctl{position:fixed;z-index:3;right:max(20px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100vw - 40px)}
+.ctl .grp{display:flex;gap:6px;padding:4px;border-radius:99px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px)}
+.ctl button{all:unset;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:var(--mute);transition:color .15s,box-shadow .15s}
+.ctl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ctl button:hover{color:var(--fg)}
+.ctl button[aria-pressed=true]{color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--gpu)}
+.ctl .views button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--focus)}
+.ctl button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media(max-width:640px){.ctl{left:max(120px,env(safe-area-inset-left,0px));right:auto;justify-content:flex-start}}
+/* Results panel: the paper's numbers, synced with the 3D gauges */
+.panel{position:fixed;z-index:3;left:max(16px,env(safe-area-inset-left,0px));top:max(16px,env(safe-area-inset-top,0px));width:min(580px,calc(100vw - 32px));max-height:calc(100% - 96px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:14px 16px 12px;display:flex;flex-direction:column;gap:10px}
+.panel h1{margin:0;font:600 17px/1.2 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.01em;text-wrap:balance}
+.sub{margin:3px 0 0;color:var(--mute);font:500 11.5px/1.3 "JetBrains Mono",ui-monospace,monospace}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px;align-self:flex-start}
+.seg button{all:unset;cursor:pointer;font:600 12px "JetBrains Mono",ui-monospace,monospace;padding:6px 12px;border-radius:99px;color:var(--mute)}
+.seg button:hover{color:var(--fg)}
+.seg button[aria-pressed=true]{background:var(--fg);color:var(--bg2)}
+.seg #b-auto[aria-pressed=true]{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--fg)}
+.seg button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.seg button:disabled{opacity:.35;cursor:default}
+.seg button:disabled:hover{color:var(--mute)}
+.tw{overflow-x:auto}
+.panel table{width:100%;border-collapse:collapse;font:500 12px/1.3 "JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;color:var(--fg)}
+.panel th,.panel td{padding:7px 6px;text-align:right;vertical-align:top;border-bottom:1px solid var(--line)}
+.panel tbody tr:last-child th,.panel tbody tr:last-child td{border-bottom:0}
+.panel thead th{font-weight:600;font-size:11px;color:var(--mute);vertical-align:bottom;white-space:nowrap}
+.panel thead th span{display:block;font-weight:500}
+.panel td{white-space:nowrap}
+.panel td small{display:inline}
+.panel thead th:first-child,.panel th[scope=row]{text-align:left}
+.panel th[scope=row] b{display:flex;align-items:center;gap:6px;font:600 13px "Space Grotesk",system-ui,sans-serif}
+.panel th[scope=row] small{display:block;font:500 10.5px "JetBrains Mono",ui-monospace,monospace;color:var(--mute);margin-top:2px;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.panel th[scope=row] b .px{font:500 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--mute);margin-left:4px}
+.key{display:inline-flex;align-items:center;gap:4px;color:var(--fg)}
+.key svg{width:13px;height:13px}
+td.m{min-width:96px}
+td.m .v{display:block}
+td.m .bar{display:block;height:5px;margin-top:5px;background:var(--line);border-radius:3px;overflow:hidden}
+td.m .bar i{display:block;height:100%;border-radius:3px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+td.m.best .v{font-weight:700}
+td.m.best .v::before{content:"best ";font-weight:500;font-size:10px;color:var(--mute)}
+.note{margin:0;color:var(--mute);font:400 11px/1.45 system-ui,-apple-system,sans-serif;max-width:64ch}
+/* Hafif cihaz etiketleri (3B, CSS2D) */
+.tag{font:600 11px/1.25 "JetBrains Mono",ui-monospace,monospace;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--c);padding:3px 7px;border-radius:5px;white-space:nowrap;pointer-events:none;backdrop-filter:blur(4px);opacity:.92}
+.tag span{display:block;font-weight:500;color:var(--mute);font-size:10px}
+@media(max-width:640px){.tag{font-size:9.5px;padding:2px 5px}.tag span{display:none}}
+@media(prefers-reduced-motion:reduce){td.m .bar i{transition:none}}
+@media(max-width:640px){.panel{padding:10px 12px;gap:8px;max-height:54%}.panel h1{font-size:15px}.panel table{font-size:11px}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
+
+<div id="stage" role="img" aria-label="3D Bitnet data room with the test desk in front: a laptop (Core 7 240H CPU, RTX 5060 GPU) and a Kria KV260 board; an Alveo U50 FPGA server in rack K3. Dots show predictions flowing to each device; for each device the left glass tube shows predictions per watt and the right tube predictions per US dollar. Batch 1, 100, 1,000 and 10,000: Core 7 240H, RTX 5060 Laptop and KV260 measured; Alveo U50 from the RD-FAXID paper."></div>
+<section class="panel" aria-labelledby="ttl">
+  <div>
+    <h1 id="ttl">XGBoost inference: CPU, GPU and FPGA</h1>
+    <p class="sub" id="sub">Fraud Detection, 112 features · 200 trees</p>
+  </div>
+  <!-- 30 özellik görünümü D3.6 verisiydi; veri kaldırıldı (2026-11-30), düğme yerinde ama pasif (kullanıcı kararı) -->
+  <div class="seg" id="dseg" role="group" aria-label="Dataset">
+    <button type="button" data-ds="f30" aria-pressed="false" aria-disabled="true" disabled>30 features</button>
+    <button type="button" data-ds="f112" aria-pressed="true">112 features</button>
+  </div>
+  <div class="seg" id="bseg" role="group" aria-label="Batch size">
+    <button type="button" id="b-one" data-b="one" aria-pressed="false">Batch 1</button>
+    <button type="button" id="b-hundred" data-b="hundred" aria-pressed="false">Batch 100</button>
+    <button type="button" id="b-small" data-b="small" aria-pressed="true">Batch 1,000</button>
+    <button type="button" id="b-big" data-b="big" aria-pressed="false">Batch 10,000</button>
+    <button type="button" id="b-auto" data-b="auto" aria-pressed="true">Auto</button>
+  </div>
+  <div class="tw">
+    <table>
+      <thead><tr>
+        <th scope="col">Device</th>
+        <th scope="col">Power<span>W</span></th>
+        <th scope="col">Throughput<span>pred/s</span></th>
+        <th scope="col"><span class="key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2L5 13.5h6.2L9.5 22 19 9.8h-6.3z" fill="currentColor"/></svg>Energy eff.</span><span>pred/s/W</span></th>
+        <th scope="col"><span class="key"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14.8 8.6c-.6-.9-1.6-1.3-2.8-1.3-1.6 0-2.8.8-2.8 2.1 0 3 5.8 1.6 5.8 4.7 0 1.3-1.3 2.2-3 2.2-1.3 0-2.4-.5-3-1.4M12 5.8v1.5m0 9.4v1.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Cost eff.</span><span>pred/s/US$</span></th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+</section>
+
+<div class="ctl">
+  <div class="grp views" role="group" aria-label="Camera">
+    <button data-v="demo" aria-pressed="true" aria-label="Focus view"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg></button>
+    <button data-v="iso" aria-pressed="false" aria-label="Isometric view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12L4 7.5M12 12v9"/></svg></button>
+    <button data-v="front" aria-pressed="false" aria-label="Front view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 9h14M5 15h14"/></svg></button>
+    <button data-v="top" aria-pressed="false" aria-label="Top view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </div>
+  <div class="grp" role="group" aria-label="Airflow">
+    <button data-f="air" aria-pressed="false" aria-label="Show cooling airflow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 16c3-3 6 3 9 0s6 3 9 0"/></svg></button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script>
+(function(){
+/* ---------- Data: "XGBoost energy and cost efficiency" report v3 (30 Nov 2026), summary table ----------
+   Fraud Detection, 112 features, 200 trees (depth 3). CPU = Core 7 240H (12 threads, package power), GPU = RTX 5060 Laptop
+   (package power), KV260 kit (U14 rail power). Speed, power, per W and per US$ come from the sustained runs (mean of three),
+   copied as printed; prices are the report's assumed prices (US$400 / 549 / 249).
+   Alveo U50: RD-FAXID (Gajjar et al., ACM TRETS 17(4), 2024), read from its figures (≈), batch 1,000 / 10,000 only; the report
+   adds these rows (speed = batch ÷ latency, power 14.3 W, per W and per US$ = Fig. 15 ÷ 2). RD-FAXID's own CPU / GPU are not used.
+   D3.6 results (the former 30-feature view) were removed on 2026-11-30 (user's decision). */
+var BATCH_N={one:1,hundred:100,small:1000,big:10000};
+/* [speed pred/s, power W, pred/s per W, pred/s per US$] */
+var REPORT={
+  cpu:{one:[8474,37.698,225,21.18],hundred:[465915,39.076,11922,1164.79],small:[2414950,57.887,41705,6037.38],big:[5072056,73.464,69030,12680.14]},
+  gpu:{one:[1421,21.029,68,2.59],hundred:[125904,20.492,6142,229.33],small:[1274383,21.488,59207,2321.28],big:[7890020,28.263,279196,14371.62]},
+  kv:{one:[419041,3.225,129945,1682.89],hundred:[5209654,3.478,1498098,20922.31],small:[5899040,3.518,1676953,23690.93],big:[5978925,3.524,1696845,24011.75]},
+  fpga:{small:[1850000,14.3,129000,630],big:[4390000,14.3,307000,1530]}};
+var PSUB={cpu:'Core 7 240H, measured',gpu:'RTX 5060 Laptop, measured',fpga:'Alveo U50, RD-FAXID',kv:'Kria KV260 kit, measured'};
+var WSUB={cpu:'',gpu:'',fpga:'',kv:''};
+var DATA={f112:{one:{},hundred:{},small:{},big:{}}};
+Object.keys(DATA.f112).forEach(function(b){['cpu','gpu','fpga','kv'].forEach(function(k){var r=REPORT[k][b];
+  DATA.f112[b][k]=r?{pps:r[0],watt:r[1],perW:r[2],perD:r[3],wsub:WSUB[k],sub:PSUB[k],approx:k==='fpga'}:null})});
+var ROWS={f112:['cpu','gpu','fpga','kv']};
+/* Scales: a full tube is the best value over all batches; dot rate is linear in speed. */
+var MAXW={},MAXD={},MAXP={};
+Object.keys(DATA).forEach(function(d){MAXW[d]=0;MAXD[d]=0;MAXP[d]=0;Object.keys(DATA[d]).forEach(function(b){Object.keys(DATA[d][b]).forEach(function(k){var m=DATA[d][b][k];if(!m)return;
+  MAXW[d]=Math.max(MAXW[d],m.perW);MAXD[d]=Math.max(MAXD[d],m.perD);MAXP[d]=Math.max(MAXP[d],m.pps)})})});
+var ds='f112';
+function met(b,k){var m=DATA[ds][b][k];return m===undefined?null:m}
+var KEYS=['cpu','gpu','fpga','kv'];
+var KCOL={cpu:0x27b3a6,gpu:0x8b5cf6,fpga:0xff3d7f,kv:0xe8930c};
+var GAUGE_MIN=0.012;                            /* tiny values keep a visible sliver */
+var DOTS_MAX=55;                                /* dots/s for the fastest device of the dataset */
+var CAP={one:1,hundred:2,small:4,big:40};                     /* bucket holds 10x more at batch 10,000 */
+var PROC={cpu:0.3,fpga:0.04,kv:0.04};
+var SEL={'K3-U25':'fpga'};   /* Alveo U50 server: K3-U25 (2U, about 1.1 m up, above the desk top); CPU and GPU are the laptop on the desk */
+var RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+var D={"K1":[{"U":1,"h":1,"r":"c","n":"K1-U01"},{"U":2,"h":1,"r":"c","n":"K1-U02"},{"U":3,"h":2,"r":"s","n":"K1-U03"},{"U":5,"h":2,"r":"s","n":"K1-U05"},{"U":7,"h":2,"r":"s","n":"K1-U07"},{"U":9,"h":2,"r":"s","n":"K1-U09"},{"U":11,"h":4,"r":"g","n":"K1-U11"},{"U":15,"h":4,"r":"g","n":"K1-U15"},{"U":19,"h":2,"r":"s","n":"K1-U19"},{"U":21,"h":2,"r":"s","n":"K1-U21"},{"U":23,"h":2,"r":"c","n":"K1-U23"},{"U":25,"h":2,"r":"c","n":"K1-U25"},{"U":27,"h":2,"r":"c","n":"K1-U27"},{"U":29,"h":2,"r":"c","n":"K1-U29"},{"U":31,"h":2,"r":"c","n":"K1-U31"},{"U":33,"h":2,"r":"c","n":"K1-U33"},{"U":35,"h":2,"r":"n","n":"K1-U35"},{"U":37,"h":2,"r":"n","n":"K1-U37"},{"U":39,"h":3,"r":"s","n":"K1-U39"},{"U":42,"h":2,"r":"n","n":"K1-U42"}],
+"K2":[{"U":1,"h":2,"r":"g","n":"K2-U01"},{"U":3,"h":2,"r":"g","n":"K2-U03"},{"U":5,"h":2,"r":"g","n":"K2-U05"},{"U":7,"h":1,"r":"c","n":"K2-U07"},{"U":8,"h":1,"r":"c","n":"K2-U08"},{"U":9,"h":1,"r":"c","n":"K2-U09"},{"U":10,"h":1,"r":"c","n":"K2-U10"},{"U":11,"h":1,"r":"c","n":"K2-U11"},{"U":12,"h":2,"r":"s","n":"K2-U12"},{"U":14,"h":2,"r":"c","n":"K2-U14"},{"U":16,"h":2,"r":"g","n":"K2-U16"},{"U":18,"h":2,"r":"g","n":"K2-U18"},{"U":20,"h":1,"r":"c","n":"K2-U20"},{"U":21,"h":1,"r":"c","n":"K2-U21"},{"U":22,"h":1,"r":"a","n":"K2-U22"},{"U":23,"h":2,"r":"c","n":"K2-U23"},{"U":25,"h":4,"r":"c","n":"K2-U25"},{"U":30,"h":2,"r":"s","n":"K2-U30"},{"U":32,"h":2,"r":"c","n":"K2-U32"},{"U":34,"h":2,"r":"c","n":"K2-U34"},{"U":36,"h":2,"r":"c","n":"K2-U36"},{"U":38,"h":1,"r":"c","n":"K2-U38"},{"U":39,"h":1,"r":"c","n":"K2-U39"},{"U":40,"h":1,"r":"a","n":"K2-U40"},{"U":41,"h":1,"r":"n","n":"K2-U41"},{"U":42,"h":2,"r":"n","n":"K2-U42"}],
+"K3":[{"U":1,"h":1,"r":"c","n":"K3-U01"},{"U":2,"h":1,"r":"c","n":"K3-U02"},{"U":3,"h":2,"r":"c","n":"K3-U03"},{"U":5,"h":1,"r":"c","n":"K3-U05"},{"U":6,"h":2,"r":"g","n":"K3-U06"},{"U":8,"h":1,"r":"c","n":"K3-U08"},{"U":9,"h":1,"r":"c","n":"K3-U09"},{"U":10,"h":2,"r":"c","n":"K3-U10"},{"U":12,"h":2,"r":"c","n":"K3-U12"},{"U":14,"h":2,"r":"g","n":"K3-U14"},{"U":16,"h":1,"r":"c","n":"K3-U16"},{"U":17,"h":1,"r":"c","n":"K3-U17"},{"U":18,"h":2,"r":"c","n":"K3-U18"},{"U":20,"h":1,"r":"c","n":"K3-U20"},{"U":21,"h":2,"r":"c","n":"K3-U21"},{"U":23,"h":2,"r":"c","n":"K3-U23"},{"U":25,"h":2,"r":"c","n":"K3-U25"},{"U":27,"h":2,"r":"c","n":"K3-U27"},{"U":29,"h":2,"r":"c","n":"K3-U29"},{"U":31,"h":2,"r":"c","n":"K3-U31"},{"U":33,"h":2,"r":"c","n":"K3-U33"},{"U":35,"h":2,"r":"c","n":"K3-U35"},{"U":37,"h":2,"r":"s","n":"K3-U37"},{"U":39,"h":2,"r":"s","n":"K3-U39"},{"U":41,"h":1,"r":"n","n":"K3-U41"},{"U":42,"h":2,"r":"n","n":"K3-U42"}],
+"K4":[{"U":1,"h":1,"r":"c","n":"K4-U01"},{"U":2,"h":4,"r":"c","n":"K4-U02"},{"U":7,"h":4,"r":"c","n":"K4-U07"},{"U":12,"h":4,"r":"g","n":"K4-U12"},{"U":16,"h":2,"r":"a","n":"K4-U16"},{"U":18,"h":1,"r":"c","n":"K4-U18"},{"U":19,"h":1,"r":"c","n":"K4-U19"},{"U":20,"h":2,"r":"c","n":"K4-U20"},{"U":22,"h":2,"r":"c","n":"K4-U22"},{"U":24,"h":1,"r":"c","n":"K4-U24"},{"U":25,"h":2,"r":"c","n":"K4-U25"},{"U":27,"h":1,"r":"c","n":"K4-U27"},{"U":28,"h":1,"r":"c","n":"K4-U28"},{"U":29,"h":2,"r":"c","n":"K4-U29"},{"U":31,"h":2,"r":"s","n":"K4-U31"},{"U":33,"h":1,"r":"c","n":"K4-U33"},{"U":34,"h":2,"r":"c","n":"K4-U34"},{"U":36,"h":2,"r":"c","n":"K4-U36"},{"U":38,"h":1,"r":"c","n":"K4-U38"},{"U":39,"h":1,"r":"c","n":"K4-U39"},{"U":40,"h":2,"r":"c","n":"K4-U40"},{"U":42,"h":2,"r":"n","n":"K4-U42"}]};
+
+/* ---------- Room geometry: same as the Bitnet Data Room ---------- */
+var UH=0.0445, ROLE={c:0x27b3a6,g:0x8b5cf6,s:0x3b82f6,n:0xdfe5ec,a:0xf59e0b};
+/* Aynalı yerleşim (x' = 3.3 − x, 2026-11-30): kameradan bakınca K1 solda, K4 ve UPS sağda, 3B Bitnet odasındaki gibi. */
+var RK={K1:[2.4,3.0],K2:[1.8,2.4],K3:[0.9,1.5],K4:[0.3,0.9]}, CL={C1:[3.0,3.3],C2:[1.5,1.8],C3:[0,0.3]};
+var Z0=1.1,Z1=2.3,H=2.0;
+var st=document.getElementById('stage');
+var scene=new THREE.Scene();
+var cam=new THREE.PerspectiveCamera(34,1,0.1,60);
+var rd=new THREE.WebGLRenderer({antialias:true,alpha:true});
+rd.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); rd.shadowMap.enabled=true; rd.shadowMap.type=THREE.PCFSoftShadowMap;
+rd.outputEncoding=THREE.sRGBEncoding; rd.toneMapping=THREE.ACESFilmicToneMapping; rd.toneMappingExposure=0.95;
+st.appendChild(rd.domElement);
+var l2=new THREE.CSS2DRenderer();l2.domElement.style.cssText='position:absolute;inset:0;pointer-events:none';st.appendChild(l2.domElement);
+var ctl=new THREE.OrbitControls(cam,rd.domElement); ctl.enableDamping=true; ctl.dampingFactor=.07; ctl.maxPolarAngle=1.52; ctl.minDistance=2.2; ctl.maxDistance=16;
+/* Views frame the racks and the test desk in front of them */
+var VIEWS={demo:{p:[1.0,3.4,-5.7],t:[1.75,1.3,0.7]},iso:{p:[6.6,8.6,-6.4],t:[1.6,0.4,0.5]},front:{p:[1.9,2.0,-7.8],t:[1.9,1.1,0.3]},top:{p:[1.6,12.8,-0.9],t:[1.6,0,-0.2]}};
+var tw=null;
+function setView(v,instant){var V=VIEWS[v];if(instant){cam.position.fromArray(V.p);ctl.target.fromArray(V.t);ctl.update();tw=null;return}
+  tw={p0:cam.position.clone(),t0:ctl.target.clone(),p1:new THREE.Vector3().fromArray(V.p),t1:new THREE.Vector3().fromArray(V.t),k:0}}
+setView('demo',true);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0xaebbcc,.62));
+var sun=new THREE.DirectionalLight(0xfff1de,1.75); sun.position.set(7.8,8.5,-3.2); sun.target.position.set(1.3,0,1.6); scene.add(sun,sun.target);
+sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); var sc=sun.shadow.camera; sc.left=-6;sc.right=6;sc.top=6;sc.bottom=-6;sc.near=1;sc.far=26; sun.shadow.bias=-0.0004; sun.shadow.radius=4;
+var fill=new THREE.DirectionalLight(0xcfe6ff,.35); fill.position.set(7.3,3,3); scene.add(fill);
+
+function M(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.1},o||{}))}
+function box(w,h,d,mat,x,y,z,cast,recv){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=!!cast;m.receiveShadow=recv!==false;scene.add(m);return m}
+function tex(w,h,draw,rep){var c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);var t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
+
+var FX=-2.2,FW=6.4,FZ=-2.3,FD=6.2;   /* floor reaches the office desk */
+var floorTex=tex(512,512,function(g,w,h){g.fillStyle='#dfe5ec';g.fillRect(0,0,w,h);g.strokeStyle='#b7c1cd';g.lineWidth=6;g.strokeRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.28)';g.fillRect(8,8,w-16,h-16)},[FW/0.6,FD/0.6]);
+box(FW,0.1,FD,M(0xffffff,{map:floorTex,roughness:.5,metalness:.05}),FX+FW/2,-0.05,FZ+FD/2,false,true);
+var perf=tex(256,256,function(g,w,h){g.fillStyle='rgba(120,200,215,.28)';g.fillRect(0,0,w,h);g.fillStyle='rgba(30,110,130,.55)';for(var i=0;i<8;i++)for(var j=0;j<8;j++){g.beginPath();g.arc(16+i*32,16+j*32,4,0,6.3);g.fill()}},[5.5,1.5]);
+var pf=new THREE.Mesh(new THREE.PlaneGeometry(3.3,0.9),new THREE.MeshBasicMaterial({map:perf,transparent:true,depthWrite:false}));pf.rotation.x=-Math.PI/2;pf.position.set(1.65,0.004,0.62);scene.add(pf);
+var wallM=M(0xe6ebf1,{roughness:.9});
+box(FW,2.7,0.08,wallM,FX+FW/2,1.35,3.36); box(0.08,2.7,3.34,wallM,-1.54,1.35,1.67);
+box(FW,0.12,0.1,M(0xdde3ea),FX+FW/2,0.06,3.31,false); box(0.1,0.12,3.34,M(0xdde3ea),-1.49,0.06,1.67,false);
+function softShadow(x0,x1,z0,z1,a,pad){var c=document.createElement('canvas');c.width=512;c.height=256;var g=c.getContext('2d');g.filter='blur(14px)';g.fillStyle='rgba(20,28,40,'+a+')';g.fillRect(40,40,432,176);var m=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0+pad*2,z1-z0+pad*2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,0.007,(z0+z1)/2);scene.add(m)}
+softShadow(0,3.3,1.1,2.3,.55,.34); softShadow(-1.3,-0.5,1.3,3.2,.5,.3);
+
+function radial(){return tex(64,64,function(g){var r=g.createRadialGradient(32,32,2,32,32,30);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)})}
+var RADIAL=radial();
+
+/* Racks and devices. The three demo servers glow in their own colour. */
+var cabM=M(0x12161a,{roughness:.5,metalness:.35}), faceM=M(0x2f353d,{roughness:.5,metalness:.35}), bezM=M(0x434b55,{roughness:.4,metalness:.5});
+/* The U50 server (K3-U25, 2U) is drawn pulled out of the rack on its rails with the top cover lifted off, so its parts and the
+   Alveo U50 card show: drive bays at the front, the fan wall, the motherboard with two CPU heatsinks and DIMM rows, two PSUs and the
+   PCIe riser with the U50 (low-profile card lying flat in the 2U riser, pink like the FPGA row in the table). Schematic, not to a datasheet. */
+var PULL=0.6;
+function openServer(cx,y,front,bw,hh,dep){
+  var yb=y-hh/2, zc=front+dep/2, x0=cx-bw/2, x1=cx+bw/2, zb=front+dep;
+  var ch=M(0x5b636d,{roughness:.5,metalness:.5}), dark=M(0x1d2228,{roughness:.6}), mb=M(0x1e5a3d,{roughness:.6}),
+      alu=M(0xc3c9cf,{roughness:.35,metalness:.7}), dimm=M(0x2d6a8a,{roughness:.5}), psu=M(0x2a3038,{roughness:.5,metalness:.4});
+  box(bw,0.003,dep,ch,cx,yb+0.0015,zc,true);                                  /* tray */
+  box(0.004,hh,dep,ch,x0+0.002,y,zc,true); box(0.004,hh,dep,ch,x1-0.002,y,zc,true); box(bw,hh,0.004,ch,cx,y,zb-0.002,true);
+  /* rails: from the rack front to the tray */
+  [x0-0.006,x1+0.006].forEach(function(x){box(0.008,0.012,PULL+0.1,alu,x,yb+0.012,front+dep-PULL/2-0.05,false)});
+  box(bw-0.02,hh*0.75,0.07,dark,cx,yb+hh*0.375+0.003,front+0.045,false);       /* drive bays */
+  for(var i=0;i<6;i++){var fx=x0+0.045+i*(bw-0.09)/5;
+    box(0.07,hh*0.7,0.03,dark,fx,yb+hh*0.35+0.003,front+0.125,false);
+    var f=new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.028,0.032,20),M(0x0e1114));f.rotation.x=Math.PI/2;f.position.set(fx,yb+hh*0.35+0.003,front+0.125);scene.add(f)}
+  box(bw-0.03,0.003,0.46,mb,cx,yb+0.005,front+0.39,false);                    /* motherboard */
+  [cx-0.1,cx+0.1].forEach(function(x){
+    box(0.085,0.045,0.09,alu,x,yb+0.03,front+0.3,true);                         /* CPU heatsink */
+    for(var j=0;j<7;j++)box(0.085,0.002,0.09,M(0x9aa1a8,{metalness:.7,roughness:.3}),x,yb+0.012+j*0.006,front+0.3,false);
+    [-1,1].forEach(function(s){for(var j=0;j<4;j++)box(0.004,0.032,0.13,dimm,x+s*(0.055+j*0.009),yb+0.023,front+0.3,false)})});
+  [x0+0.05,x0+0.13].forEach(function(x){box(0.075,hh*0.8,0.2,psu,x,yb+hh*0.4+0.003,zb-0.105,true)});   /* PSUs */
+  /* PCIe riser and the Alveo U50 (169 × 69 mm low-profile card), lying flat */
+  var ux=x1-0.085, uz=zb-0.13, uy=yb+0.04;
+  box(0.012,0.06,0.18,dark,ux+0.05,yb+0.033,uz,false);                         /* riser */
+  box(0.069,0.006,0.169,M(0x1b1e23,{roughness:.4,metalness:.5}),ux,uy,uz,true); /* card body */
+  box(0.06,0.012,0.15,M(0xbfc6cd,{roughness:.3,metalness:.8}),ux,uy+0.009,uz,true); /* passive heatsink shroud */
+  box(0.069,0.002,0.169,new THREE.MeshBasicMaterial({color:KCOL.fpga}),ux,uy+0.016,uz,false);   /* pink top stripe */
+  var lidM=new THREE.MeshStandardMaterial({color:0x8a939d,roughness:.4,metalness:.5,transparent:true,opacity:.55});
+  /* top cover: lifted, kept outside the rack */
+  var lz0=front-0.16, lz1=Math.min(zb,Z0)-0.02;
+  box(bw,0.004,lz1-lz0,lidM,cx,yb+hh+0.22,(lz0+lz1)/2,false);
+  var dash=new THREE.LineDashedMaterial({color:0x6f6a5d,dashSize:0.012,gapSize:0.008,transparent:true,opacity:.6});
+  [[x0,front],[x1,front]].forEach(function(p){var l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(p[0],yb+hh,p[1]),new THREE.Vector3(p[0],yb+hh+0.22,p[1])]),dash);l.computeLineDistances();scene.add(l)});
+  return {x:ux,y:uy+0.018,z:uz};
+}
+var DEV={};
+Object.keys(RK).forEach(function(r){
+  var x0=RK[r][0],x1=RK[r][1],cx=(x0+x1)/2,w=x1-x0,d=Z1-Z0,cz=(Z0+Z1)/2;
+  box(0.025,H,d,cabM,x0+0.0125,H/2,cz,true); box(0.025,H,d,cabM,x1-0.0125,H/2,cz,true);
+  box(w,0.03,d,cabM,cx,H-0.015,cz,true); box(w,0.07,d,cabM,cx,0.035,cz,true); box(w-0.05,H-0.1,0.02,M(0x0e1114),cx,H/2,Z1-0.01,false);
+  D[r].forEach(function(dv){
+    var hh=dv.h*UH*0.9, y=0.075+(dv.U-1)*UH+hh/2, front=Z0+0.035, dep=0.78, bw=w-0.09, k=SEL[dv.n], card=null;
+    var col=k?KCOL[k]:ROLE[dv.r];
+    if(k==='fpga'){front-=PULL;card=openServer(cx,y,front,bw,hh,dep)}
+    else box(bw,hh,dep,faceM,cx,y,front+dep/2,false);
+    box(bw,hh*.86,0.012,bezM,cx,y,front-0.004,false);
+    var led=new THREE.Mesh(new THREE.BoxGeometry(bw*.22,Math.min(hh*.34,.012),0.006),new THREE.MeshBasicMaterial({color:col}));led.position.set(cx-bw*.30,y,front-0.013);scene.add(led);
+    for(var q=0;q<3;q++){var l=new THREE.Mesh(new THREE.BoxGeometry(0.006,0.006,0.006),new THREE.MeshBasicMaterial({color:q===0?col:0xffffff}));l.position.set(cx+bw*.30+q*0.018,y,front-0.013);scene.add(l)}
+    if(dv.r==='g'||dv.r==='s'||dv.h>=2){var vg=new THREE.Mesh(new THREE.BoxGeometry(bw*.38,hh*.5,0.004),new THREE.MeshBasicMaterial({color:0x14181d}));vg.position.set(cx,y,front-0.011);scene.add(vg)}
+    if(k){
+      var gl=new THREE.Mesh(new THREE.PlaneGeometry(bw+0.03,hh+0.02),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.4,depthWrite:false}));
+      gl.position.set(cx,y,front-0.02); gl.rotation.y=Math.PI; scene.add(gl);
+      var halo=new THREE.Sprite(new THREE.SpriteMaterial({map:RADIAL,color:col,transparent:true,opacity:.45,depthWrite:false}));
+      halo.scale.set(bw+0.35,hh+0.3,1); halo.position.set(cx,y,front-0.05); scene.add(halo);
+      DEV[k]={x:cx,y:y,fz:front-0.03,gz:cz,glow:gl,halo:halo,col:new THREE.Color(col),flash:0,jw:0.3,card:card};
+      if(card){var cg=new THREE.Mesh(new THREE.PlaneGeometry(0.1,0.2),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));
+        cg.rotation.x=-Math.PI/2;cg.position.set(card.x,card.y+0.002,card.z);scene.add(cg);DEV[k].glow2=cg}
+    }
+  });
+});
+
+/* Test desk: the room's FPGA desk (room.js ROOMDATA desk / laptop / fpga, mirrored x' = 3.3 − x), moved closer to the racks
+   (cold aisle side) so it shares the view with the pulled-out U50 server. The laptop is open as on the Transformer page: the keyboard
+   deck and the lid are lifted, so the Core 7 240H CPU and the RTX 5060 GPU (with fans and heat pipes) show; the KV260 kit sits next to it.
+   All gauge tubes stand on the rack tops (CPU K1, GPU K2, U50 K3, KV260 K4). */
+/* Desk in front of K1–K2 (not in front of K3), so the pulled-out U50 server beside it stays in view. */
+var DESK={x0:1.75,x1:3.35,z0:-0.3,z1:0.45,top:0.75};
+(function(){
+  var cx=(DESK.x0+DESK.x1)/2, cz=(DESK.z0+DESK.z1)/2, w=DESK.x1-DESK.x0, d=DESK.z1-DESK.z0, T=0.03;
+  var wood=M(0xb58a5c,{roughness:.8}), leg=M(0x3b4147,{roughness:.6,metalness:.3});
+  box(w,T,d,wood,cx,DESK.top-T/2,cz,true);
+  [[DESK.x0+0.04,DESK.z0+0.04],[DESK.x1-0.04,DESK.z0+0.04],[DESK.x0+0.04,DESK.z1-0.04],[DESK.x1-0.04,DESK.z1-0.04]].forEach(function(p){box(0.05,DESK.top-T,0.05,leg,p[0],(DESK.top-T)/2,p[1],true)});
+  box(w-0.18,0.3,0.02,leg,cx,0.55,DESK.z1-0.06,true);
+  softShadow(DESK.x0,DESK.x1,DESK.z0,DESK.z1,.35,.2);
+  function gbox(g,w,h,d,m,x,y,z){var o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
+  function glow(g,x,y,z,sw,sd,col){var p=new THREE.Mesh(new THREE.PlaneGeometry(sw,sd),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending}));
+    p.rotation.x=-Math.PI/2;p.position.set(x,y,z);g.add(p);
+    var h=new THREE.Sprite(new THREE.SpriteMaterial({map:RADIAL,color:col,transparent:true,opacity:.45,depthWrite:false}));h.scale.set(sw*2.2,sd*2.2,1);h.position.set(x,y+0.01,z);g.add(h);
+    return {glow:p,halo:h}}
+  var L={alu:M(0xc3c9cf,{roughness:.4,metalness:.6}),aluIn:M(0x9aa1a8,{roughness:.5,metalness:.5}),batt:M(0x30343a,{roughness:.6}),board:M(0x163a2c,{roughness:.6}),
+    sub:M(0x2f6a4a,{roughness:.5}),die:M(0x2b3036,{roughness:.22,metalness:.85}),chip:M(0x15171a,{roughness:.45}),fan:M(0x1d2024,{roughness:.6,side:THREE.DoubleSide}),
+    pipe:M(0xb87333,{metalness:.8,roughness:.35})};
+  /* Laptop (Transformer page model, real size). Local +z = user side; turned 180° so the user side faces the camera (−z). */
+  var LIFT=0.15, lx=DESK.x0+1.075, lz=DESK.z0+0.29;
+  var lap=new THREE.Group();lap.position.set(lx,DESK.top,lz);lap.rotation.y=Math.PI;scene.add(lap);
+  gbox(lap,0.35,0.003,0.25,L.alu,0,0.0015,0);
+  [-0.123,0.123].forEach(function(z){gbox(lap,0.35,0.012,0.004,L.alu,0,0.009,z)});
+  [-0.173,0.173].forEach(function(x){gbox(lap,0.004,0.012,0.242,L.alu,x,0.009,0)});
+  gbox(lap,0.27,0.007,0.082,L.batt,0,0.0065,0.07);
+  gbox(lap,0.33,0.0016,0.135,L.board,0,0.0038,-0.047);
+  gbox(lap,0.075,0.0025,0.022,L.chip,0,0.0058,0);
+  var CPU={x:-0.05,z:-0.05}, GPU={x:0.055,z:-0.05};
+  gbox(lap,0.04,0.0018,0.032,L.sub,CPU.x,0.0055,CPU.z); gbox(lap,0.026,0.0012,0.017,L.die,CPU.x,0.0070,CPU.z);
+  gbox(lap,0.044,0.0018,0.044,L.sub,GPU.x,0.0055,GPU.z); gbox(lap,0.022,0.0012,0.022,L.die,GPU.x,0.0070,GPU.z);
+  [[-0.034,-0.013],[-0.034,0.013],[0.034,-0.013],[0.034,0.013]].forEach(function(o){gbox(lap,0.012,0.0014,0.011,L.chip,GPU.x+o[0],0.0053,GPU.z+o[1])});
+  [-0.135,0.135].forEach(function(x){var f=new THREE.Mesh(new THREE.CylinderGeometry(0.031,0.031,0.009,28,1,true),L.fan);f.position.set(x,0.009,-0.083);lap.add(f);
+    var hub=new THREE.Mesh(new THREE.CylinderGeometry(0.01,0.01,0.006,16),L.fan);hub.position.set(x,0.009,-0.083);lap.add(hub)});
+  function pipe(pts){var c=new THREE.CatmullRomCurve3(pts.map(function(p){return new THREE.Vector3(p[0],0.0095,p[1])}));lap.add(new THREE.Mesh(new THREE.TubeGeometry(c,30,0.0024,8),L.pipe))}
+  [-0.005,0.005].forEach(function(o){
+    pipe([[CPU.x+0.012,CPU.z+o],[CPU.x-0.03,CPU.z+o-0.01],[-0.1,-0.083+o],[-0.118,-0.083+o]]);
+    pipe([[GPU.x-0.010,GPU.z+o],[GPU.x+0.03,GPU.z+o-0.012],[0.1,-0.083+o],[0.118,-0.083+o]])});
+  var gc=glow(lap,CPU.x,0.0085,CPU.z,0.07,0.07,KCOL.cpu), gg=glow(lap,GPU.x,0.0085,GPU.z,0.08,0.08,KCOL.gpu);
+  /* lifted keyboard deck and the open lid (screen towards the user) */
+  var up=new THREE.Group();up.position.y=LIFT;lap.add(up);
+  var deck=gbox(up,0.35,0.004,0.25,L.alu,0,0.014,0);
+  gbox(up,0.31,0.0015,0.12,M(0x1d2024,{roughness:.6}),0,0.0165,0.02);
+  var lid=new THREE.Group();lid.position.set(0,0.016,-0.125);lid.rotation.x=-0.28;up.add(lid);
+  gbox(lid,0.35,0.23,0.006,L.alu,0,0.115,-0.003);
+  var scr=new THREE.Mesh(new THREE.PlaneGeometry(0.32,0.2),new THREE.MeshBasicMaterial({color:0x10161c}));scr.position.set(0,0.115,0.0005);lid.add(scr);
+  var dash=new THREE.LineDashedMaterial({color:0x6f6a5d,dashSize:0.008,gapSize:0.006,transparent:true,opacity:.7});
+  [[-0.175,-0.125],[0.175,-0.125],[-0.175,0.125],[0.175,0.125]].forEach(function(p){var l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(p[0],0.015,p[1]),new THREE.Vector3(p[0],0.015+LIFT,p[1])]),dash);l.computeLineDistances();lap.add(l)});
+  /* world positions of the chips (laptop turned 180°: local x → −x, z → −z) */
+  var cw={x:lx-CPU.x,z:lz-CPU.z}, gw={x:lx-GPU.x,z:lz-GPU.z};
+  var GT=DESK.top+0.012, front=lz-0.13;
+  var RX=function(r){return (RK[r][0]+RK[r][1])/2}, RZ=(Z0+Z1)/2;
+  DEV.cpu={x:cw.x,y:GT,fz:front,glow:gc.glow,halo:gc.halo,col:new THREE.Color(KCOL.cpu),flash:0,jw:0.02,gx:RX('K1'),gz:RZ};
+  DEV.gpu={x:gw.x,y:GT,fz:front,glow:gg.glow,halo:gg.halo,col:new THREE.Color(KCOL.gpu),flash:0,jw:0.02,gx:RX('K2'),gz:RZ};
+  DEV.cpu.tagAt=[(cw.x+gw.x)/2,DESK.top+0.62,lz+0.1];
+  /* KV260 kit (room: x 1.5..1.64): carrier board, K26 module, heatsink and fan */
+  var kx=DESK.x0+0.53, kz=DESK.z0+0.24, col=KCOL.kv;
+  box(0.14,0.006,0.12,M(0x1f6b3a,{roughness:.6}),kx,DESK.top+0.011,kz,false);
+  box(0.076,0.008,0.06,M(0x174a31,{roughness:.6}),kx+0.01,DESK.top+0.018,kz,false);
+  box(0.068,0.016,0.056,M(0x1a1d22,{roughness:.4,metalness:.5}),kx+0.01,DESK.top+0.03,kz,false);
+  var fan=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.004,24),M(0x0e1114));fan.position.set(kx+0.01,DESK.top+0.04,kz);scene.add(fan);
+  var kg=glow(scene,kx,DESK.top+0.0145,kz,0.17,0.15,col);
+  DEV.kv={x:kx,y:DESK.top+0.035,fz:kz-0.07,glow:kg.glow,halo:kg.halo,col:new THREE.Color(col),flash:0,jw:0.04,gx:RX('K4'),gz:RZ};
+})();
+
+/* InRow coolers, UPS, hot-aisle containment */
+var grille=tex(128,512,function(g,w,h){g.fillStyle='#f4f8fa';g.fillRect(0,0,w,h);for(var i=0;i<32;i++){g.fillStyle=i%2?'#cfe9ec':'#9dd5d9';g.fillRect(14,8+i*15.5,w-28,9)}g.fillStyle='#27b3a6';g.fillRect(0,0,w,10);g.fillRect(0,h-10,w,10)});
+var coolM=M(0xf2f6f8,{roughness:.35,metalness:.25});
+Object.keys(CL).forEach(function(c){
+  var x0=CL[c][0],x1=CL[c][1],cx=(x0+x1)/2,w=x1-x0,d=Z1-Z0,cz=(Z0+Z1)/2;
+  box(w-0.004,H,d,coolM,cx,H/2,cz,true);
+  var f=new THREE.Mesh(new THREE.PlaneGeometry(w-0.05,H-0.18),new THREE.MeshStandardMaterial({map:grille,roughness:.4,emissive:0x27b3a6,emissiveIntensity:.18}));f.position.set(cx,H/2,Z0-0.002);f.rotation.y=Math.PI;scene.add(f);
+  var cap=new THREE.Mesh(new THREE.BoxGeometry(w-0.004,0.04,d),new THREE.MeshBasicMaterial({color:0x27b3a6}));cap.position.set(cx,H+0.02,cz);scene.add(cap);
+});
+var upsTex=tex(256,512,function(g,w,h){g.fillStyle='#2a3038';g.fillRect(0,0,w,h);g.fillStyle='#1a1e24';for(var i=0;i<22;i++)g.fillRect(24,230+i*12,w-48,5);g.fillStyle='#0e1114';g.fillRect(36,28,w-72,120);g.fillStyle='#27b3a6';g.fillRect(48,44,90,10);for(var k=0;k<5;k++)g.fillRect(48+k*28,120,18,10);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,h/2,w,3)});
+var upsMats=[M(0x2a3038,{roughness:.5,metalness:.35}),M(0x2a3038,{roughness:.5,metalness:.35}),M(0x343b44,{roughness:.5,metalness:.35}),M(0x1c2025),new THREE.MeshStandardMaterial({map:upsTex,roughness:.45,metalness:.3}),M(0x2a3038)];
+var ups=new THREE.Mesh(new THREE.BoxGeometry(0.8,1.9,1.9),upsMats);ups.position.set(-0.9,0.95,2.25);ups.castShadow=true;ups.receiveShadow=true;scene.add(ups);
+var glass=new THREE.MeshStandardMaterial({color:0xbfe3ee,transparent:true,opacity:.2,roughness:.05,metalness:.2,depthWrite:false,side:THREE.DoubleSide});
+function pane(w,h,x,y,z,ry){var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),glass);m.position.set(x,y,z);m.rotation.y=ry||0;scene.add(m)}
+var roof=new THREE.Mesh(new THREE.PlaneGeometry(3.0,1.0),glass);roof.rotation.x=-Math.PI/2;roof.position.set(1.5,H,2.8);scene.add(roof);
+pane(1.0,H,0,H/2,2.8,Math.PI/2); pane(1.0,H,3.3,H/2,2.8,Math.PI/2);
+var frameM=M(0xdfe6ec,{metalness:.6,roughness:.3});
+box(3.0,0.025,0.025,frameM,1.5,H,3.3,false); box(0.025,0.025,1.0,frameM,3.0,H,2.8,false); box(0.025,0.025,1.0,frameM,0,H,2.8,false);
+[[0,2.3],[0,3.3],[3.3,2.3],[3.3,3.3]].forEach(function(p){box(0.03,H,0.03,frameM,p[0],H/2,p[1],false)});
+var hotV=new THREE.Mesh(new THREE.BoxGeometry(3.3,H,1.0),new THREE.MeshBasicMaterial({color:0xff7a3d,transparent:true,opacity:.22,depthWrite:false}));hotV.position.set(1.65,H/2,2.8);scene.add(hotV);
+var coldV=new THREE.Mesh(new THREE.BoxGeometry(3.3,H,1.1),new THREE.MeshBasicMaterial({color:0x35b6ff,transparent:true,opacity:.07,depthWrite:false}));coldV.position.set(1.65,H/2,0.55);scene.add(coldV);
+
+/* Cooling airflow (off by default, same path as the room page) */
+var AIR=[], STREAMS=[['K1','C1'],['K2','C2'],['K3','C2'],['K4','C3']];
+STREAMS.forEach(function(s){var rx=(RK[s[0]][0]+RK[s[0]][1])/2,cx=(CL[s[1]][0]+CL[s[1]][1])/2;
+  for(var i=0;i<120;i++)AIR.push({rx:rx+(Math.random()-.5)*.44,cx:cx+(Math.random()-.5)*.2,y:0.12+Math.random()*1.7,t:Math.random(),v:.045+Math.random()*.03,j:(Math.random()-.5)*.1})});
+var aPos=new Float32Array(AIR.length*3),aCol=new Float32Array(AIR.length*3),ag=new THREE.BufferGeometry();
+ag.setAttribute('position',new THREE.BufferAttribute(aPos,3));ag.setAttribute('color',new THREE.BufferAttribute(aCol,3));
+var airPts=new THREE.Points(ag,new THREE.PointsMaterial({size:.14,map:RADIAL,vertexColors:true,transparent:true,depthWrite:false}));airPts.visible=false;scene.add(airPts);
+var COLD=new THREE.Color(0x0a8cff),HOT=new THREE.Color(0xff5a1f),tc=new THREE.Color();
+function lerp(a,b,t){return a+(b-a)*t}
+function updateAir(dt){for(var i=0;i<AIR.length;i++){var p=AIR[i],x,z,u;p.t=(p.t+p.v*dt)%1;var t=p.t;
+  if(t<.22){u=t/.22;x=lerp(p.cx,p.rx,u);z=Z0-0.5*Math.sin(u*Math.PI*.9)*(1-u*.2);tc.copy(COLD)}
+  else if(t<.34){u=(t-.22)/.12;x=p.rx;z=lerp(Z0-0.1,Z0+.1,u);tc.copy(COLD)}
+  else if(t<.58){u=(t-.34)/.24;x=p.rx;z=lerp(Z0+.1,Z1,u);tc.copy(COLD).lerp(HOT,u)}
+  else if(t<.86){u=(t-.58)/.28;x=lerp(p.rx,p.cx,u);z=Z1+0.5*Math.sin(u*Math.PI*.9)*(1-u*.2);tc.copy(HOT)}
+  else{u=(t-.86)/.14;x=p.cx;z=lerp(Z1+.15,Z1,u);tc.copy(HOT)}
+  aPos[i*3]=x+p.j*.2;aPos[i*3+1]=p.y+Math.sin(t*20+i)*.015;aPos[i*3+2]=z;aCol[i*3]=tc.r;aCol[i*3+1]=tc.g;aCol[i*3+2]=tc.b}
+  ag.attributes.position.needsUpdate=true;ag.attributes.color.needsUpdate=true}
+
+/* ---------- Gauges on each demo rack: left tube = predictions per watt, right tube = predictions per US$ ---------- */
+var GH=0.9, GR=0.055, GB=H+0.03, GUSE=GH-0.05;
+var tubeGlass=new THREE.MeshStandardMaterial({color:0xd6ecf3,transparent:true,opacity:.24,roughness:.05,metalness:.15,side:THREE.DoubleSide,depthWrite:false});
+var ringM=M(0x8a96a3,{metalness:.7,roughness:.3});
+function iconTex(kind,col){return tex(64,64,function(g){
+  g.fillStyle=col;g.strokeStyle=col;
+  if(kind==='w'){g.beginPath();g.moveTo(37,4);g.lineTo(14,36);g.lineTo(30,36);g.lineTo(25,60);g.lineTo(50,26);g.lineTo(34,26);g.closePath();g.fill();return}
+  g.lineWidth=5;g.beginPath();g.arc(32,32,26,0,6.3);g.stroke();g.font='bold 36px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('$',32,34)})}
+var GAUGE={}, LV={};
+function makeTube(id,x,z,col,kind,G){
+  var GR=G.r,GH=G.h,GB=G.b;
+  var tube=new THREE.Mesh(new THREE.CylinderGeometry(GR,GR,GH,40,1,true),tubeGlass);tube.position.set(x,GB+GH/2,z);tube.renderOrder=2;scene.add(tube);
+  var base=new THREE.Mesh(new THREE.CylinderGeometry(GR+0.012,GR+0.016,0.035,40),ringM);base.position.set(x,GB+0.017,z);scene.add(base);
+  var top=new THREE.Mesh(new THREE.TorusGeometry(GR+0.004,0.005,8,48),ringM);top.rotation.x=Math.PI/2;top.position.set(x,GB+GH,z);scene.add(top);
+  var fl=new THREE.Mesh(new THREE.CylinderGeometry(GR-0.012,GR-0.012,1,40),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:kind==='w'?.55:.3,roughness:kind==='w'?.3:.55,metalness:kind==='w'?.1:.45}));
+  fl.position.set(x,GB+0.04,z);scene.add(fl);
+  var men=new THREE.Mesh(new THREE.CircleGeometry(GR-0.012,40),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55}));men.rotation.x=-Math.PI/2;scene.add(men);
+  var ic=new THREE.Sprite(new THREE.SpriteMaterial({map:iconTex(kind,'#'+col.getHexString()),transparent:true,depthWrite:false}));ic.scale.set(GR*1.36,GR*1.36,1);ic.position.set(x,GB+0.11,z-GR-0.045);scene.add(ic);
+  GAUGE[id]={fill:fl,men:men,x:x,z:z,b:GB,use:GH-0.05};LV[id]=0;
+}
+/* Rack gauges stand on the rack top; desk gauges on the back edge of the desk. Left tube = per watt, right = per US$ (seen from the front). */
+var RACKG={r:GR,h:GH,b:GB};
+KEYS.forEach(function(k){var d=DEV[k],gx=d.gx!==undefined?d.gx:d.x,gd=d.gd||0.11,G=d.G||RACKG,gz=d.gz!==undefined?d.gz:d.rz;
+  makeTube(k+'w',gx+gd,gz,d.col,'w',G);makeTube(k+'d',gx-gd,gz,d.col,'d',G)});
+var GIDS=Object.keys(GAUGE);
+/* Device labels (same text as the desk labels in the 3D Bitnet room; U50 with its source) */
+function tag(txt,sub,col,x,y,z,side){var w=document.createElement('div'),d=document.createElement('div');w.appendChild(d);d.className='tag';
+  if(side)d.style.transform='translateX('+(side<0?'-52%':'52%')+')';d.style.setProperty('--c','#'+new THREE.Color(col).getHexString());
+  d.textContent=txt;if(sub){var s=document.createElement('span');s.textContent=sub;d.appendChild(s)}
+  var o=new THREE.CSS2DObject(w);o.position.set(x,y,z);scene.add(o);return o}
+tag('Laptop (Core 7 240H & RTX5060)','CPU · GPU',KCOL.gpu,DEV.cpu.tagAt[0],DEV.cpu.tagAt[1],DEV.cpu.tagAt[2],1);
+tag('FPGA (KV260)',null,KCOL.kv,DEV.kv.x,DESK.top+0.2,DEV.kv.fz+0.07,0);
+tag('Alveo U50','RD-FAXID',KCOL.fpga,DEV.fpga.card.x,DEV.fpga.card.y+0.07,DEV.fpga.card.z,1);
+function gaugeTarget(id,b){var k=id.slice(0,-1),m=met(b,k);if(!m)return 0;var v=id.slice(-1)==='w'?m.perW/MAXW[ds]:m.perD/MAXD[ds];return Math.max(GAUGE_MIN,v)}
+function rate(b,k){var m=met(b,k);return m?m.pps*DOTS_MAX/MAXP[ds]:0}
+function drawGauge(id){var g=GAUGE[id],h=Math.max(0.001,LV[id]*g.use);g.fill.scale.y=h;g.fill.position.y=g.b+0.04+h/2;g.men.position.set(g.x,g.b+0.04+h+0.001,g.z)}
+
+/* ---------- Ingress: transactions enter the cold aisle here ---------- */
+var SRC=new THREE.Vector3(1.65,1.5,-0.35);
+var orb=new THREE.Group();orb.position.copy(SRC);
+orb.add(new THREE.Mesh(new THREE.SphereGeometry(.045,24,16),M(0x5e7287,{emissive:0x5e7287,emissiveIntensity:.5})));
+var cage=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(.11,1)),new THREE.LineBasicMaterial({color:0x7f93a8,transparent:true,opacity:.7}));orb.add(cage);
+scene.add(orb);
+
+/* ---------- GPU bucket: fills to the batch size, then pours into the GPU in one burst ---------- */
+var bh0=0.06, br0=0.04, gd=DEV.gpu, BX=gd.x, BZ=gd.fz-0.22, BY0=gd.y+0.2;   /* GPU on the desk: a smaller bucket in front of the laptop */
+var bucket=new THREE.Group();
+bucket.add(new THREE.Mesh(new THREE.CylinderGeometry(br0,br0*.78,bh0,40,1,true),new THREE.MeshStandardMaterial({color:KCOL.gpu,transparent:true,opacity:.24,roughness:.2,metalness:.1,side:THREE.DoubleSide,depthWrite:false})));
+var bMetal=new THREE.MeshBasicMaterial({color:KCOL.gpu});
+var rim=new THREE.Mesh(new THREE.TorusGeometry(br0,0.004,8,48),bMetal);rim.rotation.x=Math.PI/2;rim.position.y=bh0/2;bucket.add(rim);
+var handle=new THREE.Mesh(new THREE.TorusGeometry(br0,0.0025,6,32,Math.PI),bMetal);handle.position.y=bh0/2;bucket.add(handle);
+var bot=new THREE.Mesh(new THREE.CircleGeometry(br0*.78,40),new THREE.MeshBasicMaterial({color:KCOL.gpu,transparent:true,opacity:.5,side:THREE.DoubleSide}));bot.rotation.x=-Math.PI/2;bot.position.y=-bh0/2;bucket.add(bot);
+var liquid=new THREE.Mesh(new THREE.CylinderGeometry(br0*.93,br0*.77,1,40),new THREE.MeshStandardMaterial({color:KCOL.gpu,emissive:KCOL.gpu,emissiveIntensity:.45,transparent:true,opacity:.85,roughness:.3}));bucket.add(liquid);
+scene.add(bucket);
+var bScale=1, bCount=0, bFill=0, pour=0;
+function bucketTarget(b){return Math.cbrt(CAP[b]/CAP.small)}
+
+/* ---------- Prediction dots ---------- */
+var NP=1600, pPos=new Float32Array(NP*3), pCol=new Float32Array(NP*4), pSz=new Float32Array(NP), P=[], cur=0;
+for(var i=0;i<NP;i++){P.push({on:false});pPos[i*3+1]=-50}
+var pg=new THREE.BufferGeometry();
+pg.setAttribute('position',new THREE.BufferAttribute(pPos,3));pg.setAttribute('aCol',new THREE.BufferAttribute(pCol,4));pg.setAttribute('aSize',new THREE.BufferAttribute(pSz,1));
+var pMat=new THREE.ShaderMaterial({uniforms:{uScale:{value:600}},transparent:true,depthWrite:false,
+  vertexShader:'attribute vec4 aCol;attribute float aSize;uniform float uScale;varying vec4 vCol;void main(){vCol=aCol;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=aSize*uScale/max(0.1,-mv.z);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'varying vec4 vCol;void main(){float r=length(gl_PointCoord-0.5);if(r>0.5)discard;gl_FragColor=vec4(vCol.rgb,smoothstep(0.5,0.16,r)*vCol.a);}'});
+var dots=new THREE.Points(pg,pMat);dots.frustumCulled=false;dots.renderOrder=5;scene.add(dots);
+var IN_COL=new THREE.Color(0x6f849a);
+
+function spawn(kind,dev,a,b,c,dur,delay,col,size){
+  for(var n=0;n<NP;n++){cur=(cur+1)%NP;if(!P[cur].on)break}
+  var p=P[cur];if(p.on)return;
+  p.on=true;p.kind=kind;p.dev=dev;p.a=a;p.b=b;p.c=c;p.dur=dur;p.t=-delay;p.col=col;p.size=size;
+}
+function jit(s){return (Math.random()-.5)*s}
+function devFront(k){var d=DEV[k];return new THREE.Vector3(d.x+jit(d.jw),d.y+jit(.03),d.fz)}
+function spawnIn(k){
+  var a=SRC.clone().add(new THREE.Vector3(jit(.08),jit(.08),jit(.08))), b;
+  if(k==='gpu')b=new THREE.Vector3(BX+jit(.04*bScale),BY0+bh0*bScale+0.03,BZ+jit(.04*bScale));
+  else b=devFront(k);
+  var c=a.clone().lerp(b,.5);c.y+=0.35;
+  spawn(1,k,a,b,c,a.distanceTo(b)/1.5,0,IN_COL,.042);
+}
+function spawnOut(k,delay){
+  var d=DEV[k], a=new THREE.Vector3(d.x+jit(d.jw),d.y+jit(.02),d.fz-0.01), r=Math.random();
+  var b=new THREE.Vector3(a.x+jit(.12),d.y+1.05+r*.25,d.fz-0.12-r*.06), c=new THREE.Vector3(a.x,d.y+0.18,d.fz-0.22);
+  spawn(3,k,a,b,c,1.25+r*.3,delay,d.col,.058);
+}
+function release(){
+  var n=bCount;bCount=0;pour=1;
+  for(var j=0;j<n;j++){
+    var a=new THREE.Vector3(BX+jit(.05*bScale),BY0+0.005,BZ+jit(.05*bScale)), b=devFront('gpu');
+    var c=a.clone().lerp(b,.5);c.y-=0.05;
+    spawn(2,'gpu',a,b,c,.32,j*0.012,DEV.gpu.col,.046);
+  }
+}
+function arrive(p){
+  if(p.kind===1){ if(p.dev==='gpu'){bCount++;if(bCount>=CAP[batch])release()} else spawnOut(p.dev,PROC[p.dev]) }
+  else if(p.kind===2){ spawnOut('gpu',0) }
+}
+function ease(u){return u*u*(3-2*u)}
+function updateDots(dt){
+  for(var i=0;i<NP;i++){var p=P[i],o=i*4;
+    if(!p.on){pCol[o+3]=0;continue}
+    p.t+=dt; if(p.t<0){pCol[o+3]=0;continue}
+    var u=p.t/p.dur;
+    if(u>=1){p.on=false;pCol[o+3]=0;if(p.kind===3)DEV[p.dev].flash=Math.min(1,DEV[p.dev].flash);arrive(p);continue}
+    if(p.kind===3&&p.t<dt*1.5)DEV[p.dev].flash=1;
+    var e=p.kind===3?u:ease(u), m=1-e;
+    pPos[i*3]=m*m*p.a.x+2*m*e*p.c.x+e*e*p.b.x;
+    pPos[i*3+1]=m*m*p.a.y+2*m*e*p.c.y+e*e*p.b.y;
+    pPos[i*3+2]=m*m*p.a.z+2*m*e*p.c.z+e*e*p.b.z;
+    var al=p.kind===1?Math.min(1,u*6)*.9:(p.kind===2?.95:(u<.55?1:1-(u-.55)/.45));
+    pCol[o]=p.col.r;pCol[o+1]=p.col.g;pCol[o+2]=p.col.b;pCol[o+3]=al;pSz[i]=p.size;
+  }
+  pg.attributes.position.needsUpdate=true;pg.attributes.aCol.needsUpdate=true;pg.attributes.aSize.needsUpdate=true;
+}
+
+/* ---------- Batch control ---------- */
+var batch='small', auto=!RM, tAuto=0, PERIOD=9, acc={cpu:0,gpu:0,fpga:0,kv:0}, ORDER=['one','hundred','small','big'];
+var bBtns=document.querySelectorAll('#bseg button');
+function syncBatchUI(){bBtns.forEach(function(b){var v=b.dataset.b;b.setAttribute('aria-pressed',String(v==='auto'?auto:v===batch))})}
+function setBatch(b){batch=b;tAuto=0;if(bCount>=CAP[b])release();syncBatchUI();renderTable()}
+
+/* ---------- Results table ---------- */
+var NAMES={cpu:'CPU',gpu:'GPU',fpga:'FPGA',kv:'KV260'};
+/* Prices: the report's assumed hardware prices; U50 implied by RD-FAXID's own IOPS/Cost (≈) */
+var PRICE={cpu:'$400',gpu:'$549',fpga:'≈$2,900',kv:'$249'};
+var CSSCOL={cpu:'var(--cpu)',gpu:'var(--gpu)',fpga:'var(--fpga)',kv:'var(--kv)'};
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function metricCell(txt,frac,best,k){
+  var td=el('td','m'+(best?' best':''));td.appendChild(el('span','v',txt));
+  var bar=el('span','bar'),fillEl=el('i');fillEl.style.width=Math.max(1.5,frac*100)+'%';fillEl.style.background=CSSCOL[k];bar.appendChild(fillEl);td.appendChild(bar);return td}
+function fmtW(m){return m.approx?String(m.watt):m.watt<10?m.watt.toFixed(2):m.watt.toFixed(1)}
+function fmtSpeed(m){return m.approx?'≈'+(m.pps/1e6).toFixed(2)+' M':(m.pps>=1e5?(m.pps/1e6).toFixed(2)+' M':Math.round(m.pps).toLocaleString('en-US'))}
+function fmtPerW(m){return (m.approx?'≈':'')+Math.round(m.perW).toLocaleString('en-US')}
+function fmtPerD(m){return m.approx?'≈'+m.perD.toLocaleString('en-US'):(m.perD<100?m.perD.toFixed(2):Math.round(m.perD).toLocaleString('en-US'))}
+function renderTable(){
+  var tb=document.getElementById('tb'),M={},mW=0,mD=0,rows=ROWS[ds];
+  rows.forEach(function(k){M[k]=met(batch,k);if(M[k]){mW=Math.max(mW,M[k].perW);mD=Math.max(mD,M[k].perD)}});
+  tb.textContent='';
+  rows.forEach(function(k){
+    var m=M[k],tr=el('tr'),th=el('th');th.scope='row';
+    var b=el('b'),dot=el('span','dot');dot.style.background=CSSCOL[k];b.appendChild(dot);b.appendChild(document.createTextNode(NAMES[k]));b.appendChild(el('span','px',PRICE[k]));
+    th.appendChild(b);th.appendChild(el('small',null,m?m.sub:PSUB[k]));tr.appendChild(th);
+    if(!m){for(var c=0;c<4;c++)tr.appendChild(el('td',null,'–'));tb.appendChild(tr);return}
+    var pw=el('td',null,fmtW(m));if(m.wsub)pw.appendChild(el('small',null,m.wsub));tr.appendChild(pw);
+    tr.appendChild(el('td',null,fmtSpeed(m)));
+    tr.appendChild(metricCell(fmtPerW(m),m.perW/mW,m.perW===mW,k));
+    tr.appendChild(metricCell(fmtPerD(m),m.perD/mD,m.perD===mD,k));
+    tb.appendChild(tr);
+  });
+  /* Oran hapları (KV260 vs GPU / CPU) kaldırıldı 2026-11-30: rapor bu oranları vermiyor (kaynaksız sonuç kuralı). */
+}
+renderTable();
+bBtns.forEach(function(b){b.addEventListener('click',function(){
+  if(b.dataset.b==='auto'){auto=!auto;tAuto=0;syncBatchUI();return}
+  auto=false;setBatch(b.dataset.b)})});
+syncBatchUI();
+document.querySelectorAll('.views button').forEach(function(b){b.addEventListener('click',function(){setView(b.dataset.v);document.querySelectorAll('.views button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))})})});
+document.querySelector('button[data-f]').addEventListener('click',function(e){var b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));airPts.visible=on});
+ctl.addEventListener('start',function(){tw=null});
+
+var panelEl=document.querySelector('.panel');
+function size(){var w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;rd.setSize(w,h);l2.setSize(w,h);cam.aspect=w/h;cam.fov=w/h<1?46:34;
+  /* keep the racks clear of the results panel: shift the view right on wide screens, down on narrow ones */
+  var r=panelEl.getBoundingClientRect();
+  if(w>=900)cam.setViewOffset(w,h,-Math.min(r.right,w*.5)*0.5,0,w,h);else cam.setViewOffset(w,h,0,-Math.min(r.bottom,h*.6)*0.45,w,h);
+  cam.updateProjectionMatrix();
+  pMat.uniforms.uScale.value=rd.domElement.height/(2*Math.tan(cam.fov*Math.PI/360))}
+addEventListener('resize',size); size();
+
+/* Start with the gauges and bucket already at the first batch, so the first frame is complete. */
+GIDS.forEach(function(id){LV[id]=gaugeTarget(id,batch);drawGauge(id)});
+for(var w=0;w<60;w++){KEYS.forEach(function(k){acc[k]+=rate(batch,k)*0.05;while(acc[k]>=1){acc[k]-=1;spawnIn(k)}});updateDots(0.05)}
+
+var last=performance.now();
+(function loop(now){requestAnimationFrame(loop);
+  var dt=Math.min((now-last)/1000,.05);last=now;
+  if(auto){tAuto+=dt;if(tAuto>PERIOD)setBatch(ORDER[(ORDER.indexOf(batch)+1)%ORDER.length])}
+  if(tw){tw.k=Math.min(1,tw.k+dt*1.1);var e=ease(tw.k);cam.position.lerpVectors(tw.p0,tw.p1,e);ctl.target.lerpVectors(tw.t0,tw.t1,e);if(tw.k>=1)tw=null}
+  KEYS.forEach(function(k){
+    acc[k]+=rate(batch,k)*dt;while(acc[k]>=1){acc[k]-=1;spawnIn(k)}
+    var d=DEV[k];d.flash=Math.max(0,d.flash-dt*3);d.glow.material.opacity=.3+.5*d.flash;d.halo.material.opacity=.3+.45*d.flash;if(d.glow2)d.glow2.material.opacity=.35+.6*d.flash;
+  });
+  GIDS.forEach(function(id){LV[id]+=(gaugeTarget(id,batch)-LV[id])*Math.min(1,dt*2.5);drawGauge(id)});
+  bScale+=(bucketTarget(batch)-bScale)*Math.min(1,dt*3);
+  bFill+=(Math.min(1,bCount/CAP[batch])-bFill)*Math.min(1,dt*12);
+  pour=Math.max(0,pour-dt*2.5);
+  bucket.scale.setScalar(bScale);bucket.position.set(BX,BY0+bh0*bScale/2,BZ);bucket.rotation.x=pour*0.45;
+  var lh=Math.max(0.001,bFill*bh0*0.92);liquid.scale.y=lh;liquid.position.y=-bh0/2+lh/2+0.002;
+  orb.rotation.y+=dt*.6;cage.rotation.x+=dt*.25;
+  if(airPts.visible)updateAir(dt);
+  updateDots(dt);ctl.update();rd.render(scene,cam);l2.render(scene,cam);
+})(performance.now());
+})();
+</script>
+
+<!-- bn-back -->
+<style>
+.bn-back{position:fixed;left:16px;bottom:16px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;
+ padding:8px 14px;border-radius:999px;border:1px solid #2b3a37;background:rgba(13,18,21,.88);color:#e3ece9;
+ font:500 14px/1 system-ui,"Segoe UI",sans-serif;text-decoration:none;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.bn-back:hover{border-color:#5ee0cf}.bn-back:focus-visible{outline:2px solid #5ee0cf;outline-offset:2px}
+</style>
+<a class="bn-back" href="../twin3d/" aria-label="Ana sayfa">&larr; Home</a>
+<!-- /bn-back -->
+</body></html>

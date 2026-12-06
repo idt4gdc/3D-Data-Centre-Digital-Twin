@@ -1,0 +1,460 @@
+<title>Bitnet Odası 3B</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: üstte başlık ve mod düğmeleri, ortada 3B sahne, altta yük/kapasite çubukları. Oda geometrisi iDT4GDC Bitnet odasından, metre cinsinden. */
+:root {
+  --bg: #f4f6f4; --surface: #ffffff; --fg: #16201e; --muted: #586764; --line: #c7d0cd;
+  --accent: #0f6b63; --pow: #9a5b00; --cool: #1769a6; --hot: #b3261e; --ok: #1d7a43; --bad: #b3261e; --tint: #e3efec;
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1514; --surface: #162120; --fg: #e5eeeb; --muted: #9db0ab; --line: #2b3a37;
+    --accent: #4cc2b4; --pow: #e3a63c; --cool: #62b2e8; --hot: #f2756b; --ok: #5ac383; --bad: #f2756b; --tint: #1d3330;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1514; --surface: #162120; --fg: #e5eeeb; --muted: #9db0ab; --line: #2b3a37;
+  --accent: #4cc2b4; --pow: #e3a63c; --cool: #62b2e8; --hot: #f2756b; --ok: #5ac383; --bad: #f2756b; --tint: #1d3330;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font); line-height: 1.55;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+h1 { font-size: clamp(26px, 4.6vw, 36px); line-height: 1.15; margin: 0 0 8px; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 16px; margin: 0 0 10px; }
+p { margin: 0; max-width: 70ch; }
+.lede { color: var(--muted); font-size: 16px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface); }
+.seg button { font: inherit; font-size: 14px; padding: 8px 14px; border: 0; background: transparent; color: var(--fg); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--bg); font-weight: 600; }
+.seg button:focus-visible, .tog input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tog { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+.tog input { accent-color: var(--accent); }
+.sw { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+.stage { position: relative; aspect-ratio: 16 / 9; min-height: 400px; max-height: 76vh; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface); touch-action: none; }
+.stage canvas { display: block; width: 100%; height: 100%; }
+.nogl { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; color: var(--muted); }
+.hint { position: absolute; left: 10px; bottom: 8px; font-size: 12px; color: var(--muted); background: var(--surface); padding: 2px 8px; border-radius: 4px; opacity: .92; pointer-events: none; }
+.lbl { font-size: 11px; line-height: 1.25; padding: 2px 7px; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-left-width: 3px; border-radius: 3px; white-space: nowrap; pointer-events: none; font-family: var(--font); }
+.lbl b { font-weight: 600; display: block; }
+.lbl span { color: var(--muted); font-family: var(--mono); }
+.lbl.pow { border-left-color: var(--pow); } .lbl.cool { border-left-color: var(--cool); } .lbl.rack { border-left-color: var(--accent); } .lbl.bad { border-left-color: var(--bad); }
+.cap { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px 28px; }
+.cap h3 { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+.cap .row { display: grid; gap: 6px; }
+.track { position: relative; height: 12px; background: var(--tint); border-radius: 2px; overflow: hidden; }
+.fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ok); }
+.fill.bad { background: var(--bad); }
+.cap .num { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+.cap .num em { font-style: normal; color: var(--muted); }
+.cap .st { font-size: 12px; font-weight: 600; }
+.st.ok { color: var(--ok); } .st.bad { color: var(--bad); }
+ul.open { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; max-width: 78ch; font-size: 14px; }
+ul.open li::marker { color: var(--accent); }
+.src { font-size: 13px; color: var(--muted); }
+</style>
+
+<main>
+  <header>
+    <h1>Bitnet Odası 3B</h1>
+    <p class="lede">iDT4GDC'deki Bitnet odasının kabuğu ve rack'leri aynı ölçülerle. Düğmeyle mevcut altyapıdan 54,8 kW'a göre büyütülmüş altyapıya geçin.</p>
+  </header>
+
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Altyapı seçimi">
+      <button type="button" id="b-old" aria-pressed="false">Mevcut oda</button>
+      <button type="button" id="b-new" aria-pressed="true">Büyütülmüş altyapı</button>
+    </div>
+    <label class="tog"><input type="checkbox" id="t-pow" checked><span class="sw" style="background:var(--pow)"></span><span>Elektrik</span></label>
+    <label class="tog"><input type="checkbox" id="t-cool" checked><span class="sw" style="background:var(--cool)"></span><span>Soğuk su</span></label>
+    <label class="tog"><input type="checkbox" id="t-lbl" checked><span class="sw" style="background:var(--muted)"></span><span>Etiketler</span></label>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="nogl" id="nogl">Bu tarayıcıda 3B görünüm açılamadı. Altyapı şemasını kullanın.</div>
+    <div class="hint">Sürükle: döndür · Tekerlek veya iki parmak: yakınlaştır</div>
+  </div>
+
+  <section>
+    <h2 id="cap-title">Yük ve kapasite</h2>
+    <div class="cap" id="cap"></div>
+  </section>
+
+  <section>
+    <h2>Sahnede ne var, ne yok</h2>
+    <ul class="open">
+      <li>Oda duvarları, cam duvar, kapı, yükseltilmiş döşeme, sıcak koridor kapısı, enerji panosu, yangın tüpü ve FPGA masası iDT4GDC'nin oda verisinden, metre cinsinden. Rack konumları da oradan.</li>
+      <li>Yeni ekipman (UPS, batarya kabini, 3 InRow soğutucu, chiller, borular) <b>gösterim amaçlı ölçülerle</b> çizildi. Üretici veri sayfasıyla doğrulanmadı. Yeni UPS için mevcut UPS'in ayak izini kullandım.</li>
+      <li>Çalışma süresi için bir akü kabini yeterli olmayabilir. İkinci kabine bu odada yer görünmüyor, oda dışında ek alan gerekebilir.</li>
+      <li>Boru yolları ve chiller yeri şematik. Chiller binanın dışında, kuzey duvarının ardında.</li>
+    </ul>
+  </section>
+  <p class="src">Rack yükleri: NetBox yedeği (20 Kasım 2026), cihaz başına tek PSU portu. Mevcut altyapı: iDT4GDC oda verisi.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script>
+(function () {
+  var E = [{"k":"slab","l":"Zemin döşemesi","a":[-1.72,-2.92,-0.3],"b":[4.72,3.39,0.0],"t":null},{"k":"slab","l":"Yükseltilmiş döşeme","a":[-1.6,0.0,0.0],"b":[4.6,3.27,0.4],"t":null},{"k":"wall","l":"Batı duvarı","a":[-1.72,-2.92,0.0],"b":[-1.6,3.39,3.0],"t":null},{"k":"wall","l":"Doğu duvarı","a":[4.6,-2.92,0.0],"b":[4.72,3.39,3.0],"t":null},{"k":"wall","l":"Kuzey duvarı","a":[-1.6,3.27,0.0],"b":[4.6,3.39,3.0],"t":null},{"k":"window","l":"Gözlem camı","a":[-1.6,-0.04,0.0],"b":[3.25,0.0,3.0],"t":"glass"},{"k":"window","l":"Gözlem camı","a":[4.15,-0.04,0.0],"b":[4.6,0.0,3.0],"t":"glass"},{"k":"door","l":"Oda kapısı (cam)","a":[3.25,-0.04,0.0],"b":[4.15,0.0,2.5],"t":"glass"},{"k":"window","l":"Gözlem camı","a":[3.25,-0.04,2.5],"b":[4.15,0.0,3.0],"t":"glass"},{"k":"containment_roof","l":"Sıcak koridor arka tavanı","a":[0.0,2.27,2.4],"b":[2.7,3.27,2.42],"t":null},{"k":"containment_door","l":"Sıcak koridor arka kapısı","a":[-0.03,2.27,0.4],"b":[0.0,3.27,2.4],"t":null},{"k":"containment_door","l":"Sıcak koridor arka kapısı","a":[2.7,2.27,0.4],"b":[2.73,3.27,2.4],"t":null},{"k":"cable_tray","l":"Kablo merdiveni","a":[-0.2,1.45,2.65],"b":[2.9,1.75,2.73],"t":null},{"k":"light","l":"LED panel armatür","a":[0.0,0.45,2.96],"b":[1.2,0.75,2.99],"t":null},{"k":"light","l":"LED panel armatür","a":[1.8,0.45,2.96],"b":[3.0,0.75,2.99],"t":null},{"k":"light","l":"LED panel armatür","a":[3.6,0.45,2.96],"b":[4.8,0.75,2.99],"t":null},{"k":"light","l":"LED panel armatür","a":[0.0,2.62,2.96],"b":[1.2,2.92,2.99],"t":null},{"k":"light","l":"LED panel armatür","a":[1.8,2.62,2.96],"b":[3.0,2.92,2.99],"t":null},{"k":"light","l":"LED panel armatür","a":[3.6,2.62,2.96],"b":[4.8,2.92,2.99],"t":null},{"k":"ups","l":"UPS (20 kVA)","a":[3.75,2.17,0.4],"b":[4.55,3.17,2.3],"t":null},{"k":"battery","l":"Akü kabini","a":[3.75,1.3,0.4],"b":[4.55,2.02,2.3],"t":null},{"k":"power_panel","l":"Enerji panosu","a":[4.35,0.35,0.9],"b":[4.6,1.05,2.4],"t":null},{"k":"fire_suppression","l":"Gazlı söndürme tüpü","a":[-1.45,2.765,0.4],"b":[-1.1,3.115,1.85],"t":null},{"k":"wall_panel","l":"Yangın kontrol paneli","a":[-1.6,3.34,1.6],"b":[-1.54,3.74,2.0],"t":null},{"k":"slab","l":"Ofis zemini","a":[-1.6,-2.8,0.0],"b":[4.6,-0.04,0.01],"t":"carpet"},{"k":"wall","l":"Ofis güney duvarı","a":[-1.6,-2.92,0.0],"b":[4.6,-2.8,3.0],"t":null},{"k":"floor_tile","l":"Delikli döşeme karosu","a":[0.0,0.6,0.4],"b":[0.6,1.2,0.404],"t":null},{"k":"floor_tile","l":"Delikli döşeme karosu","a":[0.6,0.6,0.4],"b":[1.2,1.2,0.404],"t":null},{"k":"floor_tile","l":"Delikli döşeme karosu","a":[1.2,0.6,0.4],"b":[1.8,1.2,0.404],"t":null},{"k":"floor_tile","l":"Delikli döşeme karosu","a":[1.8,0.6,0.4],"b":[2.4,1.2,0.404],"t":null},{"k":"desk","l":"FPGA geliştirme masası","a":[0.5,-1.75,0.01],"b":[2.1,-1.0,0.75],"t":null},{"k":"notebook","l":"FPGA geliştirme dizüstüsü","a":[0.85,-1.63,0.75],"b":[1.2,-1.38,0.77],"t":null},{"k":"fpga_board","l":"AMD Kria KV260","a":[1.5,-1.57,0.75],"b":[1.64,-1.45,0.795],"t":null}];
+  var stage = document.getElementById('stage');
+  var nogl = document.getElementById('nogl');
+
+  /* NetBox: x doğu, y kuzey, z yukarı (m). three.js: x, y=z, z=-y. */
+  var V = function (x, y, z) { return new THREE.Vector3(x, z, -y); };
+
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  } catch (err) { nogl.style.display = 'flex'; return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+
+  var labelRenderer = new THREE.CSS2DRenderer();
+  labelRenderer.domElement.style.position = 'absolute';
+  labelRenderer.domElement.style.inset = '0';
+  labelRenderer.domElement.style.pointerEvents = 'none';
+  stage.appendChild(labelRenderer.domElement);
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 80);
+  camera.position.set(4.3, 4.1, 5.6);
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.target.set(2.0, 1.1, -1.9);
+  controls.maxPolarAngle = Math.PI * 0.49;
+  controls.minDistance = 3; controls.maxDistance = 22;
+  controls.update();
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 0.9));
+  var sun = new THREE.DirectionalLight(0xffffff, 0.75);
+  sun.position.set(6, 10, 8); scene.add(sun);
+
+  /* Malzemeler: açık ve koyu temada renkleri değişir. */
+  var reg = [];
+  function mat(l, d, o) {
+    var m = new THREE.MeshStandardMaterial(Object.assign({ color: l, roughness: 0.85, metalness: 0.05 }, o || {}));
+    reg.push({ m: m, l: l, d: d }); return m;
+  }
+  var lineReg = [];
+  function lineMat(l, d, op) {
+    var m = new THREE.LineBasicMaterial({ color: l, transparent: true, opacity: op });
+    lineReg.push({ m: m, l: l, d: d }); return m;
+  }
+  var M = {
+    ground: mat(0xdfe5e3, 0x131b19),
+    slab: mat(0xc9d2cf, 0x233230),
+    carpet: mat(0xb9c2d0, 0x2a3140),
+    raised: mat(0xb7c4c0, 0x2d3f3b, { transparent: true, opacity: 0.2, depthWrite: false }),
+    tile: mat(0x9fb6c4, 0x35505e),
+    wall: mat(0xe9eeec, 0x2c3b38, { transparent: true, opacity: 0.30, depthWrite: false }),
+    glass: mat(0x9ed0ee, 0x3a6a86, { transparent: true, opacity: 0.16, depthWrite: false }),
+    hot: mat(0xe8a49d, 0xa04a42, { transparent: true, opacity: 0.20, depthWrite: false }),
+    panel: mat(0x7d8a87, 0x55625f),
+    fire: mat(0xc4372e, 0xd9544b),
+    dark: mat(0x1d2b35, 0x0b1218),
+    tray: mat(0x6c7a76, 0x8a9a96),
+    desk: mat(0x9c6b3f, 0x7a5232),
+    lamp: mat(0xffffff, 0xdddddd, { emissive: 0xffffff, emissiveIntensity: 0.6 }),
+    rack: mat(0x2c3836, 0x3a4846),
+    cooler: mat(0x23496a, 0x2c5d86),
+    cooleroldM: mat(0x1d2b35, 0x34495a),
+    upsnew: mat(0x1d3a3a, 0x2c5753),
+    chiller: mat(0xcfd6d4, 0x6b7673),
+    supply: mat(0x1f7fc4, 0x4aa6e8),
+    retn: mat(0x7fc0ea, 0x8cc7ee),
+    amberA: mat(0xb86f00, 0xe3a63c, { emissive: 0xb86f00, emissiveIntensity: 0.25 }),
+    amberB: mat(0xd98a1a, 0xf0bf60, { emissive: 0xd98a1a, emissiveIntensity: 0.25 })
+  };
+  var EDGE = lineMat(0x55645f, 0x8aa09a, 0.55);
+  var EDGE_SOFT = lineMat(0x55645f, 0x8aa09a, 0.25);
+
+  function isDark() {
+    var t = document.documentElement.getAttribute('data-theme');
+    if (t === 'dark') return true;
+    if (t === 'light') return false;
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  var dirty = true;
+  function applyTheme() {
+    var dk = isDark();
+    scene.background = new THREE.Color(dk ? 0x0f1716 : 0xeef2f1);
+    reg.forEach(function (r) { r.m.color.set(dk ? r.d : r.l); });
+    lineReg.forEach(function (r) { r.m.color.set(dk ? r.d : r.l); });
+    dirty = true;
+  }
+
+  function box(a, b, m, edges) {
+    var sx = b[0] - a[0], sy = b[2] - a[2], sz = b[1] - a[1];
+    var g = new THREE.BoxGeometry(sx, sy, sz);
+    var mesh = new THREE.Mesh(g, m);
+    mesh.position.set((a[0] + b[0]) / 2, (a[2] + b[2]) / 2, -(a[1] + b[1]) / 2);
+    if (edges) mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), edges));
+    return mesh;
+  }
+  function seg(a, b, r, m) {
+    var A = V(a[0], a[1], a[2]), B = V(b[0], b[1], b[2]);
+    var d = new THREE.Vector3().subVectors(B, A), len = d.length();
+    var mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), m);
+    mesh.position.copy(A).addScaledVector(d, 0.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+    return mesh;
+  }
+  function path(g, pts, r, m) {
+    for (var i = 0; i < pts.length - 1; i++) g.add(seg(pts[i], pts[i + 1], r, m));
+    for (var j = 1; j < pts.length - 1; j++) {
+      var s = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), m);
+      s.position.copy(V(pts[j][0], pts[j][1], pts[j][2])); g.add(s);
+    }
+  }
+
+  var shell = new THREE.Group(), gOld = new THREE.Group(), gNew = new THREE.Group();
+  var gNewPow = new THREE.Group(), gNewCool = new THREE.Group();
+  gNew.add(gNewPow); gNew.add(gNewCool);
+  scene.add(shell); scene.add(gOld); scene.add(gNew);
+
+  var labels = []; /* {o, grp, layer} */
+  function label(grp, text, sub, cls, x, y, z, layer) {
+    var d = document.createElement('div');
+    d.className = 'lbl ' + (cls || '');
+    var b = document.createElement('b'); b.textContent = text; d.appendChild(b);
+    if (sub) { var s = document.createElement('span'); s.textContent = sub; d.appendChild(s); }
+    var o = new THREE.CSS2DObject(d);
+    o.position.copy(V(x, y, z));
+    grp.add(o);
+    labels.push({ o: o, mode: grp === gOld ? 'old' : (grp === shell ? 'all' : 'new'), layer: layer || 'lbl' });
+    return o;
+  }
+
+  /* Zemin (bina dışı) */
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), M.ground);
+  ground.rotation.x = -Math.PI / 2; ground.position.set(1.5, -0.31, 0); shell.add(ground);
+
+  /* Oda kabuğu ve ortak parçalar: API'deki ölçülerle */
+  var OLD_ONLY = { containment_roof: 1, containment_door: 1, ups: 1, battery: 1, cable_tray: 1 };
+  E.forEach(function (e) {
+    var g = OLD_ONLY[e.k] ? gOld : shell, m, ed = null;
+    if (e.k === 'slab') {
+      if (e.t === 'carpet') m = M.carpet;
+      else if (e.l.indexOf('Yükseltilmiş') === 0) m = M.raised;
+      else m = M.slab;
+      ed = EDGE_SOFT;
+    } else if (e.k === 'wall') { m = M.wall; ed = EDGE; }
+    else if (e.k === 'window' || e.k === 'door') { m = M.glass; ed = EDGE_SOFT; }
+    else if (e.k === 'containment_roof' || e.k === 'containment_door') { m = M.hot; ed = EDGE_SOFT; }
+    else if (e.k === 'cable_tray') m = M.tray;
+    else if (e.k === 'light') m = M.lamp;
+    else if (e.k === 'floor_tile') m = M.tile;
+    else if (e.k === 'ups') m = M.dark;
+    else if (e.k === 'battery') m = M.dark;
+    else if (e.k === 'power_panel' || e.k === 'wall_panel') m = M.panel;
+    else if (e.k === 'fire_suppression') m = M.fire;
+    else if (e.k === 'desk') m = M.desk;
+    else if (e.k === 'notebook') m = M.dark;
+    else if (e.k === 'fpga_board') m = M.upsnew;
+    else m = M.panel;
+    g.add(box(e.a, e.b, m, ed));
+  });
+
+  /* Rack ve soğutucu gövdesi */
+  function frontTex(base, bar, bar2) {
+    var c = document.createElement('canvas'); c.width = 64; c.height = 256;
+    var x = c.getContext('2d'); x.fillStyle = base; x.fillRect(0, 0, 64, 256);
+    for (var i = 0; i < 42; i++) { x.fillStyle = i % 6 === 0 ? bar2 : bar; x.fillRect(4, 6 + i * 5.9, 56, 3.6); }
+    var t = new THREE.CanvasTexture(c); return t;
+  }
+  var texRack = frontTex('#1f2927', '#2d3a37', '#43524f');
+  var texCool = frontTex('#173247', '#25506f', '#3b7aa8');
+  var texCoolOld = frontTex('#14202a', '#223442', '#33495a');
+  function frontPlane(g, xc, yFront, w, h, tex) {
+    var p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex }));
+    p.position.copy(V(xc, yFront, 0.4 + h / 2 + 0.05)); p.position.z += 0.003; g.add(p);
+  }
+  var RY0 = 1.135, RY1 = 2.335, RZ0 = 0.4, RZ1 = 2.4;
+  function rack(g, id, xc, kw, up) {
+    g.add(box([xc - 0.3, RY0, RZ0], [xc + 0.3, RY1, RZ1], M.rack, EDGE_SOFT));
+    frontPlane(g, xc, RY0, 0.56, 1.9, texRack);
+    label(g, id, kw, 'rack', xc, 1.735, RZ1 + 0.18 + (up ? 0.5 : 0));
+  }
+  function cooler(g, xc, w, mm, tex, id, sub, up) {
+    g.add(box([xc - w / 2, RY0, RZ0], [xc + w / 2, RY1, RZ1], mm, EDGE_SOFT));
+    frontPlane(g, xc, RY0, w - 0.04, 1.9, tex);
+    label(g, id, sub, 'cool', xc, 1.735, RZ1 + 0.18 + (up ? 0.5 : 0));
+  }
+
+  /* MEVCUT ODA: iDT4GDC'deki konumlar */
+  rack(gOld, 'K1', 0.3, '10,6 kW'); rack(gOld, 'K2', 0.9, '16,1 kW', true);
+  cooler(gOld, 1.35, 0.3, M.cooleroldM, texCoolOld, 'InRow ACRD100', '18 kW');
+  rack(gOld, 'K3', 1.8, '16,2 kW', true); rack(gOld, 'K4', 2.4, '12,0 kW');
+  label(gOld, 'UPS 20 kVA', '≈ 19 kW', 'bad', 4.15, 2.67, 2.55);
+  label(gOld, 'Akü kabini', 'yaklaşık 15 dk', 'pow', 4.15, 1.66, 2.55);
+
+  /* BÜYÜTÜLMÜŞ ALTYAPI: C1 K1 K2 C2 K3 K4 C3 */
+  var CX = [0.15, 1.65, 3.15];
+  cooler(gNew, CX[0], 0.3, M.cooler, texCool, 'InRow 1', '40 kW');
+  rack(gNew, 'K1', 0.6, '10,6 kW', true); rack(gNew, 'K2', 1.2, '16,1 kW');
+  cooler(gNew, CX[1], 0.3, M.cooler, texCool, 'InRow 2', '40 kW', true);
+  rack(gNew, 'K3', 2.1, '16,2 kW'); rack(gNew, 'K4', 2.7, '12,0 kW', true);
+  cooler(gNew, CX[2], 0.3, M.cooler, texCool, 'InRow 3', '40 kW');
+
+  /* Sıcak koridor: 3,3 m'ye uzatıldı */
+  gNew.add(box([0.0, 2.27, 2.4], [3.3, 3.27, 2.42], M.hot, EDGE_SOFT));
+  gNew.add(box([-0.03, 2.27, 0.4], [0.0, 3.27, 2.4], M.hot, EDGE_SOFT));
+  gNew.add(box([3.3, 2.27, 0.4], [3.33, 3.27, 2.4], M.hot, EDGE_SOFT));
+
+  /* UPS ve akü: mevcut ayak izi (ölçü doğrulanacak) */
+  gNew.add(box([3.75, 2.17, 0.4], [4.55, 3.17, 2.3], M.upsnew, EDGE_SOFT));
+  gNew.add(box([3.75, 1.3, 0.4], [4.55, 2.02, 2.3], M.dark, EDGE_SOFT));
+  /* UPS modül şeridi: dört modül, dördüncüsü yedek */
+  for (var q = 0; q < 4; q++) {
+    var strip = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.22), new THREE.MeshBasicMaterial({ color: q < 3 ? 0x4cc2b4 : 0x7d8a87 }));
+    strip.position.copy(V(3.75 + 0.14 + q * 0.17, 2.17 - 0.002, 1.7)); strip.position.z += 0.0; gNew.add(strip);
+  }
+  label(gNew, 'Symmetra PX 128 kW', '4 × 32 kW, N+1', 'pow', 4.15, 2.67, 2.55);
+  label(gNew, 'Akü kabini', '10 dk, ≈ 12,6 kWh', 'pow', 4.15, 1.66, 2.55);
+
+  /* Kablo merdiveni uzatıldı */
+  gNew.add(box([-0.2, 1.45, 2.65], [3.5, 1.75, 2.73], M.tray, null));
+
+  /* Elektrik: pano → UPS → merdiven → rack'ler (A ve B) */
+  var feedX = [0.6, 1.2, 2.1, 2.7], trayZ = 2.69;
+  path(gNewPow, [[4.47, 0.7, 2.4], [4.47, 0.7, 2.55], [4.47, 2.67, 2.55], [4.47, 2.67, 2.3]], 0.025, M.amberA);
+  path(gNewPow, [[4.05, 2.67, 2.3], [4.05, 2.67, trayZ], [4.05, 1.55, trayZ], [0.2, 1.55, trayZ]], 0.022, M.amberA);
+  path(gNewPow, [[4.25, 2.67, 2.3], [4.25, 2.67, trayZ + 0.06], [4.25, 1.65, trayZ + 0.06], [0.2, 1.65, trayZ + 0.06]], 0.022, M.amberB);
+  feedX.forEach(function (x) {
+    path(gNewPow, [[x - 0.06, 1.55, trayZ], [x - 0.06, 1.55, RZ1]], 0.014, M.amberA);
+    path(gNewPow, [[x + 0.06, 1.65, trayZ + 0.06], [x + 0.06, 1.65, RZ1]], 0.014, M.amberB);
+  });
+
+  /* Soğuk su: chiller → döşeme altında kolektör → yükselticiler */
+  var SY = 2.55, RYm = 2.75, PZ = 0.26;
+  path(gNewCool, [[CX[0] - 0.06, SY, PZ], [3.09, SY, PZ], [3.09, 3.95, PZ]], 0.036, M.supply);
+  path(gNewCool, [[CX[0] + 0.06, RYm, PZ], [3.21, RYm, PZ], [3.21, 3.95, PZ]], 0.036, M.retn);
+  CX.forEach(function (x) {
+    path(gNewCool, [[x - 0.06, SY, PZ], [x - 0.06, 2.1, PZ], [x - 0.06, 2.1, 0.55]], 0.022, M.supply);
+    path(gNewCool, [[x + 0.06, RYm, PZ], [x + 0.06, 2.0, PZ], [x + 0.06, 2.0, 0.55]], 0.022, M.retn);
+  });
+
+  /* Chiller: bina dışı, kuzey duvarının ardı (gösterim ölçüsü) */
+  [[0.9, 2.3], [2.5, 3.9]].forEach(function (r, i) {
+    gNewCool.add(box([r[0], 3.7, -0.3], [r[1], 4.9, 1.5], M.chiller, EDGE_SOFT));
+    for (var f = 0; f < 2; f++) {
+      var fan = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.03, 24), M.dark);
+      fan.position.copy(V(r[0] + 0.35 + f * 0.7, 4.3, 1.52)); gNewCool.add(fan);
+    }
+  });
+  label(gNewCool, 'Chiller 2 × 70 kW', 'bina dışı, ölçü şematik', 'cool', 2.2, 4.3, 1.95, 'cool');
+  label(gNewCool, 'Soğuk su kolektörü', 'döşeme altında', 'cool', 1.6, 2.65, 0.9, 'cool');
+
+  /* Boru etiketlerini kapat/aç için katman */
+  function applyVisibility() {
+    var mode = state.mode, lbl = state.lbl;
+    gOld.visible = mode === 'old';
+    gNew.visible = mode === 'new';
+    gNewPow.visible = state.pow;
+    gNewCool.visible = state.cool;
+    labels.forEach(function (l) {
+      var ok = (l.mode === 'all' || l.mode === mode) && lbl;
+      if (l.layer === 'cool') ok = ok && state.cool;
+      if (l.layer === 'pow') ok = ok && state.pow;
+      l.o.visible = ok;
+    });
+    dirty = true;
+  }
+
+  /* Yük ve kapasite çubukları: yük / kapasite */
+  var LOAD = { ups: 57.3, cool: 60.3, feed: 54.8 };
+  var CAP = {
+    old: { title: 'Mevcut oda: yük kapasitenin çok üstünde',
+      items: [
+        { n: 'UPS', load: LOAD.ups, cap: 19.2, unit: 'kW', note: '20 kVA, yedek yok' },
+        { n: 'Soğutma', load: LOAD.cool, cap: 18, unit: 'kW', note: '1 × ACRD100' },
+        { n: 'Rack beslemesi', load: LOAD.feed, cap: 35.5, unit: 'kVA', note: 'tek yol, 4 × 8,87 kVA' }
+      ] },
+    'new': { title: 'Büyütülmüş altyapı: bir birim düşse de yük sığıyor',
+      items: [
+        { n: 'UPS', load: LOAD.ups, cap: 96, unit: 'kW', note: '128 kW kurulu, N+1' },
+        { n: 'Soğutma', load: LOAD.cool, cap: 80, unit: 'kW', note: '3 × 40 kW, biri düşünce 2 × 40' },
+        { n: 'Rack beslemesi', load: LOAD.feed, cap: 70.9, unit: 'kVA', note: 'tek yol, 4 × 17,7 kVA' }
+      ] }
+  };
+  function fmt(x) { return x.toFixed(1).replace('.', ','); }
+  function renderCap() {
+    var d = CAP[state.mode], root = document.getElementById('cap');
+    document.getElementById('cap-title').textContent = d.title;
+    while (root.firstChild) root.removeChild(root.firstChild);
+    d.items.forEach(function (it) {
+      var r = it.load / it.cap, bad = r > 1, row = document.createElement('div'); row.className = 'row';
+      var h = document.createElement('h3'); h.textContent = it.n + ' · ' + it.note; row.appendChild(h);
+      var tr = document.createElement('div'); tr.className = 'track';
+      var f = document.createElement('div'); f.className = 'fill' + (bad ? ' bad' : ''); f.style.width = Math.min(r, 1) * 100 + '%';
+      tr.appendChild(f); row.appendChild(tr);
+      var n = document.createElement('div'); n.className = 'num';
+      n.textContent = fmt(it.load) + ' / ' + fmt(it.cap) + ' ' + it.unit + ' ';
+      var em = document.createElement('em'); em.textContent = '(yük / kapasite)'; n.appendChild(em); row.appendChild(n);
+      var s = document.createElement('div'); s.className = 'st ' + (bad ? 'bad' : 'ok');
+      s.textContent = bad ? 'Yük kapasitenin %' + Math.round(r * 100) + '\'i: yetmiyor' : 'Doluluk %' + Math.round(r * 100);
+      row.appendChild(s); root.appendChild(row);
+    });
+  }
+
+  var state = { mode: 'new', pow: true, cool: true, lbl: true };
+  function setMode(m) {
+    state.mode = m;
+    document.getElementById('b-old').setAttribute('aria-pressed', String(m === 'old'));
+    document.getElementById('b-new').setAttribute('aria-pressed', String(m === 'new'));
+    applyVisibility(); renderCap();
+  }
+  document.getElementById('b-old').addEventListener('click', function () { setMode('old'); });
+  document.getElementById('b-new').addEventListener('click', function () { setMode('new'); });
+  document.getElementById('t-pow').addEventListener('change', function (e) { state.pow = e.target.checked; applyVisibility(); });
+  document.getElementById('t-cool').addEventListener('change', function (e) { state.cool = e.target.checked; applyVisibility(); });
+  document.getElementById('t-lbl').addEventListener('change', function (e) { state.lbl = e.target.checked; applyVisibility(); });
+
+  function resize() {
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
+    labelRenderer.setSize(w, h);
+    camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true;
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(stage); else window.addEventListener('resize', resize);
+  controls.addEventListener('change', function () { dirty = true; });
+
+  applyTheme();
+  new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', applyTheme);
+  }
+
+  setMode('new'); resize();
+  (function loop() {
+    requestAnimationFrame(loop);
+    if (!dirty) return;
+    dirty = false;
+    renderer.render(scene, camera);
+    labelRenderer.render(scene, camera);
+  })();
+})();
+</script>
+<!-- bn-back -->
+<style>
+.bn-back{position:fixed;left:16px;bottom:16px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;
+ padding:8px 14px;border-radius:999px;border:1px solid #2b3a37;background:rgba(13,18,21,.88);color:#e3ece9;
+ font:500 14px/1 system-ui,"Segoe UI",sans-serif;text-decoration:none;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.bn-back:hover{border-color:#5ee0cf}.bn-back:focus-visible{outline:2px solid #5ee0cf;outline-offset:2px}
+</style>
+<a class="bn-back" href="../twin3d/" aria-label="Ana sayfa">&larr; Home</a>
+<!-- /bn-back -->

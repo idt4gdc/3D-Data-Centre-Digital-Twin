@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- bn-light: menü sayfaları her zaman açık tema, beyaz zemin (sistem koyu modda olsa da) -->
+<script>document.documentElement.setAttribute("data-theme","light")</script>
+<style>:root{--bg:#ffffff !important}html,body{background:#ffffff}</style>
+<!-- /bn-light -->
+<title>Sustainability</title>
+<style>
+/* Yerleşim Device Selection ve Transformer ile aynı: üstte başlık, solda senaryo modeli (3B, altında 2B 48 saat şeridi), sağda sonuçlar (400 px), altta notlar.
+   Tüm sayılar D3.4'ten (Tablo 3 girdiler, Tablo 5 sonuçlar, Şekil 4'ten okunan 48 saat); hiçbiri burada hesaplanıp değiştirilmez.
+   Renkler: PV kehribar, şebeke gri, CO₂ kiremit (tablo, grafik ve çubuklarda aynı). */
+:root{--bg:#f4f1ea;--panel:#fffdf8;--fg:#1b1a17;--mute:#6f6a5d;--line:#d9d3c4;--ext:#0f8a6a;--tint:#eef5f1;
+  --pv:#c98a12;--grid:#8a8577;--co2:#b5523b}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px/1.3 "Space Grotesk",system-ui,sans-serif;padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ttl{max-width:1280px;margin:0 auto 12px;font:700 22px "Space Grotesk",system-ui,sans-serif;letter-spacing:-.01em}
+.wrap{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+/* Sol: senaryo modeli (koyu SVG sahnesi, altında oynatma çubuğu ve açıklama) */
+.viz{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.ren-stage{position:relative;border-radius:8px;overflow:hidden;background:#0a1426}
+.ren-stage svg{display:block;width:100%;height:auto}
+/* 3B sahne (three.js), etiketler CSS2D; şerit altta 2B */
+.ren-3d{position:relative;overflow:hidden}
+.ren-3d canvas{display:block;width:100%}
+.ren-l2{position:absolute;inset:0;pointer-events:none}
+.ren-tag{font:600 11px/1.2 "JetBrains Mono",ui-monospace,monospace;color:#e6ecf3;background:rgba(10,20,38,.62);border:1px solid rgba(160,180,210,.25);padding:2px 7px;border-radius:5px;white-space:nowrap;transform:translateY(60%)}
+.ren-nogl{display:flex;align-items:center;justify-content:center;min-height:220px;padding:24px;color:#a3a29c;text-align:center}
+.ren-strip{background:#0a1426;border-top:1px solid #1d2c44}
+.ren-hud{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px;
+  max-width:66%;padding:5px 10px;border-radius:8px;background:rgba(8,13,22,.62);font:500 12px/1.45 "JetBrains Mono",ui-monospace,monospace;color:#a3a29c}
+.ren-hud b{margin-left:5px;color:#ecebe7;font-variant-numeric:tabular-nums}
+.ren-clock{flex-basis:100%;text-align:center;color:#ecebe7}
+.ren-play{display:flex;align-items:center;gap:8px;margin:10px 0 8px}
+.ren-play button{all:unset;cursor:pointer;min-width:38px;text-align:center;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:600;font-size:13px}
+.ren-play button:focus-visible{outline:2px solid var(--ext);outline-offset:2px}
+.ren-play input{flex:1;min-width:0;max-width:420px;accent-color:var(--ext)}
+@media(max-width:620px){.ren-hud{position:static;transform:none;max-width:none;border-radius:0}}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute)}
+.key i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
+/* Sağ panel */
+.side{min-width:0;display:flex;flex-direction:column;gap:12px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;text-align:center;padding:12px 8px;font-weight:600;color:var(--mute);background:var(--panel)}
+.seg button:focus-visible{outline:2px solid var(--ext);outline-offset:-2px}
+.segc{margin-bottom:-4px;border:0;border-radius:0;border-bottom:1px solid var(--line);background:transparent}
+.segc button{background:transparent;font-size:15px;padding:10px 4px}
+.seg button[aria-pressed=true]{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ext)}
+.sname{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600}
+.step{all:unset;cursor:pointer;flex:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:600;font-size:12px;color:var(--mute)}
+.step:focus-visible{outline:2px solid var(--ext);outline-offset:2px}
+.big{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+.big.flash{animation:flash .9s ease-out}
+@keyframes flash{0%{background:#bfeedb;border-color:var(--ext)}100%{background:var(--panel)}}
+.big b{font:700 34px "JetBrains Mono",ui-monospace,monospace;letter-spacing:-.02em;color:var(--ext);white-space:nowrap}
+.big span{color:var(--mute);font-size:13px;flex:1 1 140px;text-align:right}
+.mix{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line)}
+.mix div{height:100%;transition:width .9s ease}
+.pv{background:var(--pv)} .gr{background:var(--grid)} .c2{background:var(--co2)}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:9px 10px;text-align:right;font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+th{font:600 11px "Space Grotesk",system-ui;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;font-family:"Space Grotesk",system-ui}
+tr+tr td{border-top:1px solid var(--line)}
+td.e{color:var(--ext);font-weight:700}
+#cmp td{background-repeat:no-repeat}
+tr.hl td{background-color:var(--tint)}
+tr.pick{cursor:pointer}
+.cap{color:var(--mute);font:600 12px "JetBrains Mono",ui-monospace,monospace;line-height:1.5}
+.cap span{font-weight:500}
+/* Alttaki notlar ve bölümler */
+.note{max-width:1280px;margin:18px auto 8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 22px}
+.note h2{margin:0 0 10px;font:700 13px "Space Grotesk",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.note h3{margin:16px 0 6px;font:600 14px "Space Grotesk",system-ui,sans-serif}
+.note p{margin:0 0 10px;font-size:15px;line-height:1.55;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.note p:last-child{margin-bottom:0}
+.note .small{font-size:13px;color:var(--mute)}
+.row{display:grid;grid-template-columns:240px 1fr;gap:10px;align-items:center;margin:3px 0;padding:2px 6px;border-radius:6px}
+.row .name{font-size:13px}
+.row.hl{background:var(--tint)} .row.hl .name{font-weight:700}
+.track{position:relative;height:22px}
+.bar{position:absolute;left:0;top:2px;height:18px;border-radius:3px;transition:width .6s ease}
+.stack{position:absolute;left:0;top:2px;height:18px;width:calc(100% - 110px);display:flex;border-radius:3px;overflow:hidden}
+.val{position:absolute;top:2px;font:500 13px/18px "JetBrains Mono",ui-monospace,monospace;white-space:nowrap;padding-left:6px}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr);gap:0}}
+.tablewrap{overflow-x:auto}
+#all td,#all th{font-size:13px}
+table.kv td{text-align:left;font-family:"Space Grotesk",system-ui;white-space:normal;line-height:1.45;vertical-align:top}
+table.kv td:first-child{color:var(--mute);white-space:nowrap;width:150px}
+table.kv td b{font-weight:700}
+@media(max-width:560px){table.kv td:first-child{white-space:normal;width:96px}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+</head>
+<body>
+<h1 class="ttl">Sustainability</h1>
+<div class="wrap">
+ <div class="viz">
+  <div class="ren-stage" id="renStage"><div class="ren-3d" role="img" aria-label="3D scenario model: grid with power plant and transmission tower, simulated 20 kWp PV field, 30 kWh battery cabinet and the server pool building, with energy flows over a representative 48 hours"></div><svg class="ren-strip" viewBox="0 0 1000 56" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><div class="ren-hud"></div></div>
+  <div class="ren-play"><button type="button" data-play aria-label="Play / pause">❚❚</button><input type="range" min="0" max="47.99" step="0.01" value="10" aria-label="Hour"><button type="button" data-speed>1×</button></div>
+ </div>
+ <div class="side">
+  <div class="seg segc" id="pick" role="tablist" aria-label="Scenario"></div>
+  <div class="sname"><span id="sname"></span><button type="button" class="step" id="play">▶ Play S0–S3</button></div>
+  <div class="big" id="big"><b id="bigRef"></b><span id="bigText"></span></div>
+  <div>
+   <div class="mix" aria-hidden="true"><div class="pv" id="mixPv"></div><div class="gr" id="mixGr"></div></div>
+   <div class="key" style="margin-top:6px"><span><i class="pv"></i>PV used <b id="kPv"></b></span><span><i class="gr"></i>Grid import <b id="kGr"></b></span></div>
+  </div>
+  <div class="tablewrap"><table id="cmp"><thead><tr><th>Scenario</th><th>Grid MWh</th><th>REF</th><th>t CO₂e</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</div>
+
+<section class="note">
+ <h2>All numbers</h2>
+ <div class="tablewrap"><table id="all"></table></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script>
+// Sonuçlar: D3.4 Tablo 5 (MWh, %, t CO₂e)
+const TOTAL = 57.23;
+const S = [
+  { id: "S0", t: "Grid-only baseline", grid: 57.23, ren: 0.00, ref: 0.00, surplus: 0.00, co2: 24.66, save: 0.00 },
+  { id: "S1", t: "PV direct matching", grid: 35.66, ren: 21.56, ref: 37.68, surplus: 5.44, co2: 15.37, save: 9.29 },
+  { id: "S2", t: "PV + flexible workload", grid: 32.39, ren: 24.84, ref: 43.40, surplus: 2.16, co2: 13.96, save: 10.71 },
+  { id: "S3", t: "PV + battery + flexible workload", grid: 30.43, ren: 26.80, ref: 46.82, surplus: 0.00, co2: 13.12, save: 11.55 },
+];
+const f2 = v => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+let timer = null;
+
+// Senaryo modeli: D3.4 Şekil 4 (temsili 48 saat), şekilden saat saat okundu
+// (asıl yük, planlanan yük, PV, bataryadan sonra şebeke çekişi; iki gün okuma hassasiyetinde aynı).
+// Batarya akışları D3.4 §3.3–3.5'e göre: şarj = PV − planlanan yük, deşarj = planlanan yük − PV − şebeke;
+// SOC 30 kWh, %90 gidiş-dönüş verim, %10–90 aralığı. S0–S2 aynı saatlerden D3.4 tanımlarıyla çıkar.
+const REN = {
+  cef: 0.431, pvKwp: 20, batKwh: 30, socMin: 10,
+  load: [5.52,5.33,5.17,5.02,4.96,4.99,5.11,5.31,5.57,5.82,6.05,6.22,6.32,6.32,6.26,6.17,6.07,5.99,5.91,5.88,5.86,5.82,5.78,5.67,5.52,5.33,5.17,5.02,4.96,4.99,5.11,5.31,5.57,5.82,6.05,6.22,6.32,6.32,6.26,6.17,6.07,5.99,5.91,5.88,5.86,5.82,5.78,5.67],
+  sched: [4.41,4.26,4.13,4.02,3.97,3.99,4.08,5.31,5.57,5.82,6.05,12.02,11.46,6.32,6.26,6.17,6.07,5.99,4.74,4.7,4.68,5.6,5.78,5.67,4.41,4.26,4.13,4.02,3.97,3.99,4.08,5.31,5.57,5.82,6.05,12.02,11.46,6.32,6.26,6.17,6.07,5.99,4.74,4.7,4.68,5.6,5.78,5.67],
+  pv: [0,0,0,0,0,1.25,3.3,5.66,7.96,9.87,11.26,12.03,12.03,11.32,9.91,7.94,5.7,3.4,1.27,0,0,0,0,0,0,0,0,0,0,1.25,3.3,5.66,7.96,9.87,11.26,12.03,12.03,11.32,9.91,7.94,5.7,3.4,1.27,0,0,0,0,0],
+  grid: [4.41,4.26,4.13,4.02,3.97,2.74,0.78,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.69,5.78,5.67,4.41,4.26,4.13,4.02,3.97,2.74,0.78,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.69,5.78,5.67],
+  charge: [0,0,0,0,0,0,0,0.35,2.4,4.05,5.21,0.01,0.57,5,3.65,1.77,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.35,2.4,4.05,5.21,0.01,0.57,5,3.65,1.77,0,0,0,0,0,0,0,0],
+  discharge: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.36,2.59,3.46,4.7,4.68,4.92,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.36,2.59,3.46,4.7,4.68,4.92,0,0],
+  soc: [10,10,10,10,10,10,10,11.1,18.7,31.5,48,48,49.8,65.6,77.1,82.7,81.5,72.4,60.2,43.7,27.2,10,10,10,10,10,10,10,10,10,10,11.1,18.7,31.5,48,48,49.8,65.6,77.1,82.7,81.5,72.4,60.2,43.7,27.2,10,10,10],
+};
+
+const renModel = (() => {
+  // 3B senaryo modeli (mimari maket): solda şebeke (baca + iletim direği), ortada simüle PV tarlası ve bağlantı kutusu,
+  // sağda batarya kabini ve sunucu havuzu binası. Akışlar, gökyüzü, duman ve LED'ler D3.4 Şekil 4'ün saat saat değerlerinden;
+  // veri mantığı 2B sürümle aynı. 48 saatlik şerit altta 2B kalır.
+  const NS = "http://www.w3.org/2000/svg", STRIP = { x: 40, y: 8, w: 920, h: 40 };
+  const HOUR_SECONDS = 0.75, MORPH_SECONDS = 0.9;
+  const IDS = ["S0", "S1", "S2", "S3"];
+  const COL = { pv: "#faad14", battery: "#36cfc9", grid: "#8c8c8c", load: "#f5f5f5" };
+  const f1 = (v, d = 1) => v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const has = (id, layer) => IDS.indexOf(id) >= IDS.indexOf(layer);
+
+  const hoursOf = id => REN.load.map((base, i) => {
+    const demand = has(id, "S2") ? REN.sched[i] : base;
+    const pv = has(id, "S1") ? REN.pv[i] : 0;
+    const pvDirect = Math.min(pv, demand);
+    const bat = has(id, "S3");
+    const charge = bat ? REN.charge[i] : 0, discharge = bat ? REN.discharge[i] : 0;
+    const grid = bat ? REN.grid[i] : demand - pvDirect;
+    return { demand, base, shift: demand - base, pv, pvDirect, charge, discharge, grid: Math.max(0, grid),
+      spill: Math.max(0, pv - pvDirect - charge), soc: bat ? REN.soc[i] : null };
+  });
+  const all = Object.fromEntries(IDS.map(id => [id, hoursOf(id)]));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const mix = (a, b, k, keepA) => {
+    const out = {};
+    for (const key of Object.keys(b)) out[key] = a[key] === null || b[key] === null ? (keepA ? a[key] : b[key]) : lerp(a[key], b[key], k);
+    return out;
+  };
+  const flowsAt = (hours, at) => { const i = Math.floor(at) % 48; return mix(hours[i], hours[(i + 1) % 48], at - Math.floor(at), true); };
+  const maxKw = Math.max(...REN.pv, ...REN.load, ...REN.sched);
+
+  const stage = document.getElementById("renStage");
+  const box3 = stage.querySelector(".ren-3d"), svg = stage.querySelector("svg.ren-strip"), hud = stage.querySelector(".ren-hud");
+  const bar = stage.nextElementSibling, slider = bar.querySelector("input"), playBtn = bar.querySelector("[data-play]");
+  const speedBtn = bar.querySelector("[data-speed]");
+  let scenario = "S0", hours = all.S0, from = null, morph = 1, at = 10, speed = 1, playing = true, visible = true;
+
+  // ---------------------------------------------------------------- 48 saatlik şerit (2B, sahnenin altında)
+  const make = (tag, attrs, parent = svg) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+    parent.appendChild(e);
+    return e;
+  };
+  const bars = [], bw = STRIP.w / 48, bottom = STRIP.y + STRIP.h;
+  for (let i = 0; i < 48; i++) {
+    const x = STRIP.x + i * bw;
+    bars.push({
+      pv: make("rect", { x, width: bw, fill: "#ffd666", opacity: 0.16 }),
+      base: make("rect", { x: x + 1.5, width: bw - 3, fill: "#4aa3ff", opacity: 0.75, rx: 1.5 }),
+      plus: make("rect", { x: x + 1.5, width: bw - 3, fill: "#95de64", rx: 1.5 }),
+      minus: make("rect", { x: x + 1.5, width: bw - 3, fill: "none", stroke: "#95de64", "stroke-dasharray": "3 2", rx: 1.5 }),
+    });
+  }
+  for (let i = 0; i < 48; i += 6) {
+    const x = STRIP.x + i * bw, hh = String(i % 24).padStart(2, "0");
+    make("line", { x1: x, x2: x, y1: STRIP.y - 2, y2: bottom + 2, stroke: "#2a3b55" });
+    make("text", { x: x + 3, y: STRIP.y + 9, fill: "#7f8ca3", "font-size": 9.5 }).textContent = i % 24 === 0 ? `Day ${1 + i / 24} · ${hh}:00` : `${hh}:00`;
+  }
+  const head = make("line", { y1: STRIP.y - 4, y2: bottom + 2, stroke: "#22d3ee", "stroke-width": 2 });
+
+  // ---------------------------------------------------------------- 3B sahne
+  let rd;
+  try { rd = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { rd = null; }
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 2.6, 0.1, 80);
+  let l2 = null, ctl = null;
+  const tex = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; };
+  const RADIAL = tex(64, 64, g => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 30); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
+  const M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6, metalness: 0.08 }, o || {}));
+  const add = (geo, mat, x, y, z, parent = scene, cast = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; parent.add(m); return m; };
+  const box = (w, h, d, mat, x, y, z, parent) => add(new THREE.BoxGeometry(w, h, d), mat, x, y, z, parent);
+  const dashedBox = (w, h, d, x, y, z) => { const l = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d)),
+    new THREE.LineDashedMaterial({ color: 0x8aa0bd, dashSize: 0.08, gapSize: 0.06, transparent: true, opacity: 0 })); l.computeLineDistances(); l.position.set(x, y, z); scene.add(l); return l; };
+  const tags = [];
+  const tag = (text, x, y, z) => { if (!window.THREE || !THREE.CSS2DObject) return; const d = document.createElement("div"); d.className = "ren-tag"; d.textContent = text;
+    const o = new THREE.CSS2DObject(d); o.position.set(x, y, z); scene.add(o); tags.push(o); };
+
+  const W = {}, sky = { night: new THREE.Color(0x0a1426), day: new THREE.Color(0x6aa6d8), dusk: new THREE.Color(0xe7a96a) };
+  if (rd) {
+    rd.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); rd.shadowMap.enabled = true; rd.shadowMap.type = THREE.PCFSoftShadowMap;
+    rd.outputEncoding = THREE.sRGBEncoding; rd.toneMapping = THREE.ACESFilmicToneMapping; rd.toneMappingExposure = 1.0;
+    box3.appendChild(rd.domElement);
+    if (THREE.CSS2DRenderer) { l2 = new THREE.CSS2DRenderer(); l2.domElement.className = "ren-l2"; box3.appendChild(l2.domElement); }
+    scene.background = sky.night.clone(); scene.fog = new THREE.Fog(0x0a1426, 22, 40);
+    cam.position.set(0.3, 3.3, 9.6);
+    ctl = new THREE.OrbitControls(cam, rd.domElement); ctl.target.set(0.1, 0.75, -0.6); ctl.enableDamping = true; ctl.enablePan = false;
+    ctl.minDistance = 7; ctl.maxDistance = 16; ctl.maxPolarAngle = 1.42; ctl.minPolarAngle = 0.6; ctl.enableZoom = false;
+    ctl.minAzimuthAngle = -0.7; ctl.maxAzimuthAngle = 0.7;
+
+    // Işıklar: güneş yönü saatle döner; gece mavi dolgu
+    W.hemi = new THREE.HemisphereLight(0xdfeeff, 0x2a3442, 0.5); scene.add(W.hemi);
+    W.sun = new THREE.DirectionalLight(0xfff1de, 1.4); W.sun.castShadow = true; W.sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(W.sun.shadow.camera, { left: -8, right: 8, top: 6, bottom: -6, near: 1, far: 40 }); W.sun.shadow.bias = -0.0005;
+    scene.add(W.sun, W.sun.target);
+    W.night = new THREE.DirectionalLight(0x6f8fc8, 0.25); W.night.position.set(-4, 6, 8); scene.add(W.night);
+
+    // Maket zemini: yuvarlak platform, kenarında ince şerit
+    add(new THREE.CylinderGeometry(7.4, 7.6, 0.3, 96), M(0xe9edf1, { roughness: 0.85 }), 0, -0.15, 0, scene, false);
+    add(new THREE.CylinderGeometry(7.62, 7.62, 0.06, 96), M(0x8c97a4, { roughness: 0.5, metalness: 0.4 }), 0, -0.28, 0, scene, false);
+    const path = M(0xd3d9df, { roughness: 0.9 });
+    box(11.5, 0.012, 0.5, path, 0, 0.006, 1.6);                                  // önden geçen servis yolu
+
+    // Yıldızlar
+    const sp = new Float32Array(260 * 3);
+    for (let i = 0; i < 260; i++) { const a = Math.random() * Math.PI, r = 30; sp[i * 3] = Math.cos(a) * r * (Math.random() > .5 ? 1 : -1) * 0.9; sp[i * 3 + 1] = 3 + Math.random() * 14; sp[i * 3 + 2] = -20 - Math.random() * 6; }
+    const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(sp, 3));
+    W.stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xcfe0ff, size: 0.09, transparent: true, opacity: 0.8, fog: false })); scene.add(W.stars);
+    W.sunS = new THREE.Sprite(new THREE.SpriteMaterial({ map: RADIAL, color: 0xffe08a, transparent: true, depthWrite: false, fog: false })); W.sunS.scale.set(3.4, 3.4, 1); scene.add(W.sunS);
+    W.moon = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 16), new THREE.MeshBasicMaterial({ color: 0xdfe8f7, transparent: true, fog: false })); scene.add(W.moon);
+
+    // ---- Şebeke: santral bacası (duman şebeke çekişiyle orantılı) ve iletim direği
+    const conc = M(0x9aa3ad, { roughness: 0.9 });
+    add(new THREE.CylinderGeometry(0.26, 0.4, 2.5, 28), conc, -5.9, 1.25, -2.6);
+    add(new THREE.CylinderGeometry(0.3, 0.3, 0.22, 28), M(0xb5523b, { roughness: 0.7 }), -5.9, 2.2, -2.6);
+    box(1.5, 0.9, 1.1, M(0xb9c0c8, { roughness: 0.8 }), -5.2, 0.45, -2.4);
+    const steel = M(0x7d8794, { roughness: 0.45, metalness: 0.6 });
+    const pyl = new THREE.Group(); pyl.position.set(-4.0, 0, -0.9); scene.add(pyl);
+    const beam = (a, b, r = 0.022) => { const d = b.clone().sub(a), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 6), steel);
+      m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); m.castShadow = true; pyl.add(m); };
+    const HT = 2.7, legs = [[-0.42, -0.42], [0.42, -0.42], [0.42, 0.42], [-0.42, 0.42]], tops = [[-0.12, -0.12], [0.12, -0.12], [0.12, 0.12], [-0.12, 0.12]];
+    for (let i = 0; i < 4; i++) beam(V(legs[i][0], 0, legs[i][1]), V(tops[i][0], HT, tops[i][1]), 0.03);
+    for (let lv = 0; lv < 4; lv++) { const y0 = lv * HT / 4, y1 = (lv + 1) * HT / 4, s0 = 1 - y0 / HT * 0.71, s1 = 1 - y1 / HT * 0.71;
+      for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; beam(V(legs[i][0] * s0, y0, legs[i][1] * s0), V(legs[j][0] * s1, y1, legs[j][1] * s1)); beam(V(legs[i][0] * s1, y1, legs[i][1] * s1), V(legs[j][0] * s1, y1, legs[j][1] * s1)); } }
+    beam(V(-0.75, HT - 0.35, 0), V(0.75, HT - 0.35, 0), 0.028); beam(V(-0.55, HT - 0.05, 0), V(0.55, HT - 0.05, 0), 0.022);
+    [-0.7, 0.7].forEach(x => add(new THREE.CylinderGeometry(0.03, 0.03, 0.14, 8), M(0xdfe6ec), x, HT - 0.43, 0, pyl));
+
+    // ---- Simüle PV tarlası: 3 sıra × 7 panel, güneye (kameraya) 25° eğik, hücre dokulu
+    const cellTex = tex(256, 420, (g, w, h) => {
+      g.fillStyle = "#c9d1da"; g.fillRect(0, 0, w, h); g.fillStyle = "#13264a"; g.fillRect(8, 8, w - 16, h - 16);
+      g.strokeStyle = "rgba(160,190,230,.35)"; g.lineWidth = 2;
+      for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(8 + i * (w - 16) / 6, 8); g.lineTo(8 + i * (w - 16) / 6, h - 8); g.stroke(); }
+      for (let j = 1; j < 10; j++) { g.beginPath(); g.moveTo(8, 8 + j * (h - 16) / 10); g.lineTo(w - 8, 8 + j * (h - 16) / 10); g.stroke(); }
+      const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, "rgba(255,255,255,.10)"); gr.addColorStop(.5, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(8, 8, w - 16, h - 16); });
+    W.pvMat = new THREE.MeshStandardMaterial({ map: cellTex, roughness: 0.25, metalness: 0.55, emissive: 0x6f9bff, emissiveIntensity: 0 });
+    const pvFrame = M(0xaab4bf, { roughness: 0.35, metalness: 0.7 });
+    W.pv = new THREE.Group(); scene.add(W.pv); W.pvRows = [];
+    for (let r = 0; r < 3; r++) {
+      const row = new THREE.Group(); row.position.set(-2.05, 0, -1.6 + r * 0.95); W.pv.add(row); W.pvRows.push(row);
+      const tilt = new THREE.Group(); tilt.position.y = 0.42; tilt.rotation.x = -(Math.PI / 2 - 0.44); row.add(tilt);
+      for (let p = 0; p < 7; p++) { const x = -1.47 + p * 0.49;
+        const pm = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.75, 0.03), [pvFrame, pvFrame, pvFrame, pvFrame, W.pvMat, pvFrame]); pm.position.set(x, 0, 0); pm.castShadow = true; pm.receiveShadow = true; tilt.add(pm); }
+      [-1.4, 0, 1.4].forEach(x => { box(0.04, 0.5, 0.04, steel, x, 0.25, -0.18, row); box(0.04, 0.3, 0.04, steel, x, 0.15, 0.2, row); });
+      box(3.5, 0.03, 0.03, steel, 0, 0.42, 0, row);
+    }
+    W.pvGhost = dashedBox(3.5, 0.05, 2.6, -2.05, 0.03, -0.65);
+    box(0.32, 0.45, 0.16, M(0xe4e8ec, { roughness: 0.5 }), -0.35, 0.3, 0.55);       // inverter
+
+    // ---- Bağlantı kutusu (akışların buluştuğu yer)
+    W.hub = add(new THREE.CylinderGeometry(0.22, 0.26, 0.5, 28), M(0x1d2a3a, { roughness: 0.4, metalness: 0.4 }), 0.6, 0.25, 0.7);
+    W.hubRing = add(new THREE.TorusGeometry(0.235, 0.025, 10, 40), new THREE.MeshBasicMaterial({ color: 0x22d3ee }), 0.6, 0.42, 0.7, scene, false); W.hubRing.rotation.x = Math.PI / 2;
+
+    // ---- Batarya kabini: dış mekân tipi, kapakta 10 bölmeli LED şarj göstergesi
+    W.bat = new THREE.Group(); W.bat.position.set(2.15, 0, -0.55); scene.add(W.bat);
+    box(1.0, 1.55, 0.7, M(0xe8ecef, { roughness: 0.45, metalness: 0.2 }), 0, 0.8, 0, W.bat);
+    box(1.04, 0.06, 0.74, M(0xc9d0d7, { roughness: 0.4, metalness: 0.4 }), 0, 1.6, 0, W.bat);
+    box(0.94, 0.05, 0.64, M(0x5b6570), 0, 0.025, 0, W.bat);
+    box(0.44, 1.38, 0.012, M(0xdde2e7, { roughness: 0.4, metalness: 0.25 }), -0.22, 0.82, 0.356, W.bat);
+    box(0.44, 1.38, 0.012, M(0xdde2e7, { roughness: 0.4, metalness: 0.25 }), 0.24, 0.82, 0.356, W.bat);
+    for (let v = 0; v < 6; v++) box(0.3, 0.018, 0.01, M(0x9aa3ad), 0.24, 0.35 + v * 0.06, 0.364, W.bat);
+    box(0.16, 0.9, 0.02, M(0x101820, { roughness: 0.3 }), -0.22, 0.95, 0.368, W.bat);
+    W.led = [];
+    for (let s = 0; s < 10; s++) W.led.push(box(0.11, 0.07, 0.012, new THREE.MeshBasicMaterial({ color: 0x23303b }), -0.22, 0.55 + s * 0.083, 0.38, W.bat));
+    W.batGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: RADIAL, color: 0x36cfc9, transparent: true, opacity: 0, depthWrite: false })); W.batGlow.scale.set(1.2, 1.6, 1); W.batGlow.position.set(-0.22, 0.95, 0.45); W.bat.add(W.batGlow);
+    W.batGhost = dashedBox(1.0, 1.55, 0.7, 2.15, 0.8, -0.55);
+
+    // ---- Sunucu havuzu binası: cam cephe, içeride 5 kabin ve LED'ler (talebe göre yanar)
+    const dc = new THREE.Group(); dc.position.set(4.7, 0, -0.5); scene.add(dc);
+    const wall = M(0xf3f5f7, { roughness: 0.7 });
+    box(2.8, 1.7, 0.08, wall, 0, 0.85, -0.96, dc); box(0.08, 1.7, 1.9, wall, -1.36, 0.85, 0, dc); box(0.08, 1.7, 1.9, wall, 1.36, 0.85, 0, dc);
+    box(2.9, 0.1, 2.0, M(0xdfe4e9, { roughness: 0.6 }), 0, 1.75, 0, dc); box(2.9, 0.12, 0.06, M(0xc3cad2), 0, 1.84, 0.97, dc);
+    box(2.8, 0.06, 1.9, M(0x5b6570, { roughness: 0.8 }), 0, 0.03, 0, dc);
+    const glassM = new THREE.MeshStandardMaterial({ color: 0xbfe3ee, transparent: true, opacity: 0.18, roughness: 0.05, metalness: 0.3, depthWrite: false });
+    add(new THREE.PlaneGeometry(2.72, 1.6), glassM, 0, 0.85, 0.95, dc, false);
+    for (let m = -1; m <= 1; m += 0.5) box(0.03, 1.62, 0.03, M(0x8a96a3, { metalness: 0.6, roughness: 0.3 }), m * 1.36, 0.85, 0.95, dc);
+    W.dcLight = new THREE.PointLight(0x9fd0ff, 0, 4, 2); W.dcLight.position.set(0, 1.4, 0.2); dc.add(W.dcLight);
+    W.leds = [];
+    for (let r = 0; r < 5; r++) { const x = -1.0 + r * 0.5;
+      box(0.38, 1.3, 0.6, M(0x161b21, { roughness: 0.5, metalness: 0.35 }), x, 0.71, -0.3, dc);
+      for (let u = 0; u < 9; u++) W.leds.push(box(0.05, 0.035, 0.01, new THREE.MeshBasicMaterial({ color: 0x2a3a52 }), x - 0.12, 0.2 + u * 0.13, 0.006, dc)); }
+
+    // ---- Kablolar ve akış darbeleri (kalınlık ve hız o saatin kW değeriyle)
+    const wire = (pts, colour) => {
+      const c = new THREE.CatmullRomCurve3(pts.map(p => V(p[0], p[1], p[2])));
+      add(new THREE.TubeGeometry(c, 80, 0.022, 8), M(0x3a4552, { roughness: 0.5, metalness: 0.4 }), 0, 0, 0, scene, false);
+      const n = 26, pos = new Float32Array(n * 3), g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      const mat = new THREE.PointsMaterial({ color: new THREE.Color(colour), size: 0.22, map: RADIAL, transparent: true, depthWrite: false, sizeAttenuation: true });
+      const pts3 = new THREE.Points(g, mat); pts3.frustumCulled = false; scene.add(pts3);
+      return { c, pos, g, mat, n, off: 0 };
+    };
+    // sahnede koyu/parlak tonlar (açık zeminde de seçilsin): şebeke koyu gri, PV kehribar, batarya turkuaz, yük mavi (şeritteki talep rengi)
+    W.wires = {
+      grid: wire([[-4.0, 2.31, -0.9], [-2.6, 1.75, -0.1], [-1.0, 1.25, 0.45], [0.3, 0.85, 0.7], [0.6, 0.5, 0.7]], "#55606d"),
+      pv: wire([[-0.35, 0.1, 0.65], [0.0, 0.06, 0.75], [0.4, 0.06, 0.72], [0.6, 0.1, 0.7]], "#f59e0b"),
+      battery: wire([[0.6, 0.1, 0.7], [1.2, 0.06, 0.55], [1.8, 0.06, 0.1], [2.0, 0.12, -0.2]], "#0fb5b5"),
+      load: wire([[0.6, 0.1, 0.7], [1.6, 0.06, 1.0], [2.9, 0.06, 0.95], [3.6, 0.1, 0.45]], "#2f8ff0"),
+    };
+    // PV dizileri invertere: ince kablo (akış gösterilmez)
+    const thin = M(0x3a4552, { roughness: 0.5 });
+    [-1.6, -0.65, 0.3].forEach(z => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-0.3, 0.05, z), V(-0.32, 0.05, 0.4), V(-0.35, 0.08, 0.5)]), 20, 0.012, 6), thin, 0, 0, 0, scene, false));
+
+    // ---- Duman ve PV fazlası kıvılcımları
+    W.puffs = [];
+    const puffTex = tex(64, 64, g => { const r = g.createRadialGradient(32, 32, 4, 32, 32, 30); r.addColorStop(0, "rgba(255,255,255,.9)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
+    for (let i = 0; i < 40; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, color: 0x9aa3b0, transparent: true, opacity: 0, depthWrite: false })); scene.add(s); W.puffs.push({ s, age: 1, life: 1 }); }
+    W.sparks = [];
+    for (let i = 0; i < 40; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: RADIAL, color: 0xffd666, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); s.scale.set(0.12, 0.12, 1); scene.add(s); W.sparks.push({ s, age: 1, life: 1 }); }
+  } else {
+    box3.innerHTML = '<div class="ren-nogl">3D view is not available in this browser. The numbers on the right are the same.</div>';
+  }
+
+  let puffDue = 0, sparkDue = 0, kPv = 0, kBat = 0;
+  function spawnFrom(list, init) { const p = list.find(x => x.age >= x.life); if (p) { Object.assign(p, init(), { age: 0 }); } }
+
+  function flow(w, kw, dt) {
+    const share = Math.min(1, Math.abs(kw) / maxKw), on = Math.abs(kw) > 0.02;
+    w.off = (w.off + Math.sign(kw) * dt * (0.08 + 0.45 * share) * (playing ? speed : 0.6) + 1) % 1;
+    const vis = on ? Math.round(5 + 21 * share) : 0;
+    for (let i = 0; i < w.n; i++) {
+      const p = i < vis ? w.c.getPointAt((w.off + i / vis) % 1) : V(0, -50, 0);
+      w.pos[i * 3] = p.x; w.pos[i * 3 + 1] = p.y; w.pos[i * 3 + 2] = p.z;
+    }
+    w.g.attributes.position.needsUpdate = true;
+    w.mat.size = 0.45 + 0.75 * Math.sqrt(share);
+  }
+
+  function paintSky() {
+    // Şekil 4'te PV 04:00–19:00 arası; güneş de onunla doğup batar.
+    const a = (((at % 24) - 4) / 15) * Math.PI, elev = Math.sin(a);
+    const light = Math.max(0, Math.min(1, elev * 1.6 + 0.15)), dusk = light > 0 ? Math.max(0, 1 - Math.abs(elev) * 3.2) : 0;
+    scene.background.copy(sky.night).lerp(sky.day, light).lerp(sky.dusk, dusk * 0.55);
+    scene.fog.color.copy(scene.background);
+    W.stars.material.opacity = 0.85 * (1 - light);
+    W.sunS.position.set(-10 * Math.cos(a), 0.6 + 8 * Math.max(-0.3, elev), -18); W.sunS.material.opacity = Math.max(0, Math.min(1, elev * 3 + 0.3));
+    const m = a + Math.PI; W.moon.position.set(-9 * Math.cos(m), 1 + 7 * Math.max(-0.3, Math.sin(m)), -18); W.moon.material.opacity = Math.max(0, Math.min(0.9, -elev * 3));
+    // ışık önden-yukarıdan gelir ki panel yüzleri görünsün (güneş diski arka gökte)
+    W.sun.position.set(-9 * Math.cos(a), 2 + 9 * Math.max(0.05, elev), 6); W.sun.target.position.set(0, 0, 0);
+    W.sun.intensity = 1.5 * light; W.sun.color.setHSL(0.09, 0.6 * dusk + 0.15, 0.85 + 0.1 * (1 - dusk));
+    W.hemi.intensity = 0.32 + 0.45 * light; W.night.intensity = 0.5 * (1 - light);
+    return light;
+  }
+
+  function paintStrip() {
+    const scale = kw => (STRIP.h * kw) / maxKw, pvOn = has(scenario, "S1");
+    hours.forEach((h, i) => {
+      const b = bars[i], kept = Math.min(h.base, h.demand), plus = Math.max(0, h.shift), minus = Math.max(0, -h.shift);
+      b.base.setAttribute("y", bottom - scale(kept)); b.base.setAttribute("height", scale(kept));
+      b.plus.setAttribute("y", bottom - scale(kept + plus)); b.plus.setAttribute("height", scale(plus));
+      b.minus.setAttribute("y", bottom - scale(kept + minus)); b.minus.setAttribute("height", scale(minus));
+      b.minus.setAttribute("opacity", minus > 0.01 ? "0.9" : "0");
+      const pv = pvOn ? REN.pv[i] : 0;
+      b.pv.setAttribute("y", bottom - scale(pv)); b.pv.setAttribute("height", scale(pv));
+    });
+    head.setAttribute("x1", STRIP.x + at * bw); head.setAttribute("x2", STRIP.x + at * bw);
+  }
+
+  function paintHud(h) {
+    const hour = at % 24;
+    const clock = `${String(Math.floor(hour)).padStart(2, "0")}:${String(Math.floor((hour % 1) * 60)).padStart(2, "0")}`;
+    const row = (name, value, colour) => `<div><span style="color:${colour}">●</span> ${name}<b>${value}</b></div>`;
+    hud.innerHTML = `<div class="ren-clock">Day ${1 + Math.floor(at / 24)} · <b>${clock}</b></div>
+      ${row("PV", `${f1(h.pv)} kW`, COL.pv)}${row("Demand", `${f1(h.demand)} kW`, COL.load)}${row("From grid", `${f1(h.grid)} kW`, COL.grid)}
+      ${h.soc === null ? "" : row("Battery", `${f1(h.soc, 0)}%${h.charge > 0.05 ? " ▲" : h.discharge > 0.05 ? " ▼" : ""}`, COL.battery)}
+      ${h.grid > 0.05 ? row("CO₂", `${f1(h.grid * REN.cef)} kg/h`, "#ff9c6e") : ""}`;
+  }
+
+  const ease = u => u * u * (3 - 2 * u);
+  function frame(dt) {
+    if (playing) at = (at + (dt * speed) / HOUR_SECONDS) % 48;
+    if (morph < 1) {
+      morph = Math.min(1, morph + dt / MORPH_SECONDS);
+      const k = ease(morph);
+      hours = k >= 1 ? all[scenario] : all[scenario].map((b, i) => mix(from[i], b, k, false));
+    } else hours = all[scenario];
+    const h = flowsAt(hours, at);
+    paintStrip(); paintHud(h);
+    if (playing) slider.value = at;
+    if (!rd) return;
+
+    const light = paintSky();
+    flow(W.wires.grid, h.grid, dt);
+    flow(W.wires.pv, h.pvDirect + h.charge, dt);
+    flow(W.wires.battery, h.charge - h.discharge, dt);
+    flow(W.wires.load, h.demand, dt);
+
+    // PV ve batarya senaryoya göre yerinden yükselir / iner
+    const pvOn = has(scenario, "S1") ? 1 : 0, batOn = has(scenario, "S3") ? 1 : 0;
+    kPv += (pvOn - kPv) * Math.min(1, dt * 3); kBat += (batOn - kBat) * Math.min(1, dt * 3);
+    W.pvRows.forEach((r, i) => { const k = ease(Math.max(0, Math.min(1, kPv * 1.6 - i * 0.3))); r.scale.set(1, Math.max(0.001, k), 1); r.visible = k > 0.01; });
+    W.pvGhost.material.opacity = 0.7 * (1 - kPv);
+    W.pvMat.emissiveIntensity = pvOn * 0.22 * Math.min(1, h.pv / REN.pvKwp);
+    W.bat.position.y = (1 - ease(kBat)) * 2.4; W.bat.visible = kBat > 0.02;
+    W.batGhost.material.opacity = 0.7 * (1 - kBat);
+    const soc = h.soc ?? REN.socMin, lit = Math.round(soc / 10), chg = h.charge > 0.05, dis = h.discharge > 0.05;
+    W.led.forEach((l, s) => l.material.color.set(s < lit ? (dis ? 0xffa940 : 0x36cfc9) : 0x23303b));
+    W.batGlow.material.opacity = batOn * (chg || dis ? 0.35 + 0.2 * Math.sin(performance.now() / 180) : 0.12);
+    W.batGlow.material.color.set(dis ? 0xffa940 : 0x36cfc9);
+
+    // Bina: LED'ler talebe göre; kaydırılan iş (S2) yeşil; gece iç ışık
+    const litU = Math.ceil((Math.round((45 * h.demand) / maxKw) * 9) / 45);
+    W.leds.forEach((l, n) => l.material.color.set(n % 9 < litU ? (h.shift > 0.05 && n % 3 === 0 ? 0x95de64 : 0x4aa3ff) : 0x2a3a52));
+    W.dcLight.intensity = 0.4 + 1.6 * (1 - light);
+    W.hubRing.material.color.set(h.grid > 0.05 ? 0x22d3ee : 0x95de64);
+
+    // Duman (şebeke çekişiyle) ve PV fazlası kıvılcımları
+    const smoke = h.grid / maxKw, spill = pvOn ? h.spill / maxKw : 0;
+    puffDue -= dt * (smoke > 0.005 ? (0.8 + 7 * smoke) * (playing ? speed : 1) : 0);
+    if (puffDue <= 0 && smoke > 0.005) { puffDue = 1; spawnFrom(W.puffs, () => ({ life: 3 + 2 * smoke, x: -5.9, y: 2.55, z: -2.6, dr: 0.25 + Math.random() * 0.3 })); }
+    W.puffs.forEach(p => { if (p.age >= p.life) { p.s.material.opacity = 0; return; } p.age += dt; const k = p.age / p.life;
+      p.s.position.set(p.x + p.dr * p.age * 1.4, p.y + 0.55 * p.age, p.z); p.s.scale.setScalar(0.4 + 1.6 * k); p.s.material.opacity = 0.55 * (1 - k);
+      p.s.material.color.setScalar(0.55 + 0.25 * light); });
+    sparkDue -= dt * (spill > 0.01 ? 3 + 18 * spill : 0);
+    if (sparkDue <= 0 && spill > 0.01) { sparkDue = 1; spawnFrom(W.sparks, () => ({ life: 1.6, x: -3.5 + Math.random() * 3, y: 0.7, z: -1.7 + Math.random() * 2, dr: Math.random() * 0.2 - 0.1 })); }
+    W.sparks.forEach(p => { if (p.age >= p.life) { p.s.material.opacity = 0; return; } p.age += dt; const k = p.age / p.life;
+      p.s.position.set(p.x + p.dr * k, p.y + 0.9 * k, p.z); p.s.material.opacity = 0.9 * (1 - k); });
+
+    ctl.update(); rd.render(scene, cam); if (l2) l2.render(scene, cam);
+  }
+
+  function resize() {
+    if (!rd) return;
+    const w = box3.clientWidth, h = Math.max(220, Math.round(w * 0.4));
+    box3.style.height = h + "px"; rd.setSize(w, h); if (l2) l2.setSize(w, h);
+    cam.aspect = w / h; cam.fov = w / h < 1.6 ? 40 : 30; cam.updateProjectionMatrix();
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(stage); else addEventListener("resize", resize);
+  resize();
+
+  function paintControls() { playBtn.textContent = playing ? "❚❚" : "▶"; speedBtn.textContent = `${speed}×`; }
+  playBtn.addEventListener("click", () => { playing = !playing; paintControls(); });
+  speedBtn.addEventListener("click", () => { speed = speed >= 4 ? 1 : speed * 2; paintControls(); });
+  slider.addEventListener("input", () => { at = Number(slider.value); playing = false; paintControls(); frame(0); });
+  // Yalnızca model ekrandayken çiz.
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(stage);
+  let last = performance.now();
+  requestAnimationFrame(function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (visible) frame(dt);
+  });
+  paintControls();
+  frame(0);
+
+  return {
+    setScenario(id) {
+      if (id === scenario) return;
+      from = hours; morph = 0; scenario = id;
+    },
+  };
+})();
+
+// ---------------------------------------------------------------- Senaryo seçimi, sağ panel ve alttaki bölümler
+// Renkler (tablo çubukları için açık tonlar): PV, şebeke, CO₂
+const TINT = { grid: "rgba(138,133,119,.18)", ref: "rgba(201,138,18,.18)", co2: "rgba(181,82,59,.16)" };
+// Sağdaki tablonun sütunları; best: en iyi değer (şebeke ve CO₂ küçük, REF büyük olan)
+const COLS = [
+  { key: "grid", fmt: v => f2(v), best: "min" },
+  { key: "ref", fmt: v => f2(v) + "%", best: "max" },
+  { key: "co2", fmt: v => f2(v), best: "min" },
+];
+const bestIdx = c => S.reduce((w, s, i) => (c.best === "min" ? s[c.key] < S[w][c.key] : s[c.key] > S[w][c.key]) ? i : w, 0);
+let cur = -1;
+
+document.getElementById("pick").innerHTML = S.map((s, i) =>
+  `<button role="tab" data-i="${i}" aria-pressed="false" title="${s.t}">${s.id}</button>`).join("");
+
+function renderCmp() {
+  const best = COLS.map(bestIdx), max = COLS.map(c => Math.max(...S.map(s => s[c.key])));
+  document.querySelector("#cmp tbody").innerHTML = S.map((s, i) => `<tr class="pick" data-i="${i}"><td>${s.id}</td>` +
+    COLS.map((c, j) => { const p = (Math.max(1, s[c.key] / max[j] * 100)).toFixed(1);
+      return `<td${best[j] === i ? ' class="e"' : ""} style="background-image:linear-gradient(90deg,${TINT[c.key]} ${p}%,transparent ${p}%)">${c.fmt(s[c.key])}</td>`; }).join("") +
+    `</tr>`).join("");
+}
+
+function renderAll() {
+  const head = `<tr><th>Scenario</th><th>Grid import (MWh)</th><th>PV used (MWh)</th><th>REF</th>
+    <th>PV surplus (MWh)</th><th>CO₂ (t CO₂e)</th><th>CO₂ saving vs S0 (t CO₂e)</th></tr>`;
+  const body = S.map((s, i) => `<tr data-i="${i}"><td>${s.id} · ${s.t}</td><td>${f2(s.grid)}</td><td>${f2(s.ren)}</td>
+    <td>${f2(s.ref)}%</td><td>${f2(s.surplus)}</td><td>${f2(s.co2)}</td><td>${f2(s.save)}</td></tr>`).join("");
+  document.getElementById("all").innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
+}
+
+function show(i) {
+  if (i === cur) return;
+  const first = cur < 0, s = S[i];
+  cur = i;
+  document.querySelectorAll("#pick button").forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+  document.querySelectorAll("#cmp tbody tr, #all tbody tr")
+    .forEach(el => el.classList.toggle("hl", Number(el.dataset.i) === i));
+  document.getElementById("sname").textContent = `${s.id} · ${s.t}`;
+  document.getElementById("bigRef").textContent = f2(s.ref) + "%";
+  document.getElementById("bigText").textContent = `renewable share (REF) · ${f2(s.co2)} t CO₂e per year`;
+  document.getElementById("mixPv").style.width = (s.ren / TOTAL * 100) + "%";
+  document.getElementById("mixGr").style.width = (s.grid / TOTAL * 100) + "%";
+  document.getElementById("kPv").textContent = f2(s.ren) + " MWh";
+  document.getElementById("kGr").textContent = f2(s.grid) + " MWh";
+  if (!first) { const big = document.getElementById("big"); big.classList.remove("flash"); void big.offsetWidth; big.classList.add("flash"); }
+  renModel.setScenario(s.id);
+}
+
+// Oynat: S0'dan S3'e 3 s arayla geçer; elle seçim yapılınca durur
+const playBtn = document.getElementById("play");
+function stop(label) { clearInterval(timer); timer = null; playBtn.textContent = label || "▶ Play S0–S3"; }
+function play() {
+  stop(); show(0);
+  playBtn.textContent = "Playing…";
+  let i = 0;
+  timer = setInterval(() => {
+    i++;
+    if (i >= S.length) { stop("↻ Replay S0–S3"); return; }
+    show(i);
+  }, 3000);
+}
+playBtn.addEventListener("click", play);
+const pickFrom = e => { const el = e.target.closest("[data-i]"); if (!el) return; stop(); show(Number(el.dataset.i)); };
+document.getElementById("pick").addEventListener("click", pickFrom);
+document.querySelector("#cmp tbody").addEventListener("click", pickFrom);
+
+renderCmp(); renderAll();
+show(0);
+</script>
+<!-- bn-back -->
+<style>
+.bn-back{position:fixed;left:16px;bottom:16px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;
+ padding:8px 14px;border-radius:999px;border:1px solid #2b3a37;background:rgba(13,18,21,.88);color:#e3ece9;
+ font:500 14px/1 system-ui,"Segoe UI",sans-serif;text-decoration:none;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.bn-back:hover{border-color:#5ee0cf}.bn-back:focus-visible{outline:2px solid #5ee0cf;outline-offset:2px}
+</style>
+<a class="bn-back" href="../twin3d/" aria-label="Ana sayfa">&larr; Home</a>
+<!-- /bn-back -->
+<!-- bn-lang -->
+<style>
+.bn-lang{position:fixed;right:16px;top:16px;z-index:2147483000;display:inline-flex;align-items:center;
+ padding:8px 14px;border-radius:999px;border:1px solid #2b3a37;background:rgba(13,18,21,.88);color:#e3ece9;
+ font:600 14px/1 system-ui,"Segoe UI",sans-serif;letter-spacing:.04em;text-decoration:none;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+a.bn-lang:hover{border-color:#5ee0cf}a.bn-lang:focus-visible{outline:2px solid #5ee0cf;outline-offset:2px}
+.bn-lang.off{opacity:.4;box-shadow:none;cursor:default}
+</style>
+<span class="bn-lang off" lang="tr" aria-disabled="true" aria-label="Türkçe sürüm yok">TR</span>
+<!-- /bn-lang -->
+</body>
+</html>

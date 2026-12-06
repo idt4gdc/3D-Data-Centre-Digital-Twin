@@ -1,0 +1,14 @@
+apiVersion: 1
+
+# Bitnet'in kendi yedi panosu (kayıtlı çalışma sonuçları, Prometheus'tan); ortağın iki panosuyla aynı klasör ve aynı menü.
+providers:
+  - name: Bitnet results
+    orgId: 1
+    folder: iDT4GDC
+    folderUid: idt4gdc
+    type: file
+    disableDeletion: false
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/bitnet-dashboards

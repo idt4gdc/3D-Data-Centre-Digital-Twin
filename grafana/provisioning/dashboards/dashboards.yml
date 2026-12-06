@@ -1,0 +1,25 @@
+apiVersion: 1
+
+# Forecasting ve Scheduling panoları (grafana/make_dashboards.py ile ortağın deposundan hazırlanır).
+# İkinci klasör, uygulamaya gömülecek menüsüz kopyalar (uid + "-embed"); Grafana'nın pano listesinde ayrı durur.
+providers:
+  - name: iDT4GDC
+    orgId: 1
+    folder: iDT4GDC
+    folderUid: idt4gdc
+    type: file
+    disableDeletion: false
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards
+  - name: iDT4GDC embedded
+    orgId: 1
+    folder: Embedded
+    folderUid: idt4gdc-embed
+    type: file
+    disableDeletion: false
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards-embed

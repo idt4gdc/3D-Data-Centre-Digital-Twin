@@ -1,0 +1,157 @@
+<!-- bn-light: menü sayfaları her zaman açık tema, beyaz zemin (sistem koyu modda olsa da) -->
+<script>document.documentElement.setAttribute("data-theme","light")</script>
+<style>:root{--bg:#ffffff !important}html,body{background:#ffffff}</style>
+<!-- /bn-light -->
+<title>Bitnet 200/600 Core Replacement</title>
+<style>
+:root{--bg:#f4f1ea;--panel:#fffdf8;--fg:#1b1a17;--mute:#6f6a5d;--line:#d9d3c4;--base:#8a8576;--ext:#0f8a6a;--hot:#d9541e;--rack:#9a9484;--dev:#c9c3b2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1113;--panel:#161a1d;--fg:#eceae4;--mute:#8d9399;--line:#272d32;--base:#7b8288;--ext:#34d3a0;--hot:#ff7a3d;--rack:#4a5258;--dev:#2b3238;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1113;--panel:#161a1d;--fg:#eceae4;--mute:#8d9399;--line:#272d32;--base:#7b8288;--ext:#34d3a0;--hot:#ff7a3d;--rack:#4a5258;--dev:#2b3238;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px/1.3 "Space Grotesk",system-ui,sans-serif;padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative;height:68vh;min-height:360px;border:1px solid var(--line);border-radius:10px;background:radial-gradient(120% 90% at 50% 0%,var(--panel),var(--bg));overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%}
+.lbl{font:600 12px "JetBrains Mono",ui-monospace,monospace;color:var(--fg);background:var(--panel);border:1px solid var(--line);padding:2px 6px;border-radius:5px;white-space:nowrap}
+.lbl.c{background:var(--hot);color:#fff;border-color:transparent;padding:1px 5px}
+.side{min-width:0;display:flex;flex-direction:column;gap:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;text-align:center;padding:12px 8px;font-weight:600;color:var(--mute);background:var(--panel)}
+.seg button:focus-visible{outline:2px solid var(--ext);outline-offset:-2px}
+.segc{margin-bottom:-4px;border:0;border-radius:0;border-bottom:1px solid var(--line);background:transparent}
+.segc button{background:transparent;font-size:16px;padding:10px 8px}
+.ttl{max-width:1280px;margin:0 auto 12px;font:700 22px "Space Grotesk",system-ui,sans-serif;letter-spacing:-.01em}
+.seg button[aria-pressed=true]{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ext)}
+.seg button[data-m=base][aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--base)}
+.big{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;align-items:baseline;justify-content:space-between}
+.big b{font:700 44px "JetBrains Mono",ui-monospace,monospace;letter-spacing:-.02em;color:var(--ext)}
+.big span{color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:9px 12px;text-align:right;font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+th{font:600 11px "Space Grotesk",system-ui;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;font-family:"Space Grotesk",system-ui}
+tr+tr td{border-top:1px solid var(--line)}
+td.e{color:var(--ext);font-weight:700}td.d{color:var(--ext);font-weight:700}
+.cap{color:var(--mute);font:600 12px "JetBrains Mono",ui-monospace,monospace}
+.note{max-width:1280px;margin:18px auto 8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 22px}
+.note h2{margin:0 0 10px;font:700 13px "Space Grotesk",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.note p{margin:0 0 10px;font-size:15px;line-height:1.55;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.note p:last-child{margin-bottom:0}
+.note ul{margin:12px 0 0;padding-left:20px;font-size:15px;line-height:1.55;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.note li+li{margin-top:8px}
+.note b{color:var(--ext)}
+.note .cap{margin:-4px 0 14px;font-weight:500}
+.note svg{display:block;width:100%;max-width:680px;height:auto;margin:8px 0 10px}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<h1 class="ttl">Bitnet 200/600 Core Replacement</h1>
+<div class="wrap">
+ <div id="stage" role="img" aria-label="Bitnet room racks K1 to K4, Base versus Extended XGBoost, 200 cores"></div>
+ <div class="side">
+  <div class="seg segc" role="tablist" aria-label="Cores"><button role="tab" data-c="200" aria-pressed="true" aria-selected="true">200 cores</button><button role="tab" data-c="600" aria-pressed="false" aria-selected="false">600 cores</button></div>
+  <div class="seg"><button data-m="base" aria-pressed="true">Base</button><button data-m="ext" aria-pressed="false">Extended XGBoost</button></div>
+  <div class="big"><b id="delta">–8.9%</b><span id="cores">200 cores</span></div>
+  <table id="t"><thead><tr><th>kW</th><th>Base</th><th>Ext.</th><th>Δ</th></tr></thead><tbody></tbody></table>
+  <table id="r"><thead><tr><th>Rack</th><th>Base</th><th>Ext.</th><th>Δ</th></tr></thead><tbody></tbody></table>
+  <div class="cap" id="srv"></div>
+ </div>
+</div>
+<section class="note">
+ <p>Extended XGBoost learns from 288 real measurements (core ratio, inlet temperature, rack height and side) how many watts a server will draw. It then predicts each server's power at 0 and N cores and selects the servers that cover the required core count at the lowest total watts: the selected servers are filled to N cores, the rest stay idle, and a single remainder server takes the leftover cores.</p>
+ <ul>
+  <li>Cooling was not optimised in this study. Supply temperature, fan speed and chiller settings are unchanged.</li>
+  <li>In an earlier calculation cooling was taken as one third of BT (COP 3), so it fell in the same proportion as BT. That is not cooling running more efficiently, only less heat to remove.</li>
+  <li>The effect of concentrating load on a few racks (hot spots, airflow) was not modelled. A real cooling gain would also require optimising the supply temperature or the InRow fan speeds.</li>
+ </ul>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script>
+var DS={"200":{"base":{"it_kw":19.961522697448732},"ext":{"it_kw":18.164002851486206},"rack":{"base":{"K1":5.882480850219727,"K2":5.17949747467041,"K3":5.487221313476563,"K4":3.412323059082031},"ext":{"K1":5.186510261535645,"K2":4.749480369567871,"K3":5.118751951217652,"K4":3.109260269165039}},"nb":6,"ne":2,"servers":[{"rack":"K1","U":1.0,"cap":16,"kb":0,"ke":0},{"rack":"K1","U":2.0,"cap":20,"kb":19,"ke":0},{"rack":"K1","U":23.0,"cap":24,"kb":24,"ke":0},{"rack":"K1","U":25.0,"cap":40,"kb":0,"ke":0},{"rack":"K1","U":27.0,"cap":32,"kb":0,"ke":0},{"rack":"K1","U":29.0,"cap":24,"kb":0,"ke":0},{"rack":"K1","U":31.0,"cap":24,"kb":0,"ke":0},{"rack":"K1","U":33.0,"cap":24,"kb":0,"ke":0},{"rack":"K2","U":7.0,"cap":64,"kb":0,"ke":0},{"rack":"K2","U":8.0,"cap":64,"kb":55,"ke":0},{"rack":"K2","U":9.0,"cap":64,"kb":0,"ke":0},{"rack":"K2","U":10.0,"cap":64,"kb":0,"ke":0},{"rack":"K2","U":11.0,"cap":64,"kb":0,"ke":0},{"rack":"K2","U":14.0,"cap":64,"kb":0,"ke":0},{"rack":"K2","U":20.0,"cap":64,"kb":0,"ke":0},{"rack":"K2","U":21.0,"cap":64,"kb":0,"ke":0},{"rack":"K2","U":23.0,"cap":24,"kb":0,"ke":0},{"rack":"K2","U":25.0,"cap":64,"kb":0,"ke":0},{"rack":"K2","U":32.0,"cap":24,"kb":0,"ke":0},{"rack":"K2","U":34.0,"cap":24,"kb":0,"ke":0},{"rack":"K2","U":36.0,"cap":24,"kb":0,"ke":0},{"rack":"K2","U":38.0,"cap":20,"kb":0,"ke":0},{"rack":"K2","U":39.0,"cap":20,"kb":0,"ke":0},{"rack":"K3","U":1.0,"cap":128,"kb":0,"ke":128},{"rack":"K3","U":2.0,"cap":128,"kb":0,"ke":72},{"rack":"K3","U":3.0,"cap":64,"kb":62,"ke":0},{"rack":"K3","U":5.0,"cap":64,"kb":0,"ke":0},{"rack":"K3","U":8.0,"cap":128,"kb":0,"ke":0},{"rack":"K3","U":9.0,"cap":128,"kb":0,"ke":0},{"rack":"K3","U":10.0,"cap":64,"kb":0,"ke":0},{"rack":"K3","U":12.0,"cap":40,"kb":0,"ke":0},{"rack":"K3","U":16.0,"cap":64,"kb":0,"ke":0},{"rack":"K3","U":17.0,"cap":64,"kb":0,"ke":0},{"rack":"K3","U":18.0,"cap":24,"kb":0,"ke":0},{"rack":"K3","U":20.0,"cap":20,"kb":0,"ke":0},{"rack":"K3","U":21.0,"cap":32,"kb":0,"ke":0},{"rack":"K3","U":23.0,"cap":24,"kb":0,"ke":0},{"rack":"K3","U":25.0,"cap":20,"kb":0,"ke":0},{"rack":"K3","U":27.0,"cap":32,"kb":0,"ke":0},{"rack":"K3","U":29.0,"cap":24,"kb":0,"ke":0},{"rack":"K3","U":31.0,"cap":24,"kb":22,"ke":0},{"rack":"K3","U":33.0,"cap":80,"kb":0,"ke":0},{"rack":"K3","U":35.0,"cap":40,"kb":0,"ke":0},{"rack":"K4","U":1.0,"cap":16,"kb":0,"ke":0},{"rack":"K4","U":2.0,"cap":32,"kb":0,"ke":0},{"rack":"K4","U":7.0,"cap":32,"kb":0,"ke":0},{"rack":"K4","U":18.0,"cap":64,"kb":0,"ke":0},{"rack":"K4","U":19.0,"cap":64,"kb":0,"ke":0},{"rack":"K4","U":20.0,"cap":64,"kb":0,"ke":0},{"rack":"K4","U":22.0,"cap":24,"kb":0,"ke":0},{"rack":"K4","U":24.0,"cap":20,"kb":0,"ke":0},{"rack":"K4","U":25.0,"cap":40,"kb":0,"ke":0},{"rack":"K4","U":27.0,"cap":20,"kb":0,"ke":0},{"rack":"K4","U":28.0,"cap":20,"kb":0,"ke":0},{"rack":"K4","U":29.0,"cap":40,"kb":0,"ke":0},{"rack":"K4","U":33.0,"cap":20,"kb":0,"ke":0},{"rack":"K4","U":34.0,"cap":24,"kb":0,"ke":0},{"rack":"K4","U":36.0,"cap":24,"kb":0,"ke":0},{"rack":"K4","U":38.0,"cap":16,"kb":0,"ke":0},{"rack":"K4","U":39.0,"cap":20,"kb":18,"ke":0},{"rack":"K4","U":40.0,"cap":16,"kb":0,"ke":0}],"others":[{"rack":"K1","U":3.0},{"rack":"K1","U":5.0},{"rack":"K1","U":7.0},{"rack":"K1","U":9.0},{"rack":"K1","U":11.0},{"rack":"K1","U":15.0},{"rack":"K1","U":19.0},{"rack":"K1","U":21.0},{"rack":"K1","U":35.0},{"rack":"K1","U":37.0},{"rack":"K1","U":39.0},{"rack":"K1","U":42.0},{"rack":"K2","U":1.0},{"rack":"K2","U":3.0},{"rack":"K2","U":5.0},{"rack":"K2","U":12.0},{"rack":"K2","U":16.0},{"rack":"K2","U":18.0},{"rack":"K2","U":22.0},{"rack":"K2","U":30.0},{"rack":"K2","U":40.0},{"rack":"K2","U":41.0},{"rack":"K2","U":42.0},{"rack":"K3","U":6.0},{"rack":"K3","U":14.0},{"rack":"K3","U":37.0},{"rack":"K3","U":39.0},{"rack":"K3","U":41.0},{"rack":"K3","U":42.0},{"rack":"K4","U":12.0},{"rack":"K4","U":16.0},{"rack":"K4","U":31.0},{"rack":"K4","U":42.0}]},"600":{"base":{"it_kw":24.393067596435547},"ext":{"it_kw":19.875601036071778},"rack":{"base":{"K1":5.733216583251953,"K2":8.03996280670166,"K3":5.652953460693359,"K4":4.966934745788574},"ext":{"K1":5.186510261535645,"K2":5.17949747467041,"K3":6.400333030700684,"K4":3.109260269165039}},"nb":16,"ne":6,"servers":[{"rack":"K1","U":1.0,"cap":16,"kb":8,"ke":0},{"rack":"K1","U":2.0,"cap":20,"kb":0,"ke":0},{"rack":"K1","U":23.0,"cap":24,"kb":0,"ke":0},{"rack":"K1","U":25.0,"cap":40,"kb":0,"ke":0},{"rack":"K1","U":27.0,"cap":32,"kb":0,"ke":0},{"rack":"K1","U":29.0,"cap":24,"kb":0,"ke":0},{"rack":"K1","U":31.0,"cap":24,"kb":0,"ke":0},{"rack":"K1","U":33.0,"cap":24,"kb":24,"ke":0},{"rack":"K2","U":7.0,"cap":64,"kb":0,"ke":0},{"rack":"K2","U":8.0,"cap":64,"kb":0,"ke":56},{"rack":"K2","U":9.0,"cap":64,"kb":0,"ke":0},{"rack":"K2","U":10.0,"cap":64,"kb":55,"ke":0},{"rack":"K2","U":11.0,"cap":64,"kb":63,"ke":0},{"rack":"K2","U":14.0,"cap":64,"kb":0,"ke":0},{"rack":"K2","U":20.0,"cap":64,"kb":56,"ke":0},{"rack":"K2","U":21.0,"cap":64,"kb":61,"ke":0},{"rack":"K2","U":23.0,"cap":24,"kb":0,"ke":0},{"rack":"K2","U":25.0,"cap":64,"kb":29,"ke":0},{"rack":"K2","U":32.0,"cap":24,"kb":22,"ke":0},{"rack":"K2","U":34.0,"cap":24,"kb":22,"ke":0},{"rack":"K2","U":36.0,"cap":24,"kb":0,"ke":0},{"rack":"K2","U":38.0,"cap":20,"kb":0,"ke":0},{"rack":"K2","U":39.0,"cap":20,"kb":0,"ke":0},{"rack":"K3","U":1.0,"cap":128,"kb":0,"ke":128},{"rack":"K3","U":2.0,"cap":128,"kb":0,"ke":128},{"rack":"K3","U":3.0,"cap":64,"kb":0,"ke":0},{"rack":"K3","U":5.0,"cap":64,"kb":0,"ke":0},{"rack":"K3","U":8.0,"cap":128,"kb":0,"ke":128},{"rack":"K3","U":9.0,"cap":128,"kb":0,"ke":128},{"rack":"K3","U":10.0,"cap":64,"kb":0,"ke":0},{"rack":"K3","U":12.0,"cap":40,"kb":0,"ke":0},{"rack":"K3","U":16.0,"cap":64,"kb":64,"ke":0},{"rack":"K3","U":17.0,"cap":64,"kb":0,"ke":0},{"rack":"K3","U":18.0,"cap":24,"kb":0,"ke":0},{"rack":"K3","U":20.0,"cap":20,"kb":0,"ke":0},{"rack":"K3","U":21.0,"cap":32,"kb":0,"ke":0},{"rack":"K3","U":23.0,"cap":24,"kb":0,"ke":0},{"rack":"K3","U":25.0,"cap":20,"kb":0,"ke":0},{"rack":"K3","U":27.0,"cap":32,"kb":0,"ke":32},{"rack":"K3","U":29.0,"cap":24,"kb":0,"ke":0},{"rack":"K3","U":31.0,"cap":24,"kb":0,"ke":0},{"rack":"K3","U":33.0,"cap":80,"kb":51,"ke":0},{"rack":"K3","U":35.0,"cap":40,"kb":0,"ke":0},{"rack":"K4","U":1.0,"cap":16,"kb":0,"ke":0},{"rack":"K4","U":2.0,"cap":32,"kb":22,"ke":0},{"rack":"K4","U":7.0,"cap":32,"kb":0,"ke":0},{"rack":"K4","U":18.0,"cap":64,"kb":64,"ke":0},{"rack":"K4","U":19.0,"cap":64,"kb":0,"ke":0},{"rack":"K4","U":20.0,"cap":64,"kb":0,"ke":0},{"rack":"K4","U":22.0,"cap":24,"kb":0,"ke":0},{"rack":"K4","U":24.0,"cap":20,"kb":20,"ke":0},{"rack":"K4","U":25.0,"cap":40,"kb":0,"ke":0},{"rack":"K4","U":27.0,"cap":20,"kb":15,"ke":0},{"rack":"K4","U":28.0,"cap":20,"kb":0,"ke":0},{"rack":"K4","U":29.0,"cap":40,"kb":0,"ke":0},{"rack":"K4","U":33.0,"cap":20,"kb":0,"ke":0},{"rack":"K4","U":34.0,"cap":24,"kb":0,"ke":0},{"rack":"K4","U":36.0,"cap":24,"kb":24,"ke":0},{"rack":"K4","U":38.0,"cap":16,"kb":0,"ke":0},{"rack":"K4","U":39.0,"cap":20,"kb":0,"ke":0},{"rack":"K4","U":40.0,"cap":16,"kb":0,"ke":0}],"others":[{"rack":"K1","U":3.0},{"rack":"K1","U":5.0},{"rack":"K1","U":7.0},{"rack":"K1","U":9.0},{"rack":"K1","U":11.0},{"rack":"K1","U":15.0},{"rack":"K1","U":19.0},{"rack":"K1","U":21.0},{"rack":"K1","U":35.0},{"rack":"K1","U":37.0},{"rack":"K1","U":39.0},{"rack":"K1","U":42.0},{"rack":"K2","U":1.0},{"rack":"K2","U":3.0},{"rack":"K2","U":5.0},{"rack":"K2","U":12.0},{"rack":"K2","U":16.0},{"rack":"K2","U":18.0},{"rack":"K2","U":22.0},{"rack":"K2","U":30.0},{"rack":"K2","U":40.0},{"rack":"K2","U":41.0},{"rack":"K2","U":42.0},{"rack":"K3","U":6.0},{"rack":"K3","U":14.0},{"rack":"K3","U":37.0},{"rack":"K3","U":39.0},{"rack":"K3","U":41.0},{"rack":"K3","U":42.0},{"rack":"K4","U":12.0},{"rack":"K4","U":16.0},{"rack":"K4","U":31.0},{"rack":"K4","U":42.0}]}};var D=DS[200];
+var UH=0.0445,RX=0.95,racks=['K1','K2','K3','K4'];
+function cv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+var st=document.getElementById('stage');
+var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,0.1,100);
+cam.position.set(1.4,2.6,6.4);
+var rd=new THREE.WebGLRenderer({antialias:true,alpha:true});rd.setPixelRatio(Math.min(devicePixelRatio,2));st.appendChild(rd.domElement);
+var l2=new THREE.CSS2DRenderer();l2.domElement.style.cssText='position:absolute;inset:0;pointer-events:none';st.appendChild(l2.domElement);
+var ctl=new THREE.OrbitControls(cam,rd.domElement);ctl.target.set(1.4,1.5,0);ctl.enableDamping=true;ctl.maxPolarAngle=1.5;
+scene.add(new THREE.HemisphereLight(0xffffff,0x555555,.9));var dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(3,6,5);scene.add(dl);
+function size(){var w=st.clientWidth,h=st.clientHeight;rd.setSize(w,h);l2.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+// devices per rack with heights from next device
+var byRack={};racks.forEach(function(r){byRack[r]=[]});
+D.servers.forEach(function(s,i){byRack[s.rack].push({U:s.U,cpu:i})});
+D.others.forEach(function(o){byRack[o.rack].push({U:o.U,role:o.role})});
+var devs=[];
+racks.forEach(function(r,ri){
+  var L=byRack[r].sort(function(a,b){return a.U-b.U});
+  var g=new THREE.Mesh(new THREE.BoxGeometry(.64,42*UH,.98),new THREE.MeshBasicMaterial({color:0x888888,wireframe:true,transparent:true,opacity:.28}));
+  g.position.set(ri*RX,21*UH,0);scene.add(g);
+  L.forEach(function(d,i){
+    var h=Math.max(1,Math.min(((L[i+1]?L[i+1].U:d.U+2)-d.U),4))*UH*.9;
+    var m=new THREE.Mesh(new THREE.BoxGeometry(.58,h,.9),new THREE.MeshStandardMaterial({color:0x777777,roughness:.6,metalness:.1}));
+    m.position.set(ri*RX,(d.U-1)*UH+h/2+UH*.05,0);scene.add(m);
+    var o={m:m,cpu:d.cpu,h:h,ri:ri,role:d.role};
+    if(d.cpu!==undefined){var lb=document.createElement('div');lb.className='lbl c';var L2=new THREE.CSS2DObject(lb);L2.position.set(.34+(d.U%2)*.32,0,.45);m.add(L2);o.lb=lb;o.l2=L2}
+    devs.push(o)})});
+// floor
+var fl=new THREE.GridHelper(8,16,0x888888,0x888888);fl.material.transparent=true;fl.material.opacity=.25;fl.position.set(1.4,0,0);scene.add(fl);
+// towers
+var TW=[],TS=.14,TY=42*UH+.08;
+racks.forEach(function(r,ri){
+  var gh=new THREE.Mesh(new THREE.BoxGeometry(.5,1,.5),new THREE.MeshBasicMaterial({color:0x888888,wireframe:true,transparent:true,opacity:.55}));
+  var so=new THREE.Mesh(new THREE.BoxGeometry(.44,1,.44),new THREE.MeshStandardMaterial({color:0x0f8a6a,roughness:.4,transparent:true,opacity:.92}));
+  scene.add(gh);scene.add(so);
+  var lb=document.createElement('div');lb.className='lbl';var o2=new THREE.CSS2DObject(lb);scene.add(o2);
+  TW.push({gh:gh,so:so,lb:lb,o2:o2,ri:ri,r:r,cur:0,tgt:0})});
+function ramp(t){var a=[.17,.19,.21],b=[.85,.33,.12],c=[1,.78,.25];var x=t<.5?a.map(function(v,i){return v+(b[i]-v)*t*2}):b.map(function(v,i){return v+(c[i]-v)*(t-.5)*2});return new THREE.Color(x[0],x[1],x[2])}
+var mode='base',CUR=200,anim=1,from=[],to=[];
+function key(m){return m==='ext'?'ke':'kb'}
+function targets(m){return devs.map(function(d){if(d.cpu===undefined)return {c:new THREE.Color(cv('--dev')||'#2b3238'),k:0};var s=D.servers[d.cpu],k=s[key(m)];return {c:k>0?ramp(.35+.65*k/s.cap):new THREE.Color(cv('--dev')||'#2b3238'),k:k}})}
+function fmt(v){return v.toFixed(2)}
+function apply(m,instant){
+  mode=m;var T=targets(m);devs.forEach(function(d,i){d._from=d.m.material.color.clone();d._to=T[i].c;if(d.lb){d.lb.textContent=T[i].k||'';d.l2.visible=!!T[i].k}});
+  TW.forEach(function(t){t.tgt=D.rack[m][t.r]*TS;var b=D.rack.base[t.r]*TS;t.base=b});
+  document.querySelectorAll('.seg:not(.segc) button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.m===m)});document.querySelectorAll('.segc button').forEach(function(b){var on=+b.dataset.c===CUR;b.setAttribute('aria-pressed',on);b.setAttribute('aria-selected',on)});document.getElementById('cores').textContent=CUR+' cores';
+  var rows=[['BT',D.base.it_kw,D.ext.it_kw]];
+  document.querySelector('#t tbody').innerHTML=rows.map(function(r){var d=100*(r[2]/r[1]-1);return '<tr><td>'+r[0]+'</td><td>'+fmt(r[1])+'</td><td class="e">'+fmt(r[2])+'</td><td class="d">'+d.toFixed(1)+'%</td></tr>'}).join('');
+  document.querySelector('#r tbody').innerHTML=racks.map(function(r){var a=D.rack.base[r],b=D.rack.ext[r];return '<tr><td>'+r+'</td><td>'+fmt(a)+'</td><td class="e">'+fmt(b)+'</td><td class="d">'+(100*(b/a-1)).toFixed(1)+'%</td></tr>'}).join('');
+  var dd=100*(D.ext.it_kw/D.base.it_kw-1);document.getElementById('delta').textContent=(m==='ext'?dd.toFixed(1):'0.0')+'%';
+  document.getElementById('delta').style.color=m==='ext'?cv('--ext'):cv('--base');
+  document.getElementById('srv').textContent=(m==='ext'?D.ne:D.nb)+' servers · '+(m==='ext'?D.ext.it_kw:D.base.it_kw).toFixed(2)+' kW';
+  anim=instant?1:0;if(instant)TW.forEach(function(t){t.cur=t.tgt});
+}
+document.querySelectorAll('.seg:not(.segc) button').forEach(function(b){b.addEventListener('click',function(){apply(b.dataset.m,false)})});document.querySelectorAll('.segc button').forEach(function(b){b.addEventListener('click',function(){CUR=+b.dataset.c;D=DS[CUR];apply(mode,false)})});
+apply('base',true);
+var t0=performance.now();
+(function loop(now){requestAnimationFrame(loop);
+  if(anim<1){anim=Math.min(1,anim+.06);var e=anim*anim*(3-2*anim);devs.forEach(function(d){d.m.material.color.copy(d._from).lerp(d._to,e)})}
+  else devs.forEach(function(d){d.m.material.color.copy(d._to)});
+  TW.forEach(function(t){t.cur+=(t.tgt-t.cur)*.3;var h=Math.max(t.cur,.02),hb=Math.max(t.base,.02);
+    t.so.scale.y=h;t.so.position.set(t.ri*RX,TY+h/2,0);t.gh.scale.y=hb;t.gh.position.set(t.ri*RX,TY+hb/2,0);
+    t.so.material.color.set(mode==='ext'?cv('--ext'):cv('--base'));
+    t.o2.position.set(t.ri*RX,TY+Math.max(h,hb)+.12,0);t.lb.textContent=(t.cur/TS).toFixed(2)+' kW'});
+  ctl.update();rd.render(scene,cam);l2.render(scene,cam)})(0);
+</script>
+<!-- bn-back -->
+<style>
+.bn-back{position:fixed;left:16px;bottom:16px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;
+ padding:8px 14px;border-radius:999px;border:1px solid #2b3a37;background:rgba(13,18,21,.88);color:#e3ece9;
+ font:500 14px/1 system-ui,"Segoe UI",sans-serif;text-decoration:none;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.bn-back:hover{border-color:#5ee0cf}.bn-back:focus-visible{outline:2px solid #5ee0cf;outline-offset:2px}
+</style>
+<a class="bn-back" href="../twin3d/" aria-label="Ana sayfa">&larr; Home</a>
+<!-- /bn-back -->
+<!-- bn-lang -->
+<style>
+.bn-lang{position:fixed;right:16px;top:16px;z-index:2147483000;display:inline-flex;align-items:center;
+ padding:8px 14px;border-radius:999px;border:1px solid #2b3a37;background:rgba(13,18,21,.88);color:#e3ece9;
+ font:600 14px/1 system-ui,"Segoe UI",sans-serif;letter-spacing:.04em;text-decoration:none;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+a.bn-lang:hover{border-color:#5ee0cf}a.bn-lang:focus-visible{outline:2px solid #5ee0cf;outline-offset:2px}
+.bn-lang.off{opacity:.4;box-shadow:none;cursor:default}
+</style>
+<span class="bn-lang off" lang="tr" aria-disabled="true" aria-label="Türkçe sürüm yok">TR</span>
+<!-- /bn-lang -->

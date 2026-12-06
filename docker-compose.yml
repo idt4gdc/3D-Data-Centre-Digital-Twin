@@ -1,0 +1,262 @@
+# Bitnet yığını: NetBox + 3B oda, tek komutla.
+#   docker compose up -d --build
+#   3B oda: http://<sunucu-ip>:8503/twin3d/   (dışa açık)
+#   NetBox: http://localhost:8091             (yalnızca sunucunun kendisinden; portlar .env'de)
+# netbox/netbox_v5.dump git'tedir (yalnızca Bitnet odası, site idt-bitnet); repo ile birlikte sunucuya gelir.
+# İlk açılışta veritabanı netbox/netbox_v5.dump'tan yüklenir (1-2 dk). Sonraki açılışlar
+# aynı volume'ü kullanır; yedeğe dönmek için: docker compose down -v && docker compose up -d
+name: bitnet
+
+services:
+  postgres:
+    image: postgres:17.6-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: netbox
+      POSTGRES_USER: netbox
+      POSTGRES_PASSWORD: ${NETBOX_DB_PASSWORD:?.env içinde tanımlayın}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      # Uzun sözdizimi + create_host_path: false -> dump yoksa Docker boş bir KLASÖR açıp
+      # devam etmez; compose açık hatayla durur (aksi halde restore çöker, DB boş kalır, API 403 verir).
+      - type: bind
+        source: ./netbox/netbox_v5.dump
+        target: /restore/netbox.dump
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./netbox/restore.sh
+        target: /docker-entrypoint-initdb.d/restore.sh
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      # TCP üzerinden: ilk yükleme sırasında Postgres yalnızca soket dinler, NetBox yüklemenin bitmesini bekler.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U netbox -d netbox"]
+      interval: 5s
+      retries: 60
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+
+  netbox:
+    image: netboxcommunity/netbox:v4.7.2-5.1.1
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_NAME: netbox
+      DB_USER: netbox
+      DB_PASSWORD: ${NETBOX_DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_CACHE_HOST: redis
+      SECRET_KEY: ${NETBOX_SECRET_KEY:?.env içinde tanımlayın}
+      API_TOKEN_PEPPER_1: ${NETBOX_API_TOKEN_PEPPER:?.env içinde tanımlayın}
+      # admin kullanıcısı ve API token'ı yedeğin içinde
+      SKIP_SUPERUSER: "true"
+    ports:
+      - "127.0.0.1:${NETBOX_PORT:-8091}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/login/ > /dev/null"]
+      start_period: 120s
+      interval: 10s
+      retries: 30
+
+  # UK salonlarının (London, Reading, Edinburgh) canlı verisi: ortağın MQTT broker'ından yalnızca okur, en son durumu
+  # bellekte tutar. Host'a port açmaz; tarayıcı ona twin3d'nin /twin/ yolundan ulaşır. Şifre yalnızca burada durur.
+  twin_mqtt:
+    build: ./twin_mqtt
+    image: bitnet-twin-mqtt:latest
+    restart: unless-stopped
+    environment:
+      MQTT_URL: ${MQTT_URL:-}
+      MQTT_USERNAME: ${MQTT_USERNAME:-}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  twin3d:
+    build: ./app
+    image: bitnet-twin3d:latest
+    restart: unless-stopped
+    environment:
+      # NetBox'a compose ağı içinden erişir; token yalnızca bu konteynerde durur, tarayıcıya gitmez.
+      NETBOX_URL: http://netbox:8080
+      # UK salonlarının canlı verisi (salt okunur, compose ağı içinden)
+      TWIN_URL: http://twin_mqtt:8200
+      # Canlı sıcaklık modeli (results_exporter/thermal.py): yalnızca /thermal/state ve /thermal/history açık
+      THERMAL_URL: http://results_exporter:8300
+      # Grafana panoları (/grafana/ yolu, yalnızca okuma amaçlı izinli istekler)
+      # Bu yığındaki Grafana (compose ağı içinden)
+      GRAFANA_URL: http://grafana:3000
+      # Ortağın zamanlayıcı API'si (/scheduler/ yolu). Anahtarın kendisi buraya gelmez; yalnızca tanımlı olup
+      # olmadığı: SCHEDULER_API_KEY boşsa SCHEDULER_WRITES boş kalır ve sunucu iş gönderme/silme isteklerini reddeder.
+      SCHEDULER_URL: http://partner-scheduler:8080
+      SCHEDULER_WRITES: ${SCHEDULER_API_KEY:+on}
+      # Tarayıcının gördüğü önek; uygulama bir alt yolda yayınlanırsa (ör. /bitnet/scheduler) .env'de değiştirin.
+      # Zamanlayıcının /docs sayfası ve yönlendirmeleri bu önekle kurulur.
+      SCHEDULER_PUBLIC_PREFIX: ${SCHEDULER_PUBLIC_PREFIX:-/scheduler}
+      NETBOX_TOKEN: nbt_${NETBOX_API_KEY:?.env içinde tanımlayın}.${NETBOX_API_TOKEN:?.env içinde tanımlayın}
+    ports:
+      # Tüm arayüzlerde (0.0.0.0) dinler: http://<sunucu-ip>:8503/twin3d/
+      # Konteyner içi port 8100 kalır (Dockerfile); yalnızca host tarafı değişir.
+      - "${APP_PORT:-8503}:8100"
+    depends_on:
+      netbox:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  # --- Grafana ve ortağın Forecasting / Scheduling panoları ---
+  # Bu yığın bağımsızdır: kendi Grafana'sı, veritabanı ve zamanlayıcısı vardır; başka bir sunucudaki Grafana'ya bağlanmaz.
+  # Aynı makinede başka bir yığın da çalışıyorsa GRAFANA_PORT (varsayılan 3011) onunkiyle çakışmamalı.
+  # Grafana: http://localhost:${GRAFANA_PORT} (yalnızca bu makineden). Panolar grafana/dashboards'ta, ortağın
+  # deposundan grafana/make_dashboards.py ile hazırlanmış kopyalardır; servisler partner/ klasöründeki kopyalardan kurulur.
+  partner-postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${PARTNER_PG_DB:?.env içinde tanımlayın}
+      POSTGRES_USER: ${PARTNER_PG_USER:?.env içinde tanımlayın}
+      POSTGRES_PASSWORD: ${PARTNER_PG_PASSWORD:?.env içinde tanımlayın}
+      # Grafana'nın salt okunur kullanıcısı (partner/postgres-init/002-grafana-readonly.sh)
+      GRAFANA_PG_PASSWORD: ${GRAFANA_PG_PASSWORD:?.env içinde tanımlayın}
+    volumes:
+      - partner-postgres-data:/var/lib/postgresql/data
+      - ./partner/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Operasyon verisini üretir (kaynaklar, güneş panelleri, ...); panoların bazı tabloları buradan dolar.
+  partner-simulator:
+    build: ./partner/simulator
+    image: bitnet-partner-simulator:latest
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${PARTNER_PG_USER}:${PARTNER_PG_PASSWORD}@partner-postgres:5432/${PARTNER_PG_DB}
+      SEED_HOURS: "24"
+      HISTORY_STEP_SECONDS: "300"
+      LIVE_INTERVAL_SECONDS: "10"
+    depends_on:
+      partner-postgres:
+        condition: service_healthy
+
+  # Zamanlayıcı: şebeke karbon ve fiyat verisini internetteki herkese açık kaynaklardan (NESO, Octopus) okur.
+  # Porta açılmaz; dışarıdan twin3d'nin /scheduler/ yolundan ulaşılır. İkize iş gönderme .env'deki TWIN_MQTT_* ile açılır
+  # (kullanıcı kararı, 2026-11-30: sunucuda açık); TWIN_MQTT_HOST boşsa kapalıdır.
+  partner-scheduler:
+    build: ./partner/scheduler
+    image: bitnet-partner-scheduler:latest
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${PARTNER_PG_USER}:${PARTNER_PG_PASSWORD}@partner-postgres:5432/${PARTNER_PG_DB}
+      CONFIRMATION_SLOTS: "2"
+      # Onaylanan işler planlanan başlangıçta seçilen konumun canlı ikizine MQTT ile gönderilir (ortağın ikiz broker'ı,
+      # kullanıcı `scheduler`). Adlar eski SmartDC yığınıyla birebir aynı; TWIN_MQTT_HOST boşsa gönderim kapalıdır.
+      TWIN_MQTT_HOST: ${TWIN_MQTT_HOST:-}
+      TWIN_MQTT_PORT: ${TWIN_MQTT_PORT:-}
+      TWIN_MQTT_TLS: ${TWIN_MQTT_TLS:-false}
+      TWIN_MQTT_USERNAME: ${TWIN_MQTT_USERNAME:-scheduler}
+      TWIN_MQTT_PASSWORD: ${TWIN_MQTT_PASSWORD:-}
+      # İş gönderme / silme (POST /api/jobs, /api/jobs/batch, DELETE /api/jobs) bu anahtarı X-API-Key başlığında ister.
+      # Boşsa zamanlayıcı yazmaları açık bırakır; twin3d o durumda yazmaları hiç iletmez.
+      SCHEDULER_API_KEY: ${SCHEDULER_API_KEY:-}
+    depends_on:
+      partner-postgres:
+        condition: service_healthy
+
+  # Ortağın güneş (PV) tahmincisinin kayıtlı sonuçları (partner/partner_forecast.json), Forecasting panosu için
+  # tabloya yazılır; her gün "şimdi - 2 yıl"a kaydırılır. Simülatörle aynı imaj (PyTorch yok).
+  partner-forecast-replay:
+    image: bitnet-partner-simulator:latest
+    restart: unless-stopped
+    command: ["python", "-I", "/app/forecast_replay.py", "/app/partner_forecast.json"]
+    environment:
+      DATABASE_URL: postgresql://${PARTNER_PG_USER}:${PARTNER_PG_PASSWORD}@partner-postgres:5432/${PARTNER_PG_DB}
+    volumes:
+      - ./partner/forecast_replay.py:/app/forecast_replay.py:ro
+      - ./partner/partner_forecast.json:/app/partner_forecast.json:ro
+    depends_on:
+      partner-postgres:
+        condition: service_healthy
+      partner-simulator:
+        condition: service_started
+
+  # Bitnet'in kayıtlı sonuçları (/metrics) ve odanın canlı sayıları (/room-metrics, NetBox'tan), Prometheus metin biçiminde.
+  results_exporter:
+    build: ./results_exporter
+    image: bitnet-results-exporter:latest
+    restart: unless-stopped
+    environment:
+      # Odanın canlı sayıları için NetBox (salt okunur kullanım; token yalnızca bu konteynerde)
+      NETBOX_URL: http://netbox:8080
+      NETBOX_TOKEN: nbt_${NETBOX_API_KEY:?.env içinde tanımlayın}.${NETBOX_API_TOKEN:?.env içinde tanımlayın}
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  # Bitnet panolarının zaman serisi deposu (yalnızca bu yığındaki sonuçlar).
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+    ports:
+      # Yalnızca sunucunun kendisinden (eski SmartDC yığınıyla aynı port: 127.0.0.1:9091)
+      - "127.0.0.1:${PROMETHEUS_PORT:-9091}:9090"
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      - results_exporter
+
+  grafana:
+    build: ./grafana
+    image: bitnet-grafana:latest
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?.env içinde tanımlayın}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/scheduler.json
+      # Panolar herkese açılacağı için veritabanına salt okunur kullanıcıyla bağlanır
+      PARTNER_PG_USER: grafana_ro
+      PARTNER_PG_PASSWORD: ${GRAFANA_PG_PASSWORD}
+      PARTNER_PG_DB: ${PARTNER_PG_DB}
+      # twin3d sunucusunun /grafana/ yolunun arkasında çalışır (alt yol)
+      GF_SERVER_ROOT_URL: "%(protocol)s://%(domain)s:%(http_port)s/grafana/"
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      # Uygulamaya gömülecek: anonim görüntüleme + çerçeve izni (Grafana yalnızca 127.0.0.1'e açık)
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_LIVE_MAX_CONNECTIONS: "0"
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3011}:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./grafana/dashboards-embed:/var/lib/grafana/dashboards-embed:ro
+      - ./grafana/bitnet-dashboards:/var/lib/grafana/bitnet-dashboards:ro
+    depends_on:
+      - partner-postgres
+      - prometheus
+
+volumes:
+  postgres-data:
+  partner-postgres-data:
+  prometheus-data:

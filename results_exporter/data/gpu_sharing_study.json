@@ -1,0 +1,156 @@
+{
+  "study": "Bitnet GPU sharing",
+  "evidence": "simulation",
+  "source": "SmartDC GPU sharing study (Bitnet room K1-K4, NetBox demo power values)",
+  "assumptions": {
+    "real_use_percent": 30,
+    "max_jobs_per_gpu": 3,
+    "max_gpu_use_percent": 90,
+    "literature_gpu_use_percent": 96,
+    "runtime_change_percent": 7.8,
+    "standby_w": 10,
+    "spare_servers": 1,
+    "wakes_per_day": 2,
+    "boot_min": 5,
+    "calibration": ["EaCO", "Helios CES", "WattWiser"]
+  },
+  "layout": {"u_height_m": 0.0445, "rack_pitch_m": 0.95, "racks": ["K1", "K2", "K3", "K4"]},
+  "servers": [
+    {"rack": "K1", "u": 11, "gpus": 4},
+    {"rack": "K1", "u": 15, "gpus": 4},
+    {"rack": "K2", "u": 1, "gpus": 2},
+    {"rack": "K2", "u": 3, "gpus": 2},
+    {"rack": "K2", "u": 5, "gpus": 4},
+    {"rack": "K2", "u": 16, "gpus": 2},
+    {"rack": "K2", "u": 18, "gpus": 4},
+    {"rack": "K3", "u": 6, "gpus": 2},
+    {"rack": "K3", "u": 14, "gpus": 2},
+    {"rack": "K4", "u": 12, "gpus": 4}
+  ],
+  "other_devices_u": {
+    "K1": [1, 2, 3, 5, 7, 9, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37, 39, 42],
+    "K2": [7, 8, 9, 10, 11, 12, 14, 20, 21, 22, 23, 25, 30, 32, 34, 36, 38, 39, 40, 41, 42],
+    "K3": [1, 2, 3, 5, 8, 9, 10, 12, 16, 17, 18, 20, 21, 23, 25, 27, 29, 31, 33, 35, 37, 39, 41, 42],
+    "K4": [1, 2, 7, 16, 18, 19, 20, 22, 24, 25, 27, 28, 29, 31, 33, 34, 36, 38, 39, 40, 42]
+  },
+  "runs": {
+    "10": {
+      "base": {
+        "power_kw": 3.663238,
+        "servers_on": 10,
+        "gpus_in_use": 10,
+        "gpu_use_percent": 30.0,
+        "runtime_change_percent": 0,
+        "servers": [
+          {"power_w": 429.5, "on": true, "load_gpus": 0.3},
+          {"power_w": 429.5, "on": true, "load_gpus": 0.3},
+          {"power_w": 367.6, "on": true, "load_gpus": 0.3},
+          {"power_w": 367.6, "on": true, "load_gpus": 0.3},
+          {"power_w": 245.0, "on": true, "load_gpus": 0.3},
+          {"power_w": 367.6, "on": true, "load_gpus": 0.3},
+          {"power_w": 245.0, "on": true, "load_gpus": 0.3},
+          {"power_w": 414.2, "on": true, "load_gpus": 0.3},
+          {"power_w": 367.6, "on": true, "load_gpus": 0.3},
+          {"power_w": 429.5, "on": true, "load_gpus": 0.3}
+        ]
+      },
+      "idle_off": {
+        "power_kw": 1.255352,
+        "servers_on": 3,
+        "gpus_in_use": 10,
+        "gpu_use_percent": 30.0,
+        "runtime_change_percent": 0,
+        "servers": [
+          {"power_w": 509.0, "on": true, "load_gpus": 0.6},
+          {"power_w": 10.0, "on": false, "load_gpus": 0},
+          {"power_w": 10.0, "on": false, "load_gpus": 0},
+          {"power_w": 10.0, "on": false, "load_gpus": 0},
+          {"power_w": 338.2, "on": true, "load_gpus": 1.2},
+          {"power_w": 10.0, "on": false, "load_gpus": 0},
+          {"power_w": 338.2, "on": true, "load_gpus": 1.2},
+          {"power_w": 10.0, "on": false, "load_gpus": 0},
+          {"power_w": 10.0, "on": false, "load_gpus": 0},
+          {"power_w": 10.0, "on": false, "load_gpus": 0}
+        ]
+      },
+      "realistic": {
+        "power_kw": 2.235207,
+        "servers_on": 5,
+        "gpus_in_use": 5,
+        "gpu_use_percent": 60.0,
+        "runtime_change_percent": 7.8,
+        "servers": [
+          {"power_w": 668.0, "on": true, "load_gpus": 1.2},
+          {"power_w": 10.0, "on": false, "load_gpus": 0.0},
+          {"power_w": 602.8, "on": true, "load_gpus": 0.9},
+          {"power_w": 10.0, "on": false, "load_gpus": 0.0},
+          {"power_w": 276.1, "on": true, "load_gpus": 0.6},
+          {"power_w": 10.0, "on": false, "load_gpus": 0.0},
+          {"power_w": 214.0, "on": true, "load_gpus": 0.0},
+          {"power_w": 414.2, "on": true, "load_gpus": 0.3},
+          {"power_w": 10.0, "on": false, "load_gpus": 0.0},
+          {"power_w": 10.0, "on": false, "load_gpus": 0.0}
+        ]
+      }
+    },
+    "20": {
+      "base": {
+        "power_kw": 4.38907,
+        "servers_on": 10,
+        "gpus_in_use": 20,
+        "gpu_use_percent": 30.0,
+        "runtime_change_percent": 0,
+        "servers": [
+          {"power_w": 588.5, "on": true, "load_gpus": 0.9},
+          {"power_w": 588.5, "on": true, "load_gpus": 0.9},
+          {"power_w": 485.2, "on": true, "load_gpus": 0.6},
+          {"power_w": 485.2, "on": true, "load_gpus": 0.6},
+          {"power_w": 307.1, "on": true, "load_gpus": 0.9},
+          {"power_w": 367.6, "on": true, "load_gpus": 0.3},
+          {"power_w": 276.1, "on": true, "load_gpus": 0.6},
+          {"power_w": 414.2, "on": true, "load_gpus": 0.3},
+          {"power_w": 367.6, "on": true, "load_gpus": 0.3},
+          {"power_w": 509.0, "on": true, "load_gpus": 0.6}
+        ]
+      },
+      "idle_off": {
+        "power_kw": 2.730352,
+        "servers_on": 5,
+        "gpus_in_use": 20,
+        "gpu_use_percent": 30.0,
+        "runtime_change_percent": 0,
+        "servers": [
+          {"power_w": 668.0, "on": true, "load_gpus": 1.2},
+          {"power_w": 668.0, "on": true, "load_gpus": 1.2},
+          {"power_w": 10.0, "on": false, "load_gpus": 0},
+          {"power_w": 10.0, "on": false, "load_gpus": 0},
+          {"power_w": 338.2, "on": true, "load_gpus": 1.2},
+          {"power_w": 10.0, "on": false, "load_gpus": 0},
+          {"power_w": 338.2, "on": true, "load_gpus": 1.2},
+          {"power_w": 10.0, "on": false, "load_gpus": 0},
+          {"power_w": 10.0, "on": false, "load_gpus": 0},
+          {"power_w": 668.0, "on": true, "load_gpus": 1.2}
+        ]
+      },
+      "realistic": {
+        "power_kw": 3.015789,
+        "servers_on": 5,
+        "gpus_in_use": 8,
+        "gpu_use_percent": 75.0,
+        "runtime_change_percent": 7.8,
+        "servers": [
+          {"power_w": 986.0, "on": true, "load_gpus": 2.4},
+          {"power_w": 10.0, "on": false, "load_gpus": 0.0},
+          {"power_w": 838.0, "on": true, "load_gpus": 1.5},
+          {"power_w": 10.0, "on": false, "load_gpus": 0.0},
+          {"power_w": 369.2, "on": true, "load_gpus": 1.5},
+          {"power_w": 10.0, "on": false, "load_gpus": 0.0},
+          {"power_w": 214.0, "on": true, "load_gpus": 0.0},
+          {"power_w": 548.5, "on": true, "load_gpus": 0.6},
+          {"power_w": 10.0, "on": false, "load_gpus": 0.0},
+          {"power_w": 10.0, "on": false, "load_gpus": 0.0}
+        ]
+      }
+    }
+  }
+}
