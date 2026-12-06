@@ -1,9 +1,9 @@
 // Salon yerleşimi: NetBox rack alanlarından fiziksel kutular.
-// Çerçeve (cooling_cfd/make_bitnet_case2.py ile aynı): x doğu, y kuzey, z yukarı, metre.
+// Çerçeve (odanın CFD modeliyle aynı): x doğu, y kuzey, z yukarı, metre.
 // x_m kabinin batı (sol) kenarıdır: CFD'de K1 = x 0.3..0.9, K2 = 0.9..1.5. y_m sıranın orta çizgisi, z_m döşeme kotu.
 import { cf } from './netbox.js';
 
-// Ölçüler cooling_cfd/make_bitnet_case2.py'den: sıra derinliği 1.1..2.3 (1,2 m), birim yüksekliği 2,0 m.
+// Ölçüler odanın CFD modelinden: sıra derinliği 1.1..2.3 (1,2 m), birim yüksekliği 2,0 m.
 export const RACK = { w: 0.6, d: 1.2, h: 2.0 };
 export const COOLER = { w: 0.3, d: 1.2, h: 1.99 };
 // Yükseltilmiş döşemeli oda (iDT4GDC oda verisi): x −1,6..4,6, y 0..3,27, döşemeden tavana 2,6 m

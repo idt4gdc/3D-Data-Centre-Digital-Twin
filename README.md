@@ -23,8 +23,6 @@ GPU servers were not available.** Device power values are modelled estimates (se
 [Power values](#power-values-and-the-thermal-model)). Read [Assumptions and limits](#7-assumptions-and-limits) before
 quoting any number.
 
-A Turkish summary is in [README_TR.md](README_TR.md).
-
 ---
 
 ## 1. Features
@@ -158,7 +156,6 @@ ontology/, demo/     IDT Ontology and its Query Lab (see README_ONTOLOGY.md)
 |---|---|
 | `data/` | Inputs and results as JSON (`devices_bitnet.json` = NetBox-derived inventory; `newroom200/600.json`, `cooling_opt.json`, `gpu_share.json`). |
 | `placement/` | Extended-XGBoost placement trained on the real Bitnet room IPMI data, applied to the new room. |
-| `cooling_cfd/` | OpenFOAM case generators, exported fields and the cooling-energy calculation. |
 | `gpu/` | GPU sharing + idle-server-off simulation. |
 | `xgb_cooling_bitnet_room/` | Earlier study: extended-XGBoost cooling optimisation (Bitnet room reduced-order model) and the node-off study on the new inventory. |
 | `build/` | Templates and script that rebuild the cooling and GPU pages (written to `app/pages/`). |
@@ -229,7 +226,7 @@ All paths below are relative to `simulations/`; run the commands from there.
 
 **Inventory from NetBox (optional; `data/devices_bitnet.json` is already shipped):** start the stack (section 3), then run `python3 netbox_tools/export_devices.py`. It reads the keys from the root `.env` and rebuilds the inventory from site `idt-bitnet` ("Bitnet odasi", racks K1-K4); for the 94 devices with a power draw the content and order match the shipped file.
 
-Python 3.10+ with `numpy`, `pandas`, `xgboost` and `scikit-learn`. Docker is needed only to rerun OpenFOAM (`opencfd/openfoam-default:2412`).
+Python 3.10+ with `numpy`, `pandas`, `xgboost` and `scikit-learn`.
 
 ```
 # GPU simulation and pages
@@ -242,26 +239,9 @@ python3 placement/build_table.py                 # builds placement/table.pkl
 python3 placement/xgb_real.py                    # leave-one-test-out validation (table A)
 C=200 python3 placement/newroom_placement.py     # and C=600; writes data/newroom{C}.json
 
-# Cooling energy from the shipped OpenFOAM results
-python3 cooling_cfd/cooling_energy.py            # writes data/cooling_opt.json
-
 # Node-off study on the new inventory
 cd xgb_cooling_bitnet_room && PLANT=mech OUT=node_off_bitnet_mech.json python3 node_off_bitnet.py
 ```
-
-Rerunning OpenFOAM (about 2 minutes per case with 8 cores):
-
-```
-cd cooling_cfd
-python3 make_bitnet_case.py  --name base --t-supply 18   --iters 6000
-python3 make_bitnet_case.py  --name ext  --t-supply 28.5 --power-scale 1.02609 --iters 6000
-python3 make_bitnet_case2.py --name b200 --t-supply 18   --iters 6000 --rack-kw 5.882 5.179 5.487 3.412
-python3 make_bitnet_case2.py --name b600 --t-supply 18   --iters 6000 --rack-kw 5.733 8.040 5.653 4.967
-python3 make_bitnet_case2.py --name o200_s --t-supply 25.3 --iters 6000 --rack-kw 5.187 4.749 5.119 3.109 --off c3
-python3 make_bitnet_case2.py --name o600_s --t-supply 25.2 --iters 6000 --rack-kw 5.187 5.179 6.400 3.109 --off c3
-./run_cases.sh base ext b200 b600 o200_s o600_s  # Docker run + field export to fields/
-```
-`--rack-kw` gives the heat of racks K1..K4 in kW. The cases `o200_27` and `o600_27` were first trials at 27 C supply (hottest inlet 28.7 C), then lowered to 25.3/25.2 C.
 
 ## 7. Assumptions and limits
 

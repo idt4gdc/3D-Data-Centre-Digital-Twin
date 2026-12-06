@@ -1,5 +1,5 @@
 {
- "source": "simulations/cooling_cfd fields_case_b600.json (OpenFOAM), cell row z 1.0-1.1 m in front of the racks, mean over rack width",
+ "source": "room CFD model (OpenFOAM), case b600, cell row z 1.0-1.1 m in front of the racks, mean over rack width",
  "supply_c": 18.0,
  "cell_m": 0.1,
  "racks": {
