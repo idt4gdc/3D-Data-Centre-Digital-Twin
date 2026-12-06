@@ -8,6 +8,13 @@ Reading, Edinburgh) are shown from a partner's live twin, with Forecasting and S
 
 The whole stack starts with one `docker compose` command.
 
+<p align="center">
+  <img src="assets/Screenshot_2.png" alt="The 3D Bitnet Room: racks K1–K4 behind the glass wall, the test desk with a laptop and a KV260 FPGA, and the office wall monitor" width="100%">
+  <br>
+  <sub><b>3D Bitnet Room.</b> Racks K1–K4 behind the glass wall, the test desk (laptop and KV260 FPGA) and the office
+  wall monitor with live room status and IT load. The top band shows device counts synced from NetBox.</sub>
+</p>
+
 > **IDT Ontology:** the OWL 2 ontology that describes every value of this twin, its documentation and the in-browser
 > SPARQL Query Lab are described in **[README_ONTOLOGY.md](README_ONTOLOGY.md)**.
 
@@ -33,6 +40,23 @@ A Turkish summary is in [README_TR.md](README_TR.md).
 - **Top band and office wall monitor:** room summary, IT load and its scope, alarms; every figure states how many
   devices it covers.
 - **Room switcher:** Türkiye (Bitnet Room) and United Kingdom (London, Reading, Edinburgh rooms).
+
+<table>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <img src="assets/Screenshot_6.png" alt="Rack panel of rack K4 with occupancy, power and the device list" width="100%">
+      <br><sub><b>Rack panel.</b> A click on a rack shows its occupancy, power and devices from top U to bottom.</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <img src="assets/Screenshot_9.png" alt="Status filter: the out-of-service server K4-U22 pulled out of its rack with a red LED" width="100%">
+      <br><sub><b>Status filter.</b> The out-of-service server K4-U22 is pulled out of its rack with a red LED; the top band gives the fault reason.</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <img src="assets/Screenshot_19.png" alt="Power filter: servers coloured by power draw, top band with IT load 32.6 kW and PUE 1.72" width="100%">
+      <br><sub><b>Power filter.</b> Each server coloured by its draw as a share of rated power; IT load, PUE and the most loaded devices on top.</sub>
+    </td>
+  </tr>
+</table>
 
 **Pages** (left menu, `app/pages/`)
 
@@ -126,6 +150,7 @@ partner/             copies of the partner's simulator, scheduler, database init
 simulations/         offline analyses, not part of any container
 tests/               pytest suite
 docs/                working notes (Turkish)
+assets/              screenshots used in this README
 ontology/, demo/     IDT Ontology and its Query Lab (see README_ONTOLOGY.md)
 ```
 
